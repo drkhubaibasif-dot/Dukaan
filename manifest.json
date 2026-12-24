@@ -1,0 +1,15 @@
+{
+  "name": "Shop Manager",
+  "short_name": "Shop Manager",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#159947",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135679.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
