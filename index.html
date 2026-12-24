@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>دکان سسٹم</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
@@ -16,14 +18,41 @@ h2,h3{text-align:center}.small{color:#555;font-size:14px}
 <body>
 <div id="app"></div>
 <script>
-let staff=JSON.parse(localStorage.getItem('staff')||'null')||[
+firebase.initializeApp({
+apiKey:"AIzaSyDdnt1sm0MHalllsXZxW6BLRDsA66QJu7A",
+authDomain:"madina-plus-medical-store.firebaseapp.com",
+projectId:"madina-plus-medical-store",
+storageBucket:"madina-plus-medical-store.firebasestorage.app",
+messagingSenderId:"222998228249",
+appId:"1:222998228249:web:1453dceab5ddd32881a988",
+measurementId:"G-KRTE20ZY1B"
+});
+const db=firebase.firestore();
+const docRef=db.collection('dukaan').doc('data');
+let staff=[
  {id:1,name:'عثمان',pin:'1111',salary:27500,time:'صبح 8 سے شام 5',off:'جمعہ',active:true},
  {id:2,name:'علی شیر',pin:'2222',salary:11000,time:'شام 5 سے رات 11',off:'کوئی نہیں',active:true}
 ];
-let att=JSON.parse(localStorage.getItem('att')||'[]');
+let att=[];
 let user=null;
+let loaded=false;
 const app=document.getElementById('app');
-function save(){localStorage.setItem('staff',JSON.stringify(staff));localStorage.setItem('att',JSON.stringify(att))}
+function save(){
+ if(!loaded)return;
+ docRef.set({staff:staff,att:att}).catch(e=>alert('محفوظ نہیں ہوا، انٹرنیٹ دیکھو'));
+}
+docRef.onSnapshot(function(d){
+ if(d.exists){
+  let v=d.data();
+  if(v.staff)staff=v.staff;
+  if(v.att)att=v.att;
+  loaded=true;
+ }else{
+  loaded=true;
+  save();
+ }
+ if(user)home();
+},function(e){alert('فائر بیس سے رابطہ نہیں ہوا')});
 function today(){return new Date().toISOString().slice(0,10)}
 function now(){return new Date().toLocaleTimeString('ur-PK',{hour:'2-digit',minute:'2-digit'})}
 function login(){
@@ -70,7 +99,7 @@ function addStaff(){
  save();home();
 }
 function toggleStaff(id){let s=staff.find(x=>x.id===id);s.active=!s.active;save();home()}
-save();login();
+login();
 </script>
 </body>
 </html>
