@@ -76,6 +76,17 @@ const db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(function(e){console.log('Offline save:',e.code)});
 const docRef=db.collection('dukaan').doc('data');
 const SHOP={lat:31.1346265,lng:74.4469626};
+const NTFY_TOPIC='madina-plus-khubaib-8x4k7m2p9q';
+function notifyOwner(title,msg){
+ try{
+  fetch('https://ntfy.sh/'+NTFY_TOPIC,{
+   method:'POST',
+   body:msg,
+   headers:{'Title':title,'Priority':'high','Tags':'bell'},
+   keepalive:true
+  }).catch(function(){});
+ }catch(e){}
+}
 let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,monthlyOffs:4,showHours:true,showSalary:true,active:true},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',dutyHours:12,monthlyOffs:0,showHours:true,showSalary:true,active:true}
@@ -143,6 +154,7 @@ function canWrite(){return user.owner||settings.allowStaffWrite}
 function fmt(d){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
 function today(){return fmt(new Date())}
 function tomorrow(){let d=new Date();d.setDate(d.getDate()+1);return fmt(d)}
+function yesterday(){let d=new Date();d.setDate(d.getDate()-1);return fmt(d)}
 function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
 function rs(n){return 'Rs '+Number(n||0).toLocaleString('en-US')}
 function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
@@ -248,6 +260,36 @@ function receiveOpening(){
  if(el.value==='')return alert('Cash gin kar likho');
  c.openingReceived=+el.value;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();
  save();alert('Receive saved: '+user.name+' - '+rs(c.openingReceived));home();
+}
+function saveMorningCash(){
+ if(!canWrite())return alert('Writing is OFF by Owner');
+ let el=document.getElementById('morningCash');
+ if(el.value==='')return alert('Cash gin kar likho');
+ let v=+el.value;
+ let yc=ensureDate(yesterday());
+ if(yc.closing===undefined||yc.closing===null){yc.closing=v;yc.closingBy=user.name;yc.closingTime=now()}
+ let c=ensureToday();
+ c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();
+ save();
+ alert('Ho gaya. Aaj ka Opening '+rs(v)+' ban gaya, Receive: '+user.name);
+ home();
+}
+function savePastClosing(){
+ if(!canWrite())return alert('Writing is OFF by Owner');
+ let date=document.getElementById('pastDate').value;
+ let el=document.getElementById('pastClosing');
+ if(!date)return alert('Pehle date chuno');
+ if(date>=today())return alert('Ye aaj ya aane wali date hai, upar wala Closing use karo');
+ if(el.value==='')return alert('Us raat ka cash likho');
+ let v=+el.value;
+ let c=ensureDate(date);
+ c.closing=v;c.closingBy=user.name;c.closingTime=now();
+ let next=new Date(date+'T12:00:00');
+ next.setDate(next.getDate()+1);
+ ensureDate(fmt(next)).opening=v;
+ save();
+ alert(date+' ka Closing '+rs(v)+' save ho gaya. Agle din ka Opening bhi '+rs(v)+' ho gaya hai');
+ activeForm='';home();
 }
 function setClosing(){
  if(!canWrite())return alert('Writing is OFF by Owner');
@@ -367,10 +409,15 @@ function cashCards(){
   <button onclick="setOpening()">Save Opening Cash</button></div>`;
  }
  let received=c.openingReceived!==undefined&&c.openingReceived!==null;
+ let yestCash=cash.find(x=>x.date===yesterday());
+ let needMorning=!received&&cash.length>0&&(!yestCash||yestCash.closing===undefined||yestCash.closing===null);
  let daily=`<div class="card">
  <div class="headrow"><h3>💼 Daily Cash</h3><span class="small">Today</span></div>
  <div class="opening"><span>Opening Balance</span><b>${rs(opening)}</b></div>
- ${!user.owner&&canWrite()&&!received?`<div class="alert">⚠ Jo banda pehle dukaan open kare, wo cash gin kar likhe. Tum ne kitne Receive kiye?</div>
+ ${!user.owner&&canWrite()&&needMorning?`<div class="alert">⚠ Kal raat Closing nahi likha gaya. Cash gin kar likho, yehi aaj ka Opening ban jayega</div>
+ <div class="inline"><input id="morningCash" type="number" inputmode="numeric" placeholder="Cash gin kar likho (Rs)">
+ <button class="orange" onclick="saveMorningCash()">Opening Banao</button></div>`:''}
+ ${!user.owner&&canWrite()&&!received&&!needMorning?`<div class="alert">⚠ Jo banda pehle dukaan open kare, wo cash gin kar likhe. Tum ne kitne Receive kiye?</div>
  <div class="inline"><input id="openingReceived" type="number" inputmode="numeric" placeholder="Amount likho (Rs)">
  <button class="orange" onclick="receiveOpening()">Receive +</button></div>`:''}
  ${received?`<div class="row"><span>Receive kiye<br><span class="small">${c.openingBy||''} ${c.openingTime?'| '+c.openingTime:''}</span></span><b style="color:var(--main)">+ ${rs(c.openingReceived)}</b></div>
@@ -421,6 +468,11 @@ function cashCards(){
   <p class="small">Jaane se pehle cash gin kar likho</p>
   <input id="closingInput" type="number" inputmode="numeric" value="${user.owner?(c.closing??''):''}" placeholder="Closing cash (Rs)">
   <button class="dark" onclick="setClosing()">🔒 Save Closing</button>
+  <hr><h3>Pichli Date ka Closing</h3>
+  <p class="small">Agar raat ko Closing likhna bhool gaye thay to woh date chuno aur us raat ka cash likho</p>
+  <input id="pastDate" type="date">
+  <input id="pastClosing" type="number" inputmode="numeric" placeholder="Us raat ka Closing cash (Rs)">
+  <button class="orange" onclick="savePastClosing()">Us Date ka Closing Save Karo</button>
   ${user.owner?`<hr><h3>Fix Opening</h3>
   <input id="firstOpening" type="number" inputmode="numeric" value="${opening}">
   <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
@@ -555,6 +607,9 @@ function settingsView(){
   owner=`<div class="card"><h3>Owner Control</h3>
   <input id="ownerName" value="${settings.ownerName||''}" placeholder="Apna naam likho">
   <button class="blue" onclick="saveOwnerName()">Save My Name</button>
+  <hr><h3>🔔 Check In / Out Popup</h3>
+  <p class="small">ntfy App mein ye naam Subscribe hai: ${NTFY_TOPIC}</p>
+  <button class="orange" onclick="notifyOwner('Test Popup','Popup chal raha hai - '+now());alert('Test bhej diya, mobile par dekho')">Test Popup Bhejo</button>
   <p><b>📍 Check In Location ka daira (meter)</b></p>
   <div class="inline"><input id="radiusInput" type="number" inputmode="numeric" value="${shopRadius()}">
   <button class="orange" onclick="saveRadius()">Save</button></div>
@@ -620,7 +675,9 @@ function mark(type){
  if(type==='out'){
   if(!open)return alert('Pehle Check In karo');
   open.out=now();
-  save();alert('Check Out: '+open.out);home();return;
+  save();
+  notifyOwner('Check Out - '+user.name,user.name+' ne Check Out kiya\nTime: '+open.out+'\nAaj ke ghante: '+hoursText(sessionHours(open)));
+  alert('Check Out: '+open.out);home();return;
  }
  if(open)return alert('Pehle Check Out karo');
  if(!navigator.geolocation)return alert('Is mobile par Location nahi chal rahi');
@@ -628,8 +685,11 @@ function mark(type){
  navigator.geolocation.getCurrentPosition(function(pos){
   let d=Math.round(distanceMeters(pos.coords.latitude,pos.coords.longitude));
   if(d>shopRadius())return alert('Check In nahi hua. Tum dukaan se '+d+' meter door ho, '+shopRadius()+' meter ke andar aao');
-  att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:now(),out:'',distance:d});
-  save();alert('Check In: '+now()+' (dukaan se '+d+' meter)');home();
+  let t=now();
+  att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:t,out:'',distance:d});
+  save();
+  notifyOwner('Check In - '+user.name,user.name+' ne Check In kiya\nTime: '+t+'\nDukaan se: '+d+' meter');
+  alert('Check In: '+t+' (dukaan se '+d+' meter)');home();
  },function(){
   alert('Location ON karo aur Allow dabao, phir Check In hoga');
  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
