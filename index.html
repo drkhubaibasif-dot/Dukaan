@@ -11,7 +11,7 @@ body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
 button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:18px}
 .blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}
-input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
 h2,h3{text-align:center}.small{color:#555;font-size:14px}
 </style>
 </head>
@@ -61,16 +61,27 @@ function monthReport(){
  return `<div class="card"><h3>This Month Report (${m})</h3>`+
  staff.map(s=>{
   let present=att.filter(a=>a.id===s.id&&a.date.startsWith(m)&&a.in).length;
+  let leave=att.filter(a=>a.id===s.id&&a.date.startsWith(m)&&a.leave).length;
   let perDay=Math.round(s.salary/days);
-  return `<p><b>${s.name}</b><br>Present days: ${present}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned so far: Rs ${perDay*present}</p><hr>`;
+  return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned so far: Rs ${perDay*present}</p><hr>`;
  }).join('')+`</div>`;
+}
+function monthList(){
+ let m=today().slice(0,7);
+ let list=att.filter(a=>a.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="card"><h3>Full Month Attendance</h3>`+
+ (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')}</p><hr>`).join('')||'<p>No record</p>')+`</div>`;
 }
 function home(){
  let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
- let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>Date: ${a.date}<br>In: ${a.in||'-'}<br>Out: ${a.out||'-'}</div>`).join('')||'<p>No attendance today yet</p>';
+ let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>Date: ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+'<br>Out: '+(a.out||'-')}</div>`).join('')||'<p>No attendance today yet</p>';
  let owner='';
  if(user.owner){
-  owner=monthReport()+`<div class="card"><h3>Staff</h3>`+
+  owner=monthReport()+monthList()+
+  `<div class="card"><h3>Mark Leave Today</h3>
+  <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+  <button class="red" onclick="markLeave()">Mark Leave</button></div>
+  <div class="card"><h3>Staff</h3>`+
   staff.map(s=>`<p><b>${s.name}</b> | Code ${s.pin} | Salary Rs ${s.salary} | ${s.time} | Off: ${s.off} ${s.active?'':'| Disabled'}</p>
   <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button>`).join('')+
   `</div><div class="card"><h3>Add New Staff</h3>
@@ -87,7 +98,15 @@ function home(){
 function mark(type){
  let a=att.find(x=>x.id===user.id&&x.date===today());
  if(!a){a={id:user.id,name:user.name,date:today(),in:'',out:''};att.push(a)}
- a.name=user.name;a[type]=now();save();alert('Marked: '+a[type]);home();
+ a.name=user.name;a.leave=false;a[type]=now();save();alert('Marked: '+a[type]);home();
+}
+function markLeave(){
+ let id=+document.getElementById('leaveStaff').value;
+ let s=staff.find(x=>x.id===id);
+ let a=att.find(x=>x.id===id&&x.date===today());
+ if(!a){a={id:id,name:s.name,date:today(),in:'',out:''};att.push(a)}
+ a.name=s.name;a.leave=true;a.in='';a.out='';
+ save();alert('Leave marked');home();
 }
 function addStaff(){
  let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();
