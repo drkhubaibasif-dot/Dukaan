@@ -27,6 +27,8 @@ button:disabled{background:#d1d5db;color:#6b7280}
 input,select{width:100%;padding:10px;margin:4px 0;border:1.5px solid #d8dde8;border-radius:10px;font-size:15px;background:#fff}
 input[type=color]{height:48px;padding:4px}
 input[type=range]{padding:0}
+input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+.checkrow{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #edf0f5;font-size:15px}
 h2,h3{margin:4px 0}h3{font-size:18px}
 .small{color:#68738a;font-size:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #edf0f5;font-size:15px}
@@ -75,8 +77,8 @@ db.enablePersistence({synchronizeTabs:true}).catch(function(e){console.log('Offl
 const docRef=db.collection('dukaan').doc('data');
 const SHOP={lat:31.1346265,lng:74.4469626};
 let staff=[
- {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',active:true},
- {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',active:true}
+ {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,monthlyOffs:4,showHours:true,showSalary:true,active:true},
+ {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',dutyHours:12,monthlyOffs:0,showHours:true,showSalary:true,active:true}
 ];
 let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[];
 let settings={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30},user=null,loaded=false;
@@ -124,7 +126,15 @@ docRef.onSnapshot({includeMetadataChanges:true},function(d){
  if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;if(v.cash)cash=v.cash;if(v.companies)companies=v.companies;if(v.compPay)compPay=v.compPay;if(v.expenses)expenses=v.expenses;if(v.handovers)handovers=v.handovers;if(v.settings)settings=v.settings;loaded=true;
   if(!settings.ownerName)settings.ownerName='M KHUBAIB ASIF';
   if(!settings.radius)settings.radius=30;
-  staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';delete s.time;delete s.start});
+  staff.forEach(s=>{
+   if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';
+   if(s.dutyHours===undefined)s.dutyHours=12;
+   if(s.monthlyOffs===undefined)s.monthlyOffs=(s.off&&s.off!=='None')?4:0;
+   if(s.showHours===undefined)s.showHours=true;
+   if(s.showSalary===undefined)s.showSalary=true;
+   delete s.time;delete s.start;
+  });
+  if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
  }else if(!d.metadata.fromCache){loaded=true;save()}
  refreshSync(d.metadata.hasPendingWrites);
  if(user)home();
@@ -162,7 +172,18 @@ function sessionHours(a){
 }
 function hoursText(h){
  let hr=Math.floor(h),mn=Math.round((h-hr)*60);
+ if(mn===60){hr++;mn=0}
  return hr+' ghante '+mn+' minute';
+}
+function salaryCalc(s,monthStr){
+ let p=monthStr.split('-'),days=new Date(+p[0],+p[1],0).getDate();
+ let offs=Math.min(+s.monthlyOffs||0,days-1);
+ let workDays=days-offs;
+ let duty=+s.dutyHours||12;
+ let totalHours=workDays*duty;
+ let perHour=totalHours?(+s.salary||0)/totalHours:0;
+ let perDay=workDays?(+s.salary||0)/workDays:0;
+ return {days:days,offs:offs,workDays:workDays,duty:duty,totalHours:totalHours,perHour:perHour,perDay:perDay};
 }
 function distanceMeters(lat,lng){
  let R=6371000,dLat=(lat-SHOP.lat)*Math.PI/180,dLng=(lng-SHOP.lng)*Math.PI/180;
@@ -410,13 +431,13 @@ function cashCards(){
 function periodRange(){
  if(reportMode==='month'){
   let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
-  return {start:selMonth+'-01',end:selMonth+'-'+String(days).padStart(2,'0'),label:'Monthly Report'};
+  return {start:selMonth+'-01',end:selMonth+'-'+String(days).padStart(2,'0'),label:'Monthly Report',month:selMonth};
  }
  let d=new Date(selDate+'T12:00:00');
  let day=(d.getDay()+6)%7;
  let mon=new Date(d);mon.setDate(d.getDate()-day);
  let sun=new Date(mon);sun.setDate(mon.getDate()+6);
- return {start:fmt(mon),end:fmt(sun),label:'Weekly Report (Mon - Sun)'};
+ return {start:fmt(mon),end:fmt(sun),label:'Weekly Report (Mon - Sun)',month:fmt(mon).slice(0,7)};
 }
 function reportFor(s,r){
  let mine=att.filter(a=>a.id===s.id&&a.date>=r.start&&a.date<=r.end);
@@ -424,9 +445,15 @@ function reportFor(s,r){
  let leave=mine.filter(a=>a.leave).length;
  let hours=mine.reduce((t,a)=>t+sessionHours(a),0);
  let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+(+e.amount||0),0);
- let p=r.start.split('-'),days=new Date(+p[0],+p[1],0).getDate();
- let perDay=Math.round(s.salary/days);
- return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Total Hours: ${hoursText(hours)}<br>Food: ${rs(food)}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
+ let c=salaryCalc(s,r.month);
+ let earned=Math.round(c.perHour*hours);
+ let seeHours=user.owner||s.showHours!==false;
+ let seeSalary=user.owner||s.showSalary!==false;
+ return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}
+ ${seeHours?`<br>Total Hours: ${hoursText(hours)}<br>Roz ke duty ghante: ${c.duty}`:''}
+ <br>Food: ${rs(food)}
+ ${seeSalary?`<br>Monthly Salary: ${rs(s.salary)}<br>Mahine ke din: ${c.days} | Chuttiyan: ${c.offs} | Kaam wale din: ${c.workDays}<br>Mahine ke kul duty ghante: ${c.totalHours}<br>Per Hour Salary: Rs ${c.perHour.toFixed(2)}<br>Per Day Salary: Rs ${Math.round(c.perDay)}<br><b>Bani hui Salary: ${rs(earned)}</b>`:''}
+ </p><hr>`;
 }
 function reportView(){
  let r=periodRange();
@@ -447,8 +474,11 @@ function reportView(){
  <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(payTotal)}</b></div>
  <hr>${list.map(s=>reportFor(s,r)).join('')}</div>
  <div class="card"><h3>Attendance</h3>`+
- (rows.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p>
- ${user.owner?`<button class="del" onclick="delAtt('${a.key}')">Delete</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
+ (rows.map(a=>{
+   let st=staff.find(s=>s.id===a.id);
+   let seeHours=user.owner||!st||st.showHours!==false;
+   return `<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(seeHours&&a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p>
+ ${user.owner?`<button class="del" onclick="delAtt('${a.key}')">Delete</button>`:''}<hr>`}).join('')||'<p>No record</p>')+`</div>`;
 }
 function recordsView(){
  let rows=att.filter(a=>user.owner||a.id===user.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
@@ -488,6 +518,37 @@ function appearanceCard(){
  <button class="gray" onclick="resetLook()">Pehla wala rang aur size wapas karo</button>
  </div>`;
 }
+function staffSettingsCard(){
+ return `<div class="card"><h3>👥 Employees Setting</h3>`+
+ staff.map(s=>{
+  let c=salaryCalc(s,today().slice(0,7));
+  return `<p><b>${s.name}</b> ${s.active?'':'| Disabled'}<br>
+  <span class="small">Per Hour Salary abhi: Rs ${c.perHour.toFixed(2)} | Kaam wale din: ${c.workDays}</span></p>
+  <p class="small">Login Code</p>
+  <input id="pin${s.id}" value="${s.pin}" placeholder="Code" inputmode="numeric">
+  <p class="small">Mahine ki Salary (Rs)</p>
+  <input id="sal${s.id}" value="${s.salary}" placeholder="Salary" inputmode="numeric">
+  <p class="small">Roz kitne ghante kaam karega</p>
+  <input id="duty${s.id}" value="${s.dutyHours}" placeholder="Duty ghante, e.g. 12" inputmode="decimal">
+  <p class="small">Mahine mein kitni chuttiyan hain</p>
+  <input id="offs${s.id}" value="${s.monthlyOffs}" placeholder="Chuttiyan, e.g. 4" inputmode="numeric">
+  <p class="small">Hafte ki chutti wala din</p>
+  <input id="off${s.id}" value="${s.off||''}" placeholder="Weekly off">
+  <div class="checkrow"><span>Us ko apne ghante nazar aayen</span><input type="checkbox" id="showHours${s.id}" ${s.showHours!==false?'checked':''}></div>
+  <div class="checkrow"><span>Us ko apni Salary nazar aaye</span><input type="checkbox" id="showSalary${s.id}" ${s.showSalary!==false?'checked':''}></div>
+  <button class="blue" onclick="editStaff(${s.id})">Save Changes</button>
+  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button><hr>`;
+ }).join('')+
+ `<h3>Add New Staff</h3>
+ <input id="n" placeholder="Name"><input id="p" placeholder="Code" inputmode="numeric">
+ <input id="sal" placeholder="Mahine ki Salary" inputmode="numeric">
+ <input id="duty" placeholder="Roz ke duty ghante, e.g. 12" inputmode="decimal">
+ <input id="offs" placeholder="Mahine ki chuttiyan, e.g. 4" inputmode="numeric">
+ <input id="off" placeholder="Weekly off day">
+ <div class="checkrow"><span>Us ko apne ghante nazar aayen</span><input type="checkbox" id="newShowHours" checked></div>
+ <div class="checkrow"><span>Us ko apni Salary nazar aaye</span><input type="checkbox" id="newShowSalary" checked></div>
+ <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
+}
 function settingsView(){
  let owner='';
  if(user.owner){
@@ -505,19 +566,8 @@ function settingsView(){
   <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON - Tap to OFF':'OFF - Tap to ON'}</button>
   <h3>Mark Leave Today</h3>
   <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
-  <button class="red" onclick="markLeave()">Mark Leave</button></div>
-  <div class="card"><h3>Staff</h3>`+
-  staff.map(s=>`<p><b>${s.name}</b> | Code ${s.pin} | Salary Rs ${s.salary} | Off: ${s.off||''} ${s.active?'':'| Disabled'}</p>
-  <input id="pin${s.id}" value="${s.pin}" placeholder="Code" inputmode="numeric">
-  <input id="sal${s.id}" value="${s.salary}" placeholder="Salary" inputmode="numeric">
-  <input id="off${s.id}" value="${s.off||''}" placeholder="Weekly off">
-  <button class="blue" onclick="editStaff(${s.id})">Save Changes</button>
-  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button><hr>`).join('')+
-  `<h3>Add New Staff</h3>
-  <input id="n" placeholder="Name"><input id="p" placeholder="Code" inputmode="numeric">
-  <input id="sal" placeholder="Salary" inputmode="numeric">
-  <input id="off" placeholder="Weekly off day">
-  <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
+  <button class="red" onclick="markLeave()">Mark Leave</button></div>`
+  +staffSettingsCard();
  }
  return `<div class="card"><h3>⚙ Settings</h3>
  <div class="row"><span>Sync</span><b id="syncBig">${syncText}</b></div>
@@ -527,6 +577,20 @@ function settingsView(){
  <div class="row"><span>Login</span><b>${user.name}</b></div>
  <button class="gray" onclick="user=null;view='home';login()">Logout</button>
  </div>${appearanceCard()}${owner}`;
+}
+function mySalaryCard(){
+ if(user.owner)return '';
+ let seeHours=user.showHours!==false,seeSalary=user.showSalary!==false;
+ if(!seeHours&&!seeSalary)return '';
+ let month=today().slice(0,7);
+ let mine=att.filter(a=>a.id===user.id&&a.date.startsWith(month));
+ let hours=mine.reduce((t,a)=>t+sessionHours(a),0);
+ let c=salaryCalc(user,month);
+ return `<div class="card"><h3>💵 Meri Salary</h3>
+ ${seeHours?`<div class="row"><span>Is mahine ke ghante</span><b>${hoursText(hours)}</b></div>`:''}
+ ${seeSalary?`<div class="row"><span>Per Hour Salary</span><b>Rs ${c.perHour.toFixed(2)}</b></div>
+ <div class="row"><span>Ab tak bani Salary</span><b style="color:var(--main)">${rs(Math.round(c.perHour*hours))}</b></div>`:''}
+ </div>`;
 }
 function home(){
  renderNav();applyLook();
@@ -541,13 +605,13 @@ function home(){
  <button onclick="mark('in')" ${open?'disabled':''}>◷ Check In</button>
  <button class="red" onclick="mark('out')" ${open?'':'disabled'}>➜ Check Out</button>
  </div>
- <div class="hours">◷ Aaj ke Total Hours: <span style="color:var(--main)">${hoursText(myHours)}</span></div>`}
+ ${user.showHours!==false?`<div class="hours">◷ Aaj ke Total Hours: <span style="color:var(--main)">${hoursText(myHours)}</span></div>`:''}`}
  </div>`;
  let body='';
  if(view==='records')body=recordsView();
  else if(view==='report')body=reportView();
  else if(view==='settings')body=settingsView();
- else body=head+cashCards()+handoverCard()+companiesCard()+
+ else body=head+mySalaryCard()+cashCards()+handoverCard()+companiesCard()+
   `<div class="card"><div class="headrow"><h3>👥 Today Attendance</h3><span class="small" style="color:var(--main)" onclick="setView('report')">View All &gt;</span></div>${rows}</div>`;
  app.innerHTML=topBar()+body;
 }
@@ -585,14 +649,27 @@ function editStaff(id){
  let s=staff.find(x=>x.id===id);
  s.pin=document.getElementById('pin'+id).value.trim();
  s.salary=+document.getElementById('sal'+id).value||0;
+ s.dutyHours=+document.getElementById('duty'+id).value||12;
+ s.monthlyOffs=+document.getElementById('offs'+id).value||0;
  s.off=document.getElementById('off'+id).value;
- save();alert('Saved');home();
+ s.showHours=document.getElementById('showHours'+id).checked;
+ s.showSalary=document.getElementById('showSalary'+id).checked;
+ save();
+ let c=salaryCalc(s,today().slice(0,7));
+ alert(s.name+' save ho gaya. Per Hour Salary: Rs '+c.perHour.toFixed(2));
+ home();
 }
 function addStaff(){
  let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();
  if(!n||!p)return alert('Name and code are required');
- staff.push({id:Date.now(),name:n,pin:p,salary:+document.getElementById('sal').value||0,
- off:document.getElementById('off').value,active:true});
+ staff.push({id:Date.now(),name:n,pin:p,
+ salary:+document.getElementById('sal').value||0,
+ dutyHours:+document.getElementById('duty').value||12,
+ monthlyOffs:+document.getElementById('offs').value||0,
+ off:document.getElementById('off').value,
+ showHours:document.getElementById('newShowHours').checked,
+ showSalary:document.getElementById('newShowSalary').checked,
+ active:true});
  save();home();
 }
 function toggleStaff(id){let s=staff.find(x=>x.id===id);s.active=!s.active;save();home()}
