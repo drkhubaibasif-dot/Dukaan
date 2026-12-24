@@ -10,13 +10,14 @@
 body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
 button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:18px}
-.blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}.dark{background:#111827}
+.blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}.dark{background:#111827}.orange{background:#ea580c}
 .del{width:auto;padding:4px 10px;font-size:13px;background:#dc2626;border-radius:6px;margin:2px 0}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
-h2,h3{text-align:center}.small{color:#555;font-size:14px}.late{color:#dc2626;font-weight:bold}
+h2,h3{text-align:center}.small{color:#555;font-size:14px}
 .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:18px}
 .remain{background:#16a34a;color:#fff;border-radius:10px;padding:14px;text-align:center;font-size:22px;font-weight:bold;margin-top:10px}
 .opening{background:#2563eb;color:#fff;border-radius:10px;padding:14px;text-align:center;font-size:22px;font-weight:bold}
+.alert{background:#fef3c7;border:2px solid #ea580c;border-radius:10px;padding:12px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -33,15 +34,15 @@ appId:"1:222998228249:web:1453dceab5ddd32881a988"
 const db=firebase.firestore();
 const docRef=db.collection('dukaan').doc('data');
 let staff=[
- {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true,start:8},
- {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true,start:17}
+ {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',active:true},
+ {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',active:true}
 ];
-let att=[],cash=[],companies=[],compPay=[],expenses=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit',expType='other';
+let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit',expType='other';
 const app=document.getElementById('app');
-function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,settings:settings}).catch(e=>alert('Not saved. Check internet.'))}
+function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,handovers:handovers,settings:settings}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
- if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;if(v.cash)cash=v.cash;if(v.companies)companies=v.companies;if(v.compPay)compPay=v.compPay;if(v.expenses)expenses=v.expenses;if(v.settings)settings=v.settings;loaded=true;
-  staff.forEach(s=>{if(s.id==1){s.name='Usman';s.time='8 AM to 5 PM';s.off='Friday';s.start=8}if(s.id==2){s.name='Ali Sher';s.time='5 PM to 11 PM';s.off='None';s.start=17}});
+ if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;if(v.cash)cash=v.cash;if(v.companies)companies=v.companies;if(v.compPay)compPay=v.compPay;if(v.expenses)expenses=v.expenses;if(v.handovers)handovers=v.handovers;if(v.settings)settings=v.settings;loaded=true;
+  staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';delete s.time;delete s.start});
  }else{loaded=true;save()}
  if(user)home();
 },function(e){alert('Firebase connection failed')});
@@ -63,13 +64,22 @@ function openingToday(){
  if(prev)return +prev.closing||0;
  return null;
 }
-function isLate(a){
- let s=staff.find(x=>x.id===a.id);
- if(!s||!a.in||s.start===undefined)return false;
- let m=a.in.match(/(\d+):(\d+)\s*(AM|PM)/i);
- if(!m)return false;
- let h=+m[1]%12; if(/PM/i.test(m[3]))h+=12;
- return (h*60+ +m[2])>s.start*60;
+function minutes(t){
+ if(!t)return null;
+ let m=t.match(/(\d+):(\d+)\s*(AM|PM)/i);
+ if(!m)return null;
+ let h=+m[1]%12;if(/PM/i.test(m[3]))h+=12;
+ return h*60+ +m[2];
+}
+function sessionHours(a){
+ let i=minutes(a.in),o=minutes(a.out);
+ if(i===null||o===null)return 0;
+ let d=o-i;if(d<0)d+=1440;
+ return d/60;
+}
+function hoursText(h){
+ let hr=Math.floor(h),mn=Math.round((h-hr)*60);
+ return hr+' ghante '+mn+' minute';
 }
 function login(){
  app.innerHTML=`<div class="card"><h2>Shop System</h2>
@@ -103,12 +113,38 @@ function setOpening(){
  ensureToday().opening=v;
  save();alert('Opening cash saved');home();
 }
+function receiveOpening(){
+ if(!canWrite())return alert('Writing is OFF by Owner');
+ let el=document.getElementById('openingReceived');
+ if(el.value==='')return alert('Cash gin kar likho');
+ let c=ensureToday();
+ c.openingReceived=+el.value;c.openingBy=user.name;c.openingTime=now();
+ save();alert('Receive saved: '+rs(c.openingReceived));home();
+}
 function setClosing(){
- let v=+document.getElementById('closingInput').value;
- if(isNaN(v))return alert('Enter closing cash');
- ensureToday().closing=v;
+ if(!canWrite())return alert('Writing is OFF by Owner');
+ let el=document.getElementById('closingInput');
+ if(el.value==='')return alert('Enter closing cash');
+ let v=+el.value;
+ let c=ensureToday();c.closing=v;c.closingBy=user.name;c.closingTime=now();
  ensureDate(tomorrow()).opening=v;
- save();alert('Closing saved. Tomorrow opening: '+rs(v));home();
+ save();alert('Closing saved: '+rs(v));home();
+}
+function giveHandover(){
+ if(!canWrite())return alert('Writing is OFF by Owner');
+ let toId=+document.getElementById('handoverTo').value;
+ let amount=+document.getElementById('handoverAmount').value||0;
+ if(!amount)return alert('Enter amount given');
+ let to=staff.find(s=>s.id===toId);
+ handovers.push({id:Date.now(),date:today(),fromId:user.id||0,fromName:user.name,toId:toId,toName:to?to.name:'',given:amount,received:null,time:now()});
+ save();alert('Handover saved');home();
+}
+function receiveHandover(id){
+ let el=document.getElementById('receive'+id);
+ if(el.value==='')return alert('Enter amount received');
+ let h=handovers.find(x=>x.id===id);
+ h.received=+el.value;h.receiveTime=now();
+ save();alert('Received: '+rs(h.received));home();
 }
 function addExpense(){
  if(!canWrite())return alert('Writing is OFF by Owner');
@@ -165,11 +201,22 @@ function delPay(id){
  compPay=compPay.filter(p=>p.id!==id);
  save();home();
 }
-function clearToday(){
- if(!confirm('Clear all today expense and company payments?'))return;
- expenses=expenses.filter(e=>e.date!==today());
- compPay=compPay.filter(p=>p.date!==today());
- save();alert('Today cleared');home();
+function handoverCard(){
+ let todays=handovers.filter(h=>h.date===today());
+ let pending=todays.filter(h=>!user.owner&&h.toId===user.id&&(h.received===null||h.received===undefined));
+ let others=staff.filter(s=>user.owner||s.id!==user.id);
+ return `<div class="card"><h3>Shift Handover</h3>
+ ${pending.map(h=>`<div class="alert"><b>${h.fromName} ne ${rs(h.given)} diye hain</b>
+ <p>Cash gin kar likho, tum ne kitne Receive kiye?</p>
+ <input id="receive${h.id}" type="number" inputmode="numeric" placeholder="Amount received">
+ <button class="orange" onclick="receiveHandover(${h.id})">Receive</button></div>`).join('')}
+ ${todays.map(h=>`<div class="row"><span>${h.fromName} → ${h.toName}</span><b>${rs(h.given)}</b></div>
+ <p class="small">Received: ${h.received===null||h.received===undefined?'Pending':rs(h.received)}${h.received!==null&&h.received!==undefined&&h.given!==h.received?' | Farq: '+rs(h.given-h.received):''}</p>`).join('')||'<p>No handover today</p>'}
+ ${canWrite()&&!user.owner?`<hr><label>Cash kis ko diya?</label>
+ <select id="handoverTo">${others.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+ <input id="handoverAmount" type="number" inputmode="numeric" placeholder="Amount given">
+ <button class="orange" onclick="giveHandover()">Give Handover</button>`:''}
+ </div>`;
 }
 function companiesCard(){
  let active=companies.filter(c=>companyRemain(c)>0);
@@ -193,13 +240,19 @@ function cashCard(){
  }
  return `<div class="card"><h3>Daily Cash</h3>
  <div class="opening">Opening Balance<br>${rs(opening)}</div>
+ ${!user.owner&&canWrite()&&(c.openingReceived===undefined||c.openingReceived===null)?`<div class="alert">
+ <b>Subah cash gin kar likho</b><p>Tum ne kitne Receive kiye?</p>
+ <input id="openingReceived" type="number" inputmode="numeric" placeholder="Amount received">
+ <button class="orange" onclick="receiveOpening()">Receive</button></div>`:''}
+ ${user.owner&&c.openingReceived!==undefined&&c.openingReceived!==null?`<div class="row"><span>Receive kiye (${c.openingBy||''})</span><b>${rs(c.openingReceived)}</b></div>
+ ${opening!==c.openingReceived?`<div class="row"><span><b>Farq</b></span><b style="color:#dc2626">${rs(opening-c.openingReceived)}</b></div>`:''}`:''}
  <div class="row"><span><b>Expense</b></span><b>- ${rs(expTotal)}</b></div>
  ${todaysExp.map(e=>`<div class="row"><span>${e.name} ${user.owner?`<button class="del" onclick="delExpense(${e.id})">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
  <div class="row"><span><b>Company Payment</b></span><b>- ${rs(comp)}</b></div>
  ${todays.map(p=>`<div class="row"><span>${p.name||'Company'} ${user.owner&&p.id?`<button class="del" onclick="delPay(${p.id})">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
  <div class="remain" style="background:${remain<0?'#dc2626':'#16a34a'}">Balance Now<br>${rs(remain)}</div>
- ${c.closing!==undefined&&c.closing!==null?`<div class="row"><span><b>Closing Balance (Tonight)</b></span><b>${rs(c.closing)}</b></div>
- <p class="small">Tomorrow Opening will be ${rs(c.closing)}</p>`:''}
+ ${user.owner&&c.closing!==undefined&&c.closing!==null?`<div class="row"><span><b>Closing Balance</b></span><b>${rs(c.closing)}</b></div>
+ <p class="small">Written by ${c.closingBy||'-'} ${c.closingTime||''} | Tomorrow Opening: ${rs(c.closing)}</p>`:''}
  ${canWrite()?`<hr>
  <h3>1. Expense</h3>
  <select onchange="expType=this.value;home()">
@@ -225,25 +278,24 @@ function cashCard(){
     <input id="newBill" type="number" inputmode="numeric" placeholder="New bill today (if any)">`}
  <input id="payAmount" type="number" inputmode="numeric" placeholder="Paid today">
  <button onclick="payCompanyEasy()">Save Company Payment</button>
- `:'<p>Writing is OFF by Owner</p>'}
- ${user.owner?`<hr><h3>3. Closing Balance - Raat Ko</h3>
- <p class="small">Cash gin kar likho. Yehi kal subah Opening hoga.</p>
- <input id="closingInput" type="number" inputmode="numeric" value="${c.closing??''}" placeholder="Closing cash tonight">
+ <hr><h3>3. Closing Balance</h3>
+ <p class="small">Jaane se pehle cash gin kar likho.</p>
+ <input id="closingInput" type="number" inputmode="numeric" value="${user.owner?(c.closing??''):''}" placeholder="Closing cash">
  <button class="dark" onclick="setClosing()">Save Closing</button>
- <h3>Fix Opening</h3>
+ `:'<p>Writing is OFF by Owner</p>'}
+ ${user.owner?`<h3>Fix Opening</h3>
  <input id="firstOpening" type="number" inputmode="numeric" value="${opening}" placeholder="Opening cash">
- <button class="gray" onclick="setOpening()">Change Opening</button>
- <button class="red" onclick="clearToday()">Clear Today Test Data</button>`:''}
+ <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
  </div>`;
 }
 function reportFor(s){
  let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
  let mine=att.filter(a=>a.id===s.id&&a.date.startsWith(selMonth));
- let present=mine.filter(a=>a.in).length;
+ let present=new Set(mine.filter(a=>a.in).map(a=>a.date)).size;
  let leave=mine.filter(a=>a.leave).length;
- let late=mine.filter(a=>isLate(a)).length;
+ let hours=mine.reduce((t,a)=>t+sessionHours(a),0);
  let perDay=Math.round(s.salary/days);
- return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Late days: ${late}<br>Food this month: ${rs(foodMonth(s.id))}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
+ return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Total Hours: ${hoursText(hours)}<br>Food this month: ${rs(foodMonth(s.id))}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
 }
 function monthReport(){
  let list=user.owner?staff:staff.filter(s=>s.id===user.id);
@@ -254,12 +306,13 @@ function monthReport(){
 function monthList(){
  let list=att.filter(a=>a.date.startsWith(selMonth)&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="card"><h3>Full Month Attendance</h3>`+
- (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(isLate(a)?' <span class="late">Late</span>':'')}</p>
- ${user.owner?`<button class="del" onclick="delAtt(${a.id},'${a.date}')">Delete</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
+ (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p>
+ ${user.owner?`<button class="del" onclick="delAtt('${a.key}')">Delete</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
 }
 function home(){
  let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
- let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>Date: ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+(isLate(a)?' <span class="late">Late</span>':'')+'<br>Out: '+(a.out||'-')}</div>`).join('')||'<p>No attendance today yet</p>';
+ let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>${a.leave?'Leave':'In: '+(a.in||'-')+'<br>Out: '+(a.out||'-')+(a.in&&a.out?'<br>'+hoursText(sessionHours(a)):'')}</div>`).join('')||'<p>No attendance today yet</p>';
+ let myHours=att.filter(a=>a.date===today()&&!user.owner&&a.id===user.id).reduce((t,a)=>t+sessionHours(a),0);
  let owner='';
  if(user.owner){
   owner=`<div class="card"><h3>Owner Control</h3>
@@ -268,48 +321,52 @@ function home(){
   <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
   <button class="red" onclick="markLeave()">Mark Leave</button></div>
   <div class="card"><h3>Staff</h3>`+
-  staff.map(s=>`<p><b>${s.name}</b> | Code ${s.pin} | Salary Rs ${s.salary} | ${s.time} | Off: ${s.off} ${s.active?'':'| Disabled'}</p>
+  staff.map(s=>`<p><b>${s.name}</b> | Code ${s.pin} | Salary Rs ${s.salary} | Off: ${s.off||''} ${s.active?'':'| Disabled'}</p>
   <input id="pin${s.id}" value="${s.pin}" placeholder="Code" inputmode="numeric">
   <input id="sal${s.id}" value="${s.salary}" placeholder="Salary" inputmode="numeric">
-  <input id="tm${s.id}" value="${s.time}" placeholder="Time">
-  <input id="off${s.id}" value="${s.off}" placeholder="Weekly off">
+  <input id="off${s.id}" value="${s.off||''}" placeholder="Weekly off">
   <button class="blue" onclick="editStaff(${s.id})">Save Changes</button>
   <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button><hr>`).join('')+
   `</div><div class="card"><h3>Add New Staff</h3>
   <input id="n" placeholder="Name"><input id="p" placeholder="Code" inputmode="numeric">
-  <input id="sal" placeholder="Salary" inputmode="numeric"><input id="tm" placeholder="Time, e.g. 8 AM to 5 PM">
+  <input id="sal" placeholder="Salary" inputmode="numeric">
   <input id="off" placeholder="Weekly off day">
   <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
  }
  app.innerHTML=`<div class="card"><h2>${user.name}</h2><p class="small">${today()}</p>
- ${user.owner?'':`<button onclick="mark('in')">I Have Arrived</button><button class="red" onclick="mark('out')">I Am Leaving</button>`}
+ ${user.owner?'':`<button onclick="mark('in')">Check In</button><button class="red" onclick="mark('out')">Check Out</button>
+ <p><b>Aaj ke Total Hours: ${hoursText(myHours)}</b></p>`}
  <button class="gray" onclick="user=null;login()">Logout</button></div>
- ${cashCard()}${companiesCard()}
+ ${handoverCard()}${cashCard()}${companiesCard()}
  <h3>Today Attendance</h3>${rows}${monthReport()}${monthList()}${owner}`;
 }
 function mark(type){
- let a=att.find(x=>x.id===user.id&&x.date===today());
- if(!a){a={id:user.id,name:user.name,date:today(),in:'',out:''};att.push(a)}
- a.name=user.name;a.leave=false;a[type]=now();save();alert('Marked: '+a[type]);home();
+ if(type==='in'){
+  let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);
+  if(open)return alert('Pehle Check Out karo');
+  att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:now(),out:''});
+  save();alert('Check In: '+now());home();return;
+ }
+ let open=att.filter(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out).pop();
+ if(!open)return alert('Pehle Check In karo');
+ open.out=now();
+ save();alert('Check Out: '+open.out);home();
 }
 function markLeave(){
  let id=+document.getElementById('leaveStaff').value;
  let s=staff.find(x=>x.id===id);
- let a=att.find(x=>x.id===id&&x.date===today());
- if(!a){a={id:id,name:s.name,date:today(),in:'',out:''};att.push(a)}
- a.name=s.name;a.leave=true;a.in='';a.out='';
+ att.push({key:Date.now()+'',id:id,name:s.name,date:today(),in:'',out:'',leave:true});
  save();alert('Leave marked');home();
 }
-function delAtt(id,date){
+function delAtt(key){
  if(!confirm('Delete this record?'))return;
- att=att.filter(a=>!(a.id===id&&a.date===date));
+ att=att.filter(a=>a.key!==key);
  save();home();
 }
 function editStaff(id){
  let s=staff.find(x=>x.id===id);
  s.pin=document.getElementById('pin'+id).value.trim();
  s.salary=+document.getElementById('sal'+id).value||0;
- s.time=document.getElementById('tm'+id).value;
  s.off=document.getElementById('off'+id).value;
  save();alert('Saved');home();
 }
@@ -317,7 +374,7 @@ function addStaff(){
  let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();
  if(!n||!p)return alert('Name and code are required');
  staff.push({id:Date.now(),name:n,pin:p,salary:+document.getElementById('sal').value||0,
- time:document.getElementById('tm').value,off:document.getElementById('off').value,active:true});
+ off:document.getElementById('off').value,active:true});
  save();home();
 }
 function toggleStaff(id){let s=staff.find(x=>x.id===id);s.active=!s.active;save();home()}
