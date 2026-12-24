@@ -13,6 +13,8 @@ button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;backgrou
 .blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
 h2,h3{text-align:center}.small{color:#555;font-size:14px}.late{color:#dc2626;font-weight:bold}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:18px}
+.remain{background:#16a34a;color:#fff;border-radius:10px;padding:14px;text-align:center;font-size:22px;font-weight:bold;margin-top:10px}
 </style>
 </head>
 <body>
@@ -32,17 +34,18 @@ let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true,start:8},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true,start:17}
 ];
-let att=[],user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7);
+let att=[],cash=[],user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7);
 const app=document.getElementById('app');
-function save(){if(loaded)docRef.set({staff:staff,att:att}).catch(e=>alert('Not saved. Check internet.'))}
+function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
- if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;loaded=true;
+ if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;if(v.cash)cash=v.cash;loaded=true;
   staff.forEach(s=>{if(s.id==1){s.name='Usman';s.time='8 AM to 5 PM';s.off='Friday';s.start=8}if(s.id==2){s.name='Ali Sher';s.time='5 PM to 11 PM';s.off='None';s.start=17}});
  }else{loaded=true;save()}
  if(user)home();
 },function(e){alert('Firebase connection failed')});
 function today(){return new Date().toISOString().slice(0,10)}
 function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
+function rs(n){return 'Rs '+Number(n||0).toLocaleString('en-US')}
 function isLate(a){
  let s=staff.find(x=>x.id===a.id);
  if(!s||!a.in||s.start===undefined)return false;
@@ -62,6 +65,42 @@ function check(){
  if(p==='6827'){user={name:'Owner',owner:true};home();return}
  let s=staff.find(x=>x.active&&x.pin===p);
  if(s){user=s;home()}else alert('Wrong code');
+}
+function cashCard(){
+ let c=cash.find(x=>x.date===today())||{opening:0,expense:0,company:0,food:{}};
+ let foodTotal=staff.reduce((t,s)=>t+(+((c.food||{})[s.id])||0),0);
+ let remain=(+c.opening||0)-(+c.expense||0)-(+c.company||0)-foodTotal;
+ return `<div class="card"><h3>Daily Cash</h3>
+ <div class="row"><span>Opening</span><b>${rs(c.opening)}</b></div>
+ <div class="row"><span>Expense</span><b>- ${rs(c.expense)}</b></div>
+ <div class="row"><span>Company Payment</span><b>- ${rs(c.company)}</b></div>
+ <h3>Food / Tea</h3>
+ ${staff.map(s=>`<div class="row"><span>${s.name}</span><b>- ${rs((c.food||{})[s.id]||0)}</b></div>`).join('')}
+ <div class="remain">Remaining<br>${rs(remain)}</div>
+ <hr>
+ <label>Opening</label><input id="cOpening" type="number" inputmode="numeric" value="${c.opening||''}" placeholder="16000">
+ <label>Expense</label><input id="cExpense" type="number" inputmode="numeric" value="${c.expense||''}" placeholder="Expense">
+ <label>Company Payment</label><input id="cCompany" type="number" inputmode="numeric" value="${c.company||''}" placeholder="Company Payment">
+ ${staff.map(s=>`<label>Food / Tea - ${s.name}</label><input id="food${s.id}" type="number" inputmode="numeric" value="${(c.food||{})[s.id]||''}" placeholder="${s.name}">`).join('')}
+ <button class="blue" onclick="saveCash()">Save Daily Cash</button>
+ </div>
+ <div class="card"><h3>Old Daily Cash</h3>
+ ${cash.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,31).map(x=>{
+   let ft=staff.reduce((t,s)=>t+(+((x.food||{})[s.id])||0),0);
+   let r=(+x.opening||0)-(+x.expense||0)-(+x.company||0)-ft;
+   return `<p><b>${x.date}</b><br>Opening: ${rs(x.opening)}<br>Expense: - ${rs(x.expense)}<br>Company Payment: - ${rs(x.company)}<br>${staff.map(s=>`Food / Tea ${s.name}: - ${rs((x.food||{})[s.id]||0)}`).join('<br>')}<br><b>Remaining: ${rs(r)}</b></p><hr>`;
+ }).join('')||'<p>No record</p>'}
+ </div>`;
+}
+function saveCash(){
+ let c=cash.find(x=>x.date===today());
+ if(!c){c={date:today(),food:{}};cash.push(c)}
+ c.opening=+document.getElementById('cOpening').value||0;
+ c.expense=+document.getElementById('cExpense').value||0;
+ c.company=+document.getElementById('cCompany').value||0;
+ c.food={};
+ staff.forEach(s=>{c.food[s.id]=+document.getElementById('food'+s.id).value||0});
+ save();alert('Daily Cash Saved');home();
 }
 function reportFor(s){
  let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
@@ -89,7 +128,8 @@ function home(){
  let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>Date: ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+(isLate(a)?' <span class="late">Late</span>':'')+'<br>Out: '+(a.out||'-')}</div>`).join('')||'<p>No attendance today yet</p>';
  let owner='';
  if(user.owner){
-  owner=`<div class="card"><h3>Mark Leave Today</h3>
+  owner=cashCard()+
+  `<div class="card"><h3>Mark Leave Today</h3>
   <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
   <button class="red" onclick="markLeave()">Mark Leave</button></div>
   <div class="card"><h3>Staff</h3>`+
