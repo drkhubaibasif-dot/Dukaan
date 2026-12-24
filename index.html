@@ -11,6 +11,7 @@ body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
 button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:18px}
 .blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}.dark{background:#111827}
+.del{width:auto;padding:4px 10px;font-size:13px;background:#dc2626;border-radius:6px;margin:2px 0}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
 h2,h3{text-align:center}.small{color:#555;font-size:14px}.late{color:#dc2626;font-weight:bold}
 .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:18px}
@@ -35,7 +36,7 @@ let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true,start:8},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true,start:17}
 ];
-let att=[],cash=[],companies=[],compPay=[],expenses=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit';
+let att=[],cash=[],companies=[],compPay=[],expenses=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit',expType='other';
 const app=document.getElementById('app');
 function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,settings:settings}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
@@ -54,6 +55,7 @@ function companyPaid(id){return compPay.filter(p=>p.companyId===id).reduce((t,p)
 function companyRemain(c){return (+c.due||0)-companyPaid(c.id)}
 function paidOn(date){return compPay.filter(p=>p.date===date).reduce((t,p)=>t+(+p.amount||0),0)}
 function expenseOn(date){return expenses.filter(e=>e.date===date).reduce((t,e)=>t+(+e.amount||0),0)}
+function foodMonth(staffId){return expenses.filter(e=>e.staffId===staffId&&e.date.startsWith(selMonth)).reduce((t,e)=>t+(+e.amount||0),0)}
 function openingToday(){
  let c=cash.find(x=>x.date===today());
  if(c&&c.opening!==undefined&&c.opening!==null)return +c.opening||0;
@@ -87,8 +89,7 @@ function toggleAllow(){
 }
 function ensureDate(date){
  let c=cash.find(x=>x.date===date);
- if(!c){c={date:date,food:{}};cash.push(c)}
- if(!c.food)c.food={};
+ if(!c){c={date:date};cash.push(c)}
  return c;
 }
 function ensureToday(){
@@ -112,11 +113,17 @@ function setClosing(){
 function addExpense(){
  if(!canWrite())return alert('Writing is OFF by Owner');
  ensureToday();
- let name=document.getElementById('expName').value.trim();
  let amount=+document.getElementById('expAmount').value||0;
- if(!name)return alert('Enter expense name');
  if(!amount)return alert('Enter amount');
- expenses.push({id:Date.now(),name:name,amount:amount,date:today(),by:user.name});
+ let name,staffId=null;
+ if(expType==='other'){
+  name=document.getElementById('expName').value.trim();
+  if(!name)return alert('Enter expense name');
+ }else{
+  let s=staff.find(x=>x.id===+expType);
+  name=s.name+' Khana';staffId=s.id;
+ }
+ expenses.push({id:Date.now(),name:name,staffId:staffId,amount:amount,date:today(),by:user.name});
  save();alert('Expense saved');home();
 }
 function delExpense(id){
@@ -158,6 +165,12 @@ function delPay(id){
  compPay=compPay.filter(p=>p.id!==id);
  save();home();
 }
+function clearToday(){
+ if(!confirm('Clear all today expense and company payments?'))return;
+ expenses=expenses.filter(e=>e.date!==today());
+ compPay=compPay.filter(p=>p.date!==today());
+ save();alert('Today cleared');home();
+}
 function companiesCard(){
  let active=companies.filter(c=>companyRemain(c)>0);
  return `<div class="card"><h3>Credit Companies</h3>
@@ -166,11 +179,10 @@ function companiesCard(){
 }
 function cashCard(){
  let opening=openingToday();
- let c=cash.find(x=>x.date===today())||{food:{}};
+ let c=cash.find(x=>x.date===today())||{};
  let comp=paidOn(today());
  let expTotal=expenseOn(today());
- let foodTotal=staff.reduce((t,s)=>t+(+((c.food||{})[s.id])||0),0);
- let remain=(opening||0)-expTotal-comp-foodTotal;
+ let remain=(opening||0)-expTotal-comp;
  let todays=compPay.filter(p=>p.date===today());
  let todaysExp=expenses.filter(e=>e.date===today());
  if(opening===null){
@@ -182,26 +194,21 @@ function cashCard(){
  return `<div class="card"><h3>Daily Cash</h3>
  <div class="opening">Opening Balance<br>${rs(opening)}</div>
  <div class="row"><span><b>Expense</b></span><b>- ${rs(expTotal)}</b></div>
- ${todaysExp.map(e=>`<div class="row"><span>${e.name}</span><b>- ${rs(e.amount)}</b></div>
- ${user.owner?`<button class="red" onclick="delExpense(${e.id})">Delete This Expense</button>`:''}`).join('')}
+ ${todaysExp.map(e=>`<div class="row"><span>${e.name} ${user.owner?`<button class="del" onclick="delExpense(${e.id})">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
  <div class="row"><span><b>Company Payment</b></span><b>- ${rs(comp)}</b></div>
- ${todays.map(p=>`<div class="row"><span>${p.name||'Company'}</span><b>- ${rs(p.amount)}</b></div>
- ${user.owner&&p.id?`<button class="red" onclick="delPay(${p.id})">Delete This Payment</button>`:''}`).join('')}
- <div class="row"><span><b>Food / Tea</b></span><b>- ${rs(foodTotal)}</b></div>
- ${staff.map(s=>`<div class="row"><span>${s.name}</span><b>- ${rs((c.food||{})[s.id]||0)}</b></div>`).join('')}
+ ${todays.map(p=>`<div class="row"><span>${p.name||'Company'} ${user.owner&&p.id?`<button class="del" onclick="delPay(${p.id})">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
  <div class="remain" style="background:${remain<0?'#dc2626':'#16a34a'}">Balance Now<br>${rs(remain)}</div>
  ${c.closing!==undefined&&c.closing!==null?`<div class="row"><span><b>Closing Balance (Tonight)</b></span><b>${rs(c.closing)}</b></div>
  <p class="small">Tomorrow Opening will be ${rs(c.closing)}</p>`:''}
  ${canWrite()?`<hr>
  <h3>1. Expense</h3>
- <label>Expense Name</label>
- <input id="expName" placeholder="e.g. Photocopy">
- <label>Amount</label>
- <input id="expAmount" type="number" inputmode="numeric" placeholder="e.g. 200">
+ <select onchange="expType=this.value;home()">
+ <option value="other" ${expType==='other'?'selected':''}>Other Expense</option>
+ ${staff.map(s=>`<option value="${s.id}" ${expType==s.id?'selected':''}>${s.name} Khana</option>`).join('')}
+ </select>
+ ${expType==='other'?`<input id="expName" placeholder="Expense name, e.g. Photocopy">`:''}
+ <input id="expAmount" type="number" inputmode="numeric" placeholder="Amount">
  <button class="blue" onclick="addExpense()">Add Expense</button>
- <h3>Food / Tea</h3>
- ${staff.map(s=>`<label>Food / Tea - ${s.name}</label><input id="food${s.id}" type="number" inputmode="numeric" value="${(c.food||{})[s.id]||''}" placeholder="${s.name}">`).join('')}
- <button class="blue" onclick="saveFood()">Save Food / Tea</button>
  <h3>2. Company Payment</h3>
  <select onchange="compType=this.value;home()">
  <option value="credit" ${compType==='credit'?'selected':''}>Credit Company</option>
@@ -225,15 +232,9 @@ function cashCard(){
  <button class="dark" onclick="setClosing()">Save Closing</button>
  <h3>Fix Opening</h3>
  <input id="firstOpening" type="number" inputmode="numeric" value="${opening}" placeholder="Opening cash">
- <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
+ <button class="gray" onclick="setOpening()">Change Opening</button>
+ <button class="red" onclick="clearToday()">Clear Today Test Data</button>`:''}
  </div>`;
-}
-function saveFood(){
- if(!canWrite())return alert('Writing is OFF by Owner');
- let c=ensureToday();
- c.food={};
- staff.forEach(s=>{c.food[s.id]=+document.getElementById('food'+s.id).value||0});
- save();alert('Saved');home();
 }
 function reportFor(s){
  let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
@@ -242,7 +243,7 @@ function reportFor(s){
  let leave=mine.filter(a=>a.leave).length;
  let late=mine.filter(a=>isLate(a)).length;
  let perDay=Math.round(s.salary/days);
- return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Late days: ${late}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
+ return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Late days: ${late}<br>Food this month: ${rs(foodMonth(s.id))}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
 }
 function monthReport(){
  let list=user.owner?staff:staff.filter(s=>s.id===user.id);
@@ -254,7 +255,7 @@ function monthList(){
  let list=att.filter(a=>a.date.startsWith(selMonth)&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="card"><h3>Full Month Attendance</h3>`+
  (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(isLate(a)?' <span class="late">Late</span>':'')}</p>
- ${user.owner?`<button class="red" onclick="delAtt(${a.id},'${a.date}')">Delete This Record</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
+ ${user.owner?`<button class="del" onclick="delAtt(${a.id},'${a.date}')">Delete</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
 }
 function home(){
  let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
