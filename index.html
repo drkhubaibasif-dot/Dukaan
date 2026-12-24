@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دکان سسٹم</title>
+<title>Shop System</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
@@ -11,7 +11,7 @@ body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
 button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:18px}
 .blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}
-input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
 h2,h3{text-align:center}.small{color:#555;font-size:14px}
 </style>
 </head>
@@ -24,76 +24,74 @@ authDomain:"madina-plus-medical-store.firebaseapp.com",
 projectId:"madina-plus-medical-store",
 storageBucket:"madina-plus-medical-store.firebasestorage.app",
 messagingSenderId:"222998228249",
-appId:"1:222998228249:web:1453dceab5ddd32881a988",
-measurementId:"G-KRTE20ZY1B"
+appId:"1:222998228249:web:1453dceab5ddd32881a988"
 });
 const db=firebase.firestore();
 const docRef=db.collection('dukaan').doc('data');
 let staff=[
- {id:1,name:'عثمان',pin:'1111',salary:27500,time:'صبح 8 سے شام 5',off:'جمعہ',active:true},
- {id:2,name:'علی شیر',pin:'2222',salary:11000,time:'شام 5 سے رات 11',off:'کوئی نہیں',active:true}
+ {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true},
+ {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true}
 ];
-let att=[];
-let user=null;
-let loaded=false;
+let att=[],user=null,loaded=false;
 const app=document.getElementById('app');
-function save(){
- if(!loaded)return;
- docRef.set({staff:staff,att:att}).catch(e=>alert('محفوظ نہیں ہوا، انٹرنیٹ دیکھو'));
-}
+function save(){if(loaded)docRef.set({staff:staff,att:att}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
- if(d.exists){
-  let v=d.data();
-  if(v.staff)staff=v.staff;
-  if(v.att)att=v.att;
-  loaded=true;
- }else{
-  loaded=true;
-  save();
- }
+ if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;loaded=true;
+  staff.forEach(s=>{if(s.id==1){s.name='Usman';s.time='8 AM to 5 PM';s.off='Friday'}if(s.id==2){s.name='Ali Sher';s.time='5 PM to 11 PM';s.off='None'}});
+ }else{loaded=true;save()}
  if(user)home();
-},function(e){alert('فائر بیس سے رابطہ نہیں ہوا')});
+},function(e){alert('Firebase connection failed')});
 function today(){return new Date().toISOString().slice(0,10)}
-function now(){return new Date().toLocaleTimeString('ur-PK',{hour:'2-digit',minute:'2-digit'})}
+function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
 function login(){
- app.innerHTML=`<div class="card"><h2>دکان سسٹم</h2>
- <p class="small">اپنا کوڈ لکھو</p>
- <input id="pin" type="password" inputmode="numeric" placeholder="کوڈ">
- <button onclick="check()">اندر جاؤ</button></div>`;
+ app.innerHTML=`<div class="card"><h2>Shop System</h2>
+ <p class="small">Enter your code</p>
+ <input id="pin" type="password" inputmode="numeric" placeholder="Code">
+ <button onclick="check()">Login</button></div>`;
 }
 function check(){
  let p=document.getElementById('pin').value.trim();
- if(p==='6827'){user={name:'مالک',owner:true};home();return}
+ if(p==='6827'){user={name:'Owner',owner:true};home();return}
  let s=staff.find(x=>x.active&&x.pin===p);
- if(s){user=s;home()}else alert('کوڈ غلط ہے');
+ if(s){user=s;home()}else alert('Wrong code');
+}
+function monthReport(){
+ let m=today().slice(0,7);
+ let days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+ return `<div class="card"><h3>This Month Report (${m})</h3>`+
+ staff.map(s=>{
+  let present=att.filter(a=>a.id===s.id&&a.date.startsWith(m)&&a.in).length;
+  let perDay=Math.round(s.salary/days);
+  return `<p><b>${s.name}</b><br>Present days: ${present}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned so far: Rs ${perDay*present}</p><hr>`;
+ }).join('')+`</div>`;
 }
 function home(){
  let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
- let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>تاریخ: ${a.date}<br>آیا: ${a.in||'-'}<br>گیا: ${a.out||'-'}</div>`).join('')||'<p>آج ابھی کوئی حاضری نہیں</p>';
+ let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>Date: ${a.date}<br>In: ${a.in||'-'}<br>Out: ${a.out||'-'}</div>`).join('')||'<p>No attendance today yet</p>';
  let owner='';
  if(user.owner){
-  owner=`<div class="card"><h3>بندے</h3>`+
-  staff.map(s=>`<p><b>${s.name}</b> | کوڈ ${s.pin} | تنخواہ ${s.salary} | ${s.time} | چھٹی ${s.off} ${s.active?'':'| بند ہے'}</p>
-  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'بند کرو':'چالو کرو'}</button>`).join('')+
-  `</div><div class="card"><h3>نیا بندہ شامل کرو</h3>
-  <input id="n" placeholder="نام"><input id="p" placeholder="کوڈ" inputmode="numeric">
-  <input id="sal" placeholder="تنخواہ" inputmode="numeric"><input id="tm" placeholder="وقت، جیسے صبح 8 سے شام 5">
-  <input id="off" placeholder="چھٹی کا دن">
-  <button class="blue" onclick="addStaff()">شامل کرو</button></div>`;
+  owner=monthReport()+`<div class="card"><h3>Staff</h3>`+
+  staff.map(s=>`<p><b>${s.name}</b> | Code ${s.pin} | Salary Rs ${s.salary} | ${s.time} | Off: ${s.off} ${s.active?'':'| Disabled'}</p>
+  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button>`).join('')+
+  `</div><div class="card"><h3>Add New Staff</h3>
+  <input id="n" placeholder="Name"><input id="p" placeholder="Code" inputmode="numeric">
+  <input id="sal" placeholder="Salary" inputmode="numeric"><input id="tm" placeholder="Time, e.g. 8 AM to 5 PM">
+  <input id="off" placeholder="Weekly off day">
+  <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
  }
  app.innerHTML=`<div class="card"><h2>${user.name}</h2><p class="small">${today()}</p>
- ${user.owner?'':`<button onclick="mark('in')">میں آ گیا</button><button class="red" onclick="mark('out')">میں جا رہا ہوں</button>`}
- <button class="gray" onclick="user=null;login()">باہر نکلو</button></div>
- <h3>آج کی حاضری</h3>${rows}${owner}`;
+ ${user.owner?'':`<button onclick="mark('in')">I Have Arrived</button><button class="red" onclick="mark('out')">I Am Leaving</button>`}
+ <button class="gray" onclick="user=null;login()">Logout</button></div>
+ <h3>Today Attendance</h3>${rows}${owner}`;
 }
 function mark(type){
  let a=att.find(x=>x.id===user.id&&x.date===today());
  if(!a){a={id:user.id,name:user.name,date:today(),in:'',out:''};att.push(a)}
- a[type]=now();save();alert('لگ گئی: '+a[type]);home();
+ a.name=user.name;a[type]=now();save();alert('Marked: '+a[type]);home();
 }
 function addStaff(){
  let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();
- if(!n||!p)return alert('نام اور کوڈ ضروری ہے');
+ if(!n||!p)return alert('Name and code are required');
  staff.push({id:Date.now(),name:n,pin:p,salary:+document.getElementById('sal').value||0,
  time:document.getElementById('tm').value,off:document.getElementById('off').value,active:true});
  save();home();
