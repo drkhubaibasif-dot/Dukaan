@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دکان سسٹم</title>
+<style>
+body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
+button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:18px}
+.blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
+h2,h3{text-align:center}.small{color:#555;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+let staff=JSON.parse(localStorage.getItem('staff')||'null')||[
+ {id:1,name:'عثمان',pin:'1111',salary:27500,time:'صبح 8 سے شام 5',off:'جمعہ',active:true},
+ {id:2,name:'علی شیر',pin:'2222',salary:11000,time:'شام 5 سے رات 11',off:'کوئی نہیں',active:true}
+];
+let att=JSON.parse(localStorage.getItem('att')||'[]');
+let user=null;
+const app=document.getElementById('app');
+function save(){localStorage.setItem('staff',JSON.stringify(staff));localStorage.setItem('att',JSON.stringify(att))}
+function today(){return new Date().toISOString().slice(0,10)}
+function now(){return new Date().toLocaleTimeString('ur-PK',{hour:'2-digit',minute:'2-digit'})}
+function login(){
+ app.innerHTML=`<div class="card"><h2>دکان سسٹم</h2>
+ <p class="small">اپنا کوڈ لکھو</p>
+ <input id="pin" type="password" inputmode="numeric" placeholder="کوڈ">
+ <button onclick="check()">اندر جاؤ</button></div>`;
+}
+function check(){
+ let p=document.getElementById('pin').value.trim();
+ if(p==='6827'){user={name:'مالک',owner:true};home();return}
+ let s=staff.find(x=>x.active&&x.pin===p);
+ if(s){user=s;home()}else alert('کوڈ غلط ہے');
+}
+function home(){
+ let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
+ let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>تاریخ: ${a.date}<br>آیا: ${a.in||'-'}<br>گیا: ${a.out||'-'}</div>`).join('')||'<p>آج ابھی کوئی حاضری نہیں</p>';
+ let owner='';
+ if(user.owner){
+  owner=`<div class="card"><h3>بندے</h3>`+
+  staff.map(s=>`<p><b>${s.name}</b> | کوڈ ${s.pin} | تنخواہ ${s.salary} | ${s.time} | چھٹی ${s.off} ${s.active?'':'| بند ہے'}</p>
+  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'بند کرو':'چالو کرو'}</button>`).join('')+
+  `</div><div class="card"><h3>نیا بندہ شامل کرو</h3>
+  <input id="n" placeholder="نام"><input id="p" placeholder="کوڈ" inputmode="numeric">
+  <input id="sal" placeholder="تنخواہ" inputmode="numeric"><input id="tm" placeholder="وقت، جیسے صبح 8 سے شام 5">
+  <input id="off" placeholder="چھٹی کا دن">
+  <button class="blue" onclick="addStaff()">شامل کرو</button></div>`;
+ }
+ app.innerHTML=`<div class="card"><h2>${user.name}</h2><p class="small">${today()}</p>
+ ${user.owner?'':`<button onclick="mark('in')">میں آ گیا</button><button class="red" onclick="mark('out')">میں جا رہا ہوں</button>`}
+ <button class="gray" onclick="user=null;login()">باہر نکلو</button></div>
+ <h3>آج کی حاضری</h3>${rows}${owner}`;
+}
+function mark(type){
+ let a=att.find(x=>x.id===user.id&&x.date===today());
+ if(!a){a={id:user.id,name:user.name,date:today(),in:'',out:''};att.push(a)}
+ a[type]=now();save();alert('لگ گئی: '+a[type]);home();
+}
+function addStaff(){
+ let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();
+ if(!n||!p)return alert('نام اور کوڈ ضروری ہے');
+ staff.push({id:Date.now(),name:n,pin:p,salary:+document.getElementById('sal').value||0,
+ time:document.getElementById('tm').value,off:document.getElementById('off').value,active:true});
+ save();home();
+}
+function toggleStaff(id){let s=staff.find(x=>x.id===id);s.active=!s.active;save();home()}
+save();login();
+</script>
+</body>
+</html>
