@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shop Manager</title>
- <title>Shop Manager</title>
 <link rel="manifest" href="manifest.json">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
@@ -147,6 +145,24 @@ function receiveOpening(){
  let c=ensureToday();
  c.openingReceived=+el.value;c.openingBy=user.name;c.openingTime=now();
  save();alert('Receive saved: '+rs(c.openingReceived));home();
+}
+function editReceive(){
+ if(!user.owner)return;
+ let c=cash.find(x=>x.date===today());
+ if(!c||c.openingReceived===undefined||c.openingReceived===null)return alert('Receive wala record nahi hai');
+ let v=prompt('Receive kiye hue paise likho',c.openingReceived);
+ if(v===null)return;
+ if(v.trim()===''||isNaN(+v))return alert('Sahi rakam likho');
+ c.openingReceived=+v;
+ save();alert('Receive change ho gaya: '+rs(c.openingReceived));home();
+}
+function delReceive(){
+ if(!user.owner)return;
+ let c=cash.find(x=>x.date===today());
+ if(!c||c.openingReceived===undefined||c.openingReceived===null)return alert('Receive wala record nahi hai');
+ if(!confirm('Receive wala record mita dein?'))return;
+ delete c.openingReceived;delete c.openingBy;delete c.openingTime;
+ save();alert('Receive delete ho gaya');home();
 }
 function setClosing(){
  if(!canWrite())return alert('Writing is OFF by Owner');
@@ -321,7 +337,10 @@ function cashCards(){
   <button class="dark" onclick="setClosing()">🔒 Save Closing</button>
   ${user.owner?`<hr><h3>Fix Opening</h3>
   <input id="firstOpening" type="number" inputmode="numeric" value="${opening}">
-  <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
+  <button class="gray" onclick="setOpening()">Change Opening</button>
+  <hr><h3>Fix Receive</h3>
+  <button class="blue" onclick="editReceive()">Change Receive</button>
+  <button class="red" onclick="delReceive()">Delete Receive</button>`:''}
   </div>`;
  }
  return daily+tiles+form;
