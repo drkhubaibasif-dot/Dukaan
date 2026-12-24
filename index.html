@@ -10,11 +10,12 @@
 body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
 button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:18px}
-.blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}
+.blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}.dark{background:#111827}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
 h2,h3{text-align:center}.small{color:#555;font-size:14px}.late{color:#dc2626;font-weight:bold}
 .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:18px}
 .remain{background:#16a34a;color:#fff;border-radius:10px;padding:14px;text-align:center;font-size:22px;font-weight:bold;margin-top:10px}
+.opening{background:#2563eb;color:#fff;border-radius:10px;padding:14px;text-align:center;font-size:22px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -44,12 +45,21 @@ docRef.onSnapshot(function(d){
  if(user)home();
 },function(e){alert('Firebase connection failed')});
 function canWrite(){return user.owner||settings.allowStaffWrite}
-function today(){return new Date().toISOString().slice(0,10)}
+function fmt(d){return d.toISOString().slice(0,10)}
+function today(){return fmt(new Date())}
+function tomorrow(){let d=new Date();d.setDate(d.getDate()+1);return fmt(d)}
 function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
 function rs(n){return 'Rs '+Number(n||0).toLocaleString('en-US')}
 function companyPaid(id){return compPay.filter(p=>p.companyId===id).reduce((t,p)=>t+(+p.amount||0),0)}
 function companyRemain(c){return (+c.due||0)-companyPaid(c.id)}
-function companyPaidToday(){return compPay.filter(p=>p.date===today()).reduce((t,p)=>t+(+p.amount||0),0)}
+function paidOn(date){return compPay.filter(p=>p.date===date).reduce((t,p)=>t+(+p.amount||0),0)}
+function openingToday(){
+ let c=cash.find(x=>x.date===today());
+ if(c&&c.opening!==undefined&&c.opening!==null)return +c.opening||0;
+ let prev=cash.filter(x=>x.date<today()&&x.closing!==undefined&&x.closing!==null).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ if(prev)return +prev.closing||0;
+ return null;
+}
 function isLate(a){
  let s=staff.find(x=>x.id===a.id);
  if(!s||!a.in||s.start===undefined)return false;
@@ -74,14 +84,39 @@ function toggleAllow(){
  settings.allowStaffWrite=!settings.allowStaffWrite;
  save();alert(settings.allowStaffWrite?'Staff writing ON':'Staff writing OFF');home();
 }
+function ensureDate(date){
+ let c=cash.find(x=>x.date===date);
+ if(!c){c={date:date,expense:0,food:{}};cash.push(c)}
+ if(!c.food)c.food={};
+ return c;
+}
+function ensureToday(){
+ let c=ensureDate(today());
+ if(c.opening===undefined||c.opening===null)c.opening=openingToday()||0;
+ return c;
+}
+function setOpening(){
+ let v=+document.getElementById('firstOpening').value;
+ if(isNaN(v))return alert('Enter cash');
+ ensureToday().opening=v;
+ save();alert('Opening cash saved');home();
+}
+function setClosing(){
+ let v=+document.getElementById('closingInput').value;
+ if(isNaN(v))return alert('Enter closing cash');
+ ensureToday().closing=v;
+ ensureDate(tomorrow()).opening=v;
+ save();alert('Closing saved. Tomorrow opening: '+rs(v));home();
+}
 function payCompanyEasy(){
  if(!canWrite())return alert('Writing is OFF by Owner');
+ ensureToday();
  let amount=+document.getElementById('payAmount').value||0;
  if(compType==='cash'){
   let name=document.getElementById('cashName').value.trim();
   if(!name)return alert('Enter company name');
   if(!amount)return alert('Enter amount');
-  compPay.push({companyId:0,name:name+' (Cash)',amount:amount,date:today(),by:user.name});
+  compPay.push({id:Date.now(),companyId:0,name:name+' (Cash)',amount:amount,date:today(),by:user.name});
  }else{
   let sel=document.getElementById('payCompanySelect').value;
   let newBill=+document.getElementById('newBill').value||0;
@@ -97,37 +132,52 @@ function payCompanyEasy(){
    c=companies.find(x=>x.id===+sel);
    if(newBill)c.due=(+c.due||0)+newBill;
   }
-  if(amount)compPay.push({companyId:c.id,name:c.name,amount:amount,date:today(),by:user.name});
+  if(amount)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:amount,date:today(),by:user.name});
   if(!amount&&!newBill)return alert('Enter bill or payment');
  }
  save();alert('Saved');home();
 }
+function delPay(id){
+ if(!confirm('Delete this payment?'))return;
+ compPay=compPay.filter(p=>p.id!==id);
+ save();home();
+}
 function companiesCard(){
  let active=companies.filter(c=>companyRemain(c)>0);
- let done=companies.filter(c=>companyRemain(c)<=0);
  return `<div class="card"><h3>Credit Companies</h3>
  ${active.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>Remaining ${rs(companyRemain(c))}</b></div>`).join('')||'<p>No credit remaining</p>'}
- ${done.length?`<h3>Completed</h3>`+done.map(c=>`<div class="row"><span>${c.name}</span><b>${rs(0)}</b></div>`).join(''):''}
  </div>`;
 }
 function cashCard(){
- let c=cash.find(x=>x.date===today())||{opening:0,expense:0,food:{}};
- let comp=companyPaidToday();
+ let opening=openingToday();
+ let c=cash.find(x=>x.date===today())||{expense:0,food:{}};
+ let comp=paidOn(today());
  let foodTotal=staff.reduce((t,s)=>t+(+((c.food||{})[s.id])||0),0);
- let remain=(+c.opening||0)-(+c.expense||0)-comp-foodTotal;
+ let remain=(opening||0)-(+c.expense||0)-comp-foodTotal;
  let todays=compPay.filter(p=>p.date===today());
+ if(opening===null){
+  return `<div class="card"><h3>Daily Cash</h3>
+  <p>First time only: How much cash is in shop?</p>
+  <input id="firstOpening" type="number" inputmode="numeric" placeholder="Cash, e.g. 50000">
+  <button onclick="setOpening()">Save Opening Cash</button></div>`;
+ }
  return `<div class="card"><h3>Daily Cash</h3>
- <div class="row"><span>Opening</span><b>${rs(c.opening)}</b></div>
+ <div class="opening">Opening Balance<br>${rs(opening)}</div>
  <div class="row"><span>Expense</span><b>- ${rs(c.expense)}</b></div>
  <div class="row"><span>Company Payment</span><b>- ${rs(comp)}</b></div>
- ${todays.map(p=>`<div class="row"><span>${p.name||'Company'}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
- <h3>Food / Tea</h3>
+ ${todays.map(p=>`<div class="row"><span>${p.name||'Company'}</span><b>- ${rs(p.amount)}</b></div>
+ ${user.owner&&p.id?`<button class="red" onclick="delPay(${p.id})">Delete This Payment</button>`:''}`).join('')}
+ <div class="row"><span>Food / Tea</span><b>- ${rs(foodTotal)}</b></div>
  ${staff.map(s=>`<div class="row"><span>${s.name}</span><b>- ${rs((c.food||{})[s.id]||0)}</b></div>`).join('')}
- <div class="remain">Remaining<br>${rs(remain)}</div>
+ <div class="remain" style="background:${remain<0?'#dc2626':'#16a34a'}">Balance Now<br>${rs(remain)}</div>
+ ${c.closing!==undefined&&c.closing!==null?`<div class="row"><span><b>Closing Balance (Tonight)</b></span><b>${rs(c.closing)}</b></div>
+ <p class="small">Tomorrow Opening will be ${rs(c.closing)}</p>`:''}
  ${canWrite()?`<hr>
- <label>Opening</label><input id="cOpening" type="number" inputmode="numeric" value="${c.opening||''}" placeholder="16000">
+ <h3>1. Expense and Food</h3>
  <label>Expense</label><input id="cExpense" type="number" inputmode="numeric" value="${c.expense||''}" placeholder="Expense">
- <h3>Company Payment</h3>
+ ${staff.map(s=>`<label>Food / Tea - ${s.name}</label><input id="food${s.id}" type="number" inputmode="numeric" value="${(c.food||{})[s.id]||''}" placeholder="${s.name}">`).join('')}
+ <button class="blue" onclick="saveCash()">Save Expense</button>
+ <h3>2. Company Payment</h3>
  <select onchange="compType=this.value;home()">
  <option value="credit" ${compType==='credit'?'selected':''}>Credit Company</option>
  <option value="cash" ${compType==='cash'?'selected':''}>Cash Company</option>
@@ -143,19 +193,23 @@ function cashCard(){
     <input id="newBill" type="number" inputmode="numeric" placeholder="New bill today (if any)">`}
  <input id="payAmount" type="number" inputmode="numeric" placeholder="Paid today">
  <button onclick="payCompanyEasy()">Save Company Payment</button>
- ${staff.map(s=>`<label>Food / Tea - ${s.name}</label><input id="food${s.id}" type="number" inputmode="numeric" value="${(c.food||{})[s.id]||''}" placeholder="${s.name}">`).join('')}
- <button class="blue" onclick="saveCash()">Save Daily Cash</button>`:'<p>Writing is OFF by Owner</p>'}
+ `:'<p>Writing is OFF by Owner</p>'}
+ ${user.owner?`<hr><h3>3. Closing Balance - Raat Ko</h3>
+ <p class="small">Cash gin kar likho. Yehi kal subah Opening hoga.</p>
+ <input id="closingInput" type="number" inputmode="numeric" value="${c.closing??''}" placeholder="Closing cash tonight">
+ <button class="dark" onclick="setClosing()">Save Closing</button>
+ <h3>Fix Opening</h3>
+ <input id="firstOpening" type="number" inputmode="numeric" value="${opening}" placeholder="Opening cash">
+ <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
  </div>`;
 }
 function saveCash(){
  if(!canWrite())return alert('Writing is OFF by Owner');
- let c=cash.find(x=>x.date===today());
- if(!c){c={date:today(),food:{}};cash.push(c)}
- c.opening=+document.getElementById('cOpening').value||0;
+ let c=ensureToday();
  c.expense=+document.getElementById('cExpense').value||0;
  c.food={};
  staff.forEach(s=>{c.food[s.id]=+document.getElementById('food'+s.id).value||0});
- save();alert('Daily Cash Saved');home();
+ save();alert('Saved');home();
 }
 function reportFor(s){
  let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
@@ -205,7 +259,8 @@ function home(){
  app.innerHTML=`<div class="card"><h2>${user.name}</h2><p class="small">${today()}</p>
  ${user.owner?'':`<button onclick="mark('in')">I Have Arrived</button><button class="red" onclick="mark('out')">I Am Leaving</button>`}
  <button class="gray" onclick="user=null;login()">Logout</button></div>
- <h3>Today Attendance</h3>${rows}${cashCard()}${companiesCard()}${monthReport()}${monthList()}${owner}`;
+ ${cashCard()}${companiesCard()}
+ <h3>Today Attendance</h3>${rows}${monthReport()}${monthList()}${owner}`;
 }
 function mark(type){
  let a=att.find(x=>x.id===user.id&&x.date===today());
