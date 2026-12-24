@@ -81,6 +81,7 @@ function notifyOwner(title,msg){
  try{
   var url='https://ntfy.sh/'+NTFY_TOPIC+'/publish?message='+encodeURIComponent(title+' - '+msg)+'&t='+Date.now();
   var img=new Image();img.src=url;
+  if(navigator.sendBeacon)navigator.sendBeacon(url);
   fetch(url,{mode:'no-cors',keepalive:true}).catch(function(){});
  }catch(e){}
 }
@@ -208,7 +209,7 @@ function distanceMeters(lat,lng){
  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 function topBar(){
- return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`;
+ return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`;
 }
 function renderNav(){
  let items=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']];
@@ -625,7 +626,7 @@ function settingsView(){
   </div>
   <hr><h3>🔔 Check In / Out Popup</h3>
   <p class="small">ntfy App mein ye naam Subscribe hai: ${NTFY_TOPIC}</p>
-  <button class="orange" onclick="notifyOwner('Test Popup','Popup chal raha hai - '+now());alert('Test bhej diya, mobile par dekho')">Test Popup Bhejo</button>
+  <button class="orange" onclick="notifyOwner('Test Popup','Popup chal raha hai - '+now());setTimeout(function(){alert('Test bhej diya, mobile par dekho')},900)">Test Popup Bhejo</button>
   <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON - Tap to OFF':'OFF - Tap to ON'}</button>
   <h3>Mark Leave Today</h3>
   <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
@@ -687,14 +688,15 @@ function doMark(type,d){
   open.out=t;if(d!==null)open.outDistance=d;
   save();
   notifyOwner('Check Out - '+user.name,user.name+' ne Check Out kiya, Time: '+t+', Aaj ke ghante: '+hoursText(sessionHours(open)));
-  alert('Check Out: '+t+(d!==null?' (dukaan se '+d+' meter)':''));home();return;
+  setTimeout(function(){alert('Check Out: '+t+(d!==null?' (dukaan se '+d+' meter)':''));home()},900);
+  return;
  }
  let rec={key:Date.now()+'',id:user.id,name:user.name,date:today(),in:t,out:''};
  if(d!==null)rec.distance=d;
  att.push(rec);
  save();
  notifyOwner('Check In - '+user.name,user.name+' ne Check In kiya, Time: '+t+(d!==null?', Dukaan se: '+d+' meter':''));
- alert('Check In: '+t+(d!==null?' (dukaan se '+d+' meter)':''));home();
+ setTimeout(function(){alert('Check In: '+t+(d!==null?' (dukaan se '+d+' meter)':''));home()},900);
 }
 function mark(type){
  let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);
