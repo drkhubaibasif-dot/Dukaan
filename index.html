@@ -8,37 +8,36 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:14px 14px 86px;color:#17233b}
-.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 18px rgba(20,30,60,.07);border:1px solid #e8ebf2}
-.top{display:flex;align-items:center;gap:12px;padding:8px 2px 2px}
-.logo{width:52px;height:52px;border-radius:14px;background:#159947;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
-.top h1{margin:0;font-size:28px}
-.top p{margin:3px 0 0;color:#68738a}
-.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.badge{display:inline-block;background:#159947;color:#fff;padding:8px 16px;border-radius:10px;font-weight:bold}
-.date{color:#68738a;font-size:14px}
-button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:12px;background:#159947;color:#fff;font-size:18px;font-weight:bold}
+body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:10px 10px 72px;color:#17233b}
+.card{background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 3px 14px rgba(20,30,60,.07);border:1px solid #e8ebf2}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.logo{width:44px;height:44px;border-radius:12px;background:#159947;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.top h1{margin:0;font-size:24px}.top p{margin:2px 0 0;color:#159947;font-size:14px}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{background:#159947;color:#fff;padding:6px 12px;border-radius:9px;font-weight:bold}
+.date{color:#68738a;font-size:13px}
+button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:11px;background:#159947;color:#fff;font-size:16px;font-weight:bold}
 button:disabled{background:#d1d5db;color:#6b7280}
 .blue{background:#1d5fd1}.red{background:#ef2b2b}.gray{background:#eef0f4;color:#374151}.dark{background:#12366e}.orange{background:#f97316}
-.del{width:auto;padding:4px 10px;font-size:13px;background:#dc2626;border-radius:8px;margin:2px 0}
-input,select{width:100%;padding:14px;margin:7px 0;border:1.5px solid #d8dde8;border-radius:12px;font-size:17px;background:#fff}
-h2,h3{margin:8px 0}
-h3{font-size:22px}
-.small{color:#68738a;font-size:14px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid #edf0f5;font-size:17px}
-.opening{background:#eaf2ff;border-radius:14px;padding:16px;margin:12px 0}
-.opening span{color:#2456a6}
-.opening b{display:block;font-size:32px;margin-top:4px}
-.remain{background:linear-gradient(90deg,#159947,#22b455);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
-.remain b{display:block;font-size:32px;margin-top:4px}
-.alert{background:#fff4e5;border:1px solid #ffd8a8;color:#9a4b00;border-radius:12px;padding:13px;margin:12px 0;font-weight:bold}
-.inline{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hours{background:#e9f9ee;border:1px solid #bfe8cc;border-radius:12px;padding:13px;margin:10px 0;font-weight:bold}
-.num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#12366e;color:#fff;align-items:center;justify-content:center;margin-right:8px;font-size:16px}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px 0 12px;color:#68738a;font-size:14px}
+.del{width:auto;padding:3px 8px;font-size:12px;background:#dc2626;border-radius:7px;margin:1px 0}
+input,select{width:100%;padding:11px;margin:5px 0;border:1.5px solid #d8dde8;border-radius:11px;font-size:16px;background:#fff}
+h2,h3{margin:5px 0}h3{font-size:19px}
+.small{color:#68738a;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #edf0f5;font-size:15px}
+.opening{background:#eaf2ff;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.opening span{color:#2456a6}.opening b{font-size:25px}
+.remain{background:linear-gradient(90deg,#159947,#22b455);color:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.remain b{font-size:25px}
+.alert{background:#fff4e5;border:1px solid #ffd8a8;color:#9a4b00;border-radius:11px;padding:9px;margin:8px 0;font-weight:bold;font-size:14px}
+.inline{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tile{background:#fff;border:1px solid #e8ebf2;border-radius:14px;padding:11px 7px;text-align:center;box-shadow:0 3px 12px rgba(20,30,60,.06);cursor:pointer}
+.tile b{display:block;font-size:15px;margin:4px 0}.tile span{font-weight:bold}
+.hours{background:#e9f9ee;border:1px solid #bfe8cc;border-radius:11px;padding:9px;margin:7px 0;font-weight:bold}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:8px 0 10px;color:#68738a;font-size:13px}
 .nav b{color:#159947}
-hr{border:0;border-top:1px solid #e5e7eb;margin:16px 0}
+hr{border:0;border-top:1px solid #e5e7eb;margin:12px 0}
 </style>
 </head>
 <body>
@@ -59,7 +58,7 @@ let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',active:true},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',active:true}
 ];
-let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit',expType='other';
+let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit',expType='other',activeForm='',showReport=false,showOwner=false;
 const app=document.getElementById('app');
 function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,handovers:handovers,settings:settings}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
@@ -153,7 +152,7 @@ function setClosing(){
  let v=+el.value;
  let c=ensureToday();c.closing=v;c.closingBy=user.name;c.closingTime=now();
  ensureDate(tomorrow()).opening=v;
- save();alert('Closing saved: '+rs(v));home();
+ save();alert('Closing saved: '+rs(v));activeForm='';home();
 }
 function giveHandover(){
  if(!canWrite())return alert('Writing is OFF by Owner');
@@ -185,7 +184,7 @@ function addExpense(){
   name=s.name+' Khana';staffId=s.id;
  }
  expenses.push({id:Date.now(),name:name,staffId:staffId,amount:amount,date:today(),by:user.name});
- save();alert('Expense saved');home();
+ save();alert('Expense saved');activeForm='';home();
 }
 function delExpense(id){
  if(!confirm('Delete this expense?'))return;
@@ -219,7 +218,7 @@ function payCompanyEasy(){
   if(amount)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:amount,date:today(),by:user.name});
   if(!amount&&!newBill)return alert('Enter bill or payment');
  }
- save();alert('Saved');home();
+ save();alert('Saved');activeForm='';home();
 }
 function delPay(id){
  if(!confirm('Delete this payment?'))return;
@@ -230,15 +229,16 @@ function handoverCard(){
  let todays=handovers.filter(h=>h.date===today());
  let pending=todays.filter(h=>!user.owner&&h.toId===user.id&&(h.received===null||h.received===undefined));
  let others=staff.filter(s=>user.owner||s.id!==user.id);
- return `<div class="card"><h3>⇄ Shift Handover</h3><p class="small">Cash kis ko diya?</p>
- ${pending.map(h=>`<div class="alert">${h.fromName} ne ${rs(h.given)} diye hain<br>Cash gin kar likho, tum ne kitne Receive kiye?</div>
- <div class="inline"><input id="receive${h.id}" type="number" inputmode="numeric" placeholder="Amount received (Rs)">
+ return `<div class="card"><div class="headrow"><h3>⇄ Shift Handover</h3><span class="small">Next shift ko cash dein</span></div>
+ ${pending.map(h=>`<div class="alert">${h.fromName} ne ${rs(h.given)} diye hain, cash gin kar likho</div>
+ <div class="inline"><input id="receive${h.id}" type="number" inputmode="numeric" placeholder="Amount received">
  <button class="orange" onclick="receiveHandover(${h.id})">Receive</button></div>`).join('')}
- ${todays.map(h=>`<div class="row"><span>${h.fromName} → ${h.toName}</span><b>${rs(h.given)}</b></div>
+ ${todays.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName}</b></span><b>${rs(h.given)}</b></div>
  <p class="small">Received: ${h.received===null||h.received===undefined?'Pending':rs(h.received)}${h.received!==null&&h.received!==undefined&&h.given!==h.received?' | Farq: '+rs(h.given-h.received):''}</p>`).join('')}
- ${canWrite()&&!user.owner?`<select id="handoverTo">${others.map(s=>`<option value="${s.id}">👤 ${s.name}</option>`).join('')}</select>
- <input id="handoverAmount" type="number" inputmode="numeric" placeholder="Handover amount (Rs)">
- <button class="orange" onclick="giveHandover()">⇄ Give Handover</button>`:''}
+ ${canWrite()&&!user.owner?`<div class="inline">
+ <select id="handoverTo">${others.map(s=>`<option value="${s.id}">👤 ${s.name}</option>`).join('')}</select>
+ <input id="handoverAmount" type="number" inputmode="numeric" placeholder="Amount (Rs)"></div>
+ <button class="orange" onclick="giveHandover()">✋ Give Handover</button>`:''}
  </div>`;
 }
 function companiesCard(){
@@ -263,57 +263,65 @@ function cashCards(){
   <button onclick="setOpening()">Save Opening Cash</button></div>`;
  }
  let daily=`<div class="card">
- <div class="headrow"><h3>💼 Daily Cash</h3><span class="small">Aaj ka hisaab</span></div>
+ <div class="headrow"><h3>💼 Daily Cash</h3><span class="small">Today</span></div>
  <div class="opening"><span>Opening Balance</span><b>${rs(opening)}</b></div>
- ${!user.owner&&canWrite()&&(c.openingReceived===undefined||c.openingReceived===null)?`<div class="alert">⚠ Subah cash gin kar likho,<br>Tum ne kitne Receive kiye?</div>
+ ${!user.owner&&canWrite()&&(c.openingReceived===undefined||c.openingReceived===null)?`<div class="alert">⚠ Subah cash gin kar likho, Tum ne kitne Receive kiye?</div>
  <div class="inline"><input id="openingReceived" type="number" inputmode="numeric" placeholder="Amount likho (Rs)">
- <button class="orange" onclick="receiveOpening()">✋ Receive</button></div>`:''}
- ${user.owner&&c.openingReceived!==undefined&&c.openingReceived!==null?`<div class="row"><span>Receive kiye (${c.openingBy||''})</span><b>${rs(c.openingReceived)}</b></div>
- ${opening!==c.openingReceived?`<div class="row"><span><b>Farq</b></span><b style="color:#dc2626">${rs(opening-c.openingReceived)}</b></div>`:''}`:''}
- <div class="row"><span>⊘ Expense</span><b style="color:#dc2626">- ${rs(expTotal)}</b></div>
+ <button class="orange" onclick="receiveOpening()">Receive +</button></div>`:''}
+ ${user.owner&&c.openingReceived!==undefined&&c.openingReceived!==null?`<div class="row"><span>Receive kiye<br><span class="small">${c.openingBy||''}</span></span><b style="color:#159947">+ ${rs(c.openingReceived)}</b></div>
+ ${opening!==c.openingReceived?`<div class="row"><span>Farq<br><span class="small">Short / Difference</span></span><b style="color:#dc2626">- ${rs(opening-c.openingReceived)}</b></div>`:''}`:''}
+ <div class="row"><span>Expense<br><span class="small">Daily kharcha</span></span><b style="color:#dc2626">- ${rs(expTotal)}</b></div>
  ${todaysExp.map(e=>`<div class="row"><span>${e.name} ${user.owner?`<button class="del" onclick="delExpense(${e.id})">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
- <div class="row"><span>🏢 Company Payment</span><b style="color:#159947">- ${rs(comp)}</b></div>
+ <div class="row"><span>Company Payment<br><span class="small">Supplier / Distributor</span></span><b style="color:#dc2626">- ${rs(comp)}</b></div>
  ${todays.map(p=>`<div class="row"><span>${p.name||'Company'} ${user.owner&&p.id?`<button class="del" onclick="delPay(${p.id})">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
- <div class="remain" style="${remain<0?'background:linear-gradient(90deg,#b91c1c,#ef4444)':''}">Balance Now<b>${rs(remain)}</b></div>
- ${user.owner&&c.closing!==undefined&&c.closing!==null?`<div class="row"><span><b>Closing Balance</b></span><b>${rs(c.closing)}</b></div>
- <p class="small">Written by ${c.closingBy||'-'} ${c.closingTime||''} | Tomorrow Opening: ${rs(c.closing)}</p>`:''}
+ <div class="remain" style="${remain<0?'background:linear-gradient(90deg,#b91c1c,#ef4444)':''}"><span>Balance Now<br><span class="small" style="color:#dcfce7">Available cash in hand</span></span><b>${rs(remain)}</b></div>
  </div>`;
  if(!canWrite())return daily+'<div class="card">Writing is OFF by Owner</div>';
- let forms=`
- <div class="card"><h3><span class="num">1</span>Expense</h3>
- <select onchange="expType=this.value;home()">
- <option value="other" ${expType==='other'?'selected':''}>Other Expense</option>
- ${staff.map(s=>`<option value="${s.id}" ${expType==s.id?'selected':''}>🍴 ${s.name} Khana</option>`).join('')}
- </select>
- ${expType==='other'?`<input id="expName" placeholder="Expense name, e.g. Photocopy">`:''}
- <div class="inline"><input id="expAmount" type="number" inputmode="numeric" placeholder="Amount (Rs)">
- <button class="blue" onclick="addExpense()">+ Add Expense</button></div></div>
-
- <div class="card"><h3><span class="num">2</span>Company Payment</h3>
- <select onchange="compType=this.value;home()">
- <option value="credit" ${compType==='credit'?'selected':''}>🏢 Credit Company</option>
- <option value="cash" ${compType==='cash'?'selected':''}>💵 Cash Company</option>
- </select>
- ${compType==='cash'
-  ?`<input id="cashName" placeholder="Company name">`
-  :`<select id="payCompanySelect" onchange="document.getElementById('newNameBox').style.display=this.value==='new'?'block':'none'">
-    <option value="">Select Company</option>
-    ${companies.map(co=>`<option value="${co.id}">${co.name} - Remaining ${rs(companyRemain(co))}</option>`).join('')}
-    <option value="new">+ New Credit Company</option>
-    </select>
-    <div id="newNameBox" style="display:none"><input id="newCompName" placeholder="New company name"></div>
-    <input id="newBill" type="number" inputmode="numeric" placeholder="New bill today (if any)">`}
- <input id="payAmount" type="number" inputmode="numeric" placeholder="Paid today (Rs)">
- <button onclick="payCompanyEasy()">✓ Add Company Payment</button></div>
-
- <div class="card"><h3><span class="num">3</span>Closing Balance, Jaane se pehle cash gin kar likho</h3>
- <input id="closingInput" type="number" inputmode="numeric" value="${user.owner?(c.closing??''):''}" placeholder="Closing cash gin kar likho (Rs)">
- <button class="dark" onclick="setClosing()">🔒 Save Closing Balance</button>
- ${user.owner?`<hr><h3>Fix Opening</h3>
- <input id="firstOpening" type="number" inputmode="numeric" value="${opening}" placeholder="Opening cash">
- <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
+ let tiles=`<div class="three">
+ <div class="tile" onclick="activeForm=activeForm==='exp'?'':'exp';home()">🧾 1<b>Expense</b><span style="color:#dc2626">${rs(expTotal)}</span></div>
+ <div class="tile" onclick="activeForm=activeForm==='comp'?'':'comp';home()">🏢 2<b>Company Payment</b><span style="color:#dc2626">${rs(comp)}</span></div>
+ <div class="tile" onclick="activeForm=activeForm==='close'?'':'close';home()">💰 3<b>Closing Balance</b><span style="color:#159947">${rs(c.closing!==undefined&&c.closing!==null?c.closing:remain)}</span></div>
  </div>`;
- return daily+forms;
+ let form='';
+ if(activeForm==='exp'){
+  form=`<div class="card"><h3>1. Expense</h3>
+  <select onchange="expType=this.value;home()">
+  <option value="other" ${expType==='other'?'selected':''}>Other Expense</option>
+  ${staff.map(s=>`<option value="${s.id}" ${expType==s.id?'selected':''}>🍴 ${s.name} Khana</option>`).join('')}
+  </select>
+  ${expType==='other'?`<input id="expName" placeholder="Expense name, e.g. Photocopy">`:''}
+  <div class="inline"><input id="expAmount" type="number" inputmode="numeric" placeholder="Amount (Rs)">
+  <button class="blue" onclick="addExpense()">+ Add</button></div></div>`;
+ }
+ if(activeForm==='comp'){
+  form=`<div class="card"><h3>2. Company Payment</h3>
+  <select onchange="compType=this.value;home()">
+  <option value="credit" ${compType==='credit'?'selected':''}>🏢 Credit Company</option>
+  <option value="cash" ${compType==='cash'?'selected':''}>💵 Cash Company</option>
+  </select>
+  ${compType==='cash'
+   ?`<input id="cashName" placeholder="Company name">`
+   :`<select id="payCompanySelect" onchange="document.getElementById('newNameBox').style.display=this.value==='new'?'block':'none'">
+     <option value="">Select Company</option>
+     ${companies.map(co=>`<option value="${co.id}">${co.name} - Remaining ${rs(companyRemain(co))}</option>`).join('')}
+     <option value="new">+ New Credit Company</option>
+     </select>
+     <div id="newNameBox" style="display:none"><input id="newCompName" placeholder="New company name"></div>
+     <input id="newBill" type="number" inputmode="numeric" placeholder="New bill today (if any)">`}
+  <input id="payAmount" type="number" inputmode="numeric" placeholder="Paid today (Rs)">
+  <button onclick="payCompanyEasy()">✓ Add Company Payment</button></div>`;
+ }
+ if(activeForm==='close'){
+  form=`<div class="card"><h3>3. Closing Balance</h3>
+  <p class="small">Jaane se pehle cash gin kar likho</p>
+  <input id="closingInput" type="number" inputmode="numeric" value="${user.owner?(c.closing??''):''}" placeholder="Closing cash (Rs)">
+  <button class="dark" onclick="setClosing()">🔒 Save Closing</button>
+  ${user.owner?`<hr><h3>Fix Opening</h3>
+  <input id="firstOpening" type="number" inputmode="numeric" value="${opening}">
+  <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
+  </div>`;
+ }
+ return daily+tiles+form;
 }
 function reportFor(s){
  let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
@@ -324,28 +332,27 @@ function reportFor(s){
  let perDay=Math.round(s.salary/days);
  return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Total Hours: ${hoursText(hours)}<br>Food this month: ${rs(foodMonth(s.id))}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
 }
-function monthReport(){
+function reportCards(){
+ if(!showReport)return '';
  let list=user.owner?staff:staff.filter(s=>s.id===user.id);
+ let monthList=att.filter(a=>a.date.startsWith(selMonth)&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="card"><h3>Month Report</h3>
  <input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`+
- list.map(reportFor).join('')+`</div>`;
-}
-function monthList(){
- let list=att.filter(a=>a.date.startsWith(selMonth)&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
- return `<div class="card"><h3>Full Month Attendance</h3>`+
- (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p>
+ list.map(reportFor).join('')+`</div>
+ <div class="card"><h3>Full Month Attendance</h3>`+
+ (monthList.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p>
  ${user.owner?`<button class="del" onclick="delAtt('${a.key}')">Delete</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
 }
 function home(){
  let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
- let rows=mine.map(a=>`<div class="row"><span><b>${a.name}</b><br><span class="small">${a.leave?'Leave':'Check In'}</span></span><span>${a.leave?'':(a.in||'-')+' → '+(a.out||'-')+(a.in&&a.out?'<br><span class="small">'+hoursText(sessionHours(a))+'</span>':'')}</span></div>`).join('')||'<p class="small">No attendance today yet</p>';
+ let rows=mine.map(a=>`<div class="row"><span><b>${a.name}</b> <span class="small" style="color:#159947">${a.leave?'Leave':'● Present'}</span></span><span>${a.leave?'':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today yet</p>';
  let open=user.owner?null:att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out);
  let myHours=user.owner?0:att.filter(a=>a.id===user.id&&a.date===today()).reduce((t,a)=>t+sessionHours(a),0);
  let owner='';
- if(user.owner){
+ if(user.owner&&showOwner){
   owner=`<div class="card"><h3>Owner Control</h3>
-  <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON - Tap to OFF':'OFF - Tap to ON'}</button></div>
-  <div class="card"><h3>Mark Leave Today</h3>
+  <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON - Tap to OFF':'OFF - Tap to ON'}</button>
+  <h3>Mark Leave Today</h3>
   <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
   <button class="red" onclick="markLeave()">Mark Leave</button></div>
   <div class="card"><h3>Staff</h3>`+
@@ -355,23 +362,28 @@ function home(){
   <input id="off${s.id}" value="${s.off||''}" placeholder="Weekly off">
   <button class="blue" onclick="editStaff(${s.id})">Save Changes</button>
   <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button><hr>`).join('')+
-  `</div><div class="card"><h3>Add New Staff</h3>
+  `<h3>Add New Staff</h3>
   <input id="n" placeholder="Name"><input id="p" placeholder="Code" inputmode="numeric">
   <input id="sal" placeholder="Salary" inputmode="numeric">
   <input id="off" placeholder="Weekly off day">
   <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
  }
  app.innerHTML=topBar()+`<div class="card">
- <div class="headrow"><span class="badge">👤 ${user.name}</span><span class="date">${today()}</span></div>
+ <div class="headrow"><span><b style="font-size:20px">${user.name}</b> <span class="badge">${user.name}</span><br><span class="date">${today()}</span></span>
+ <button class="gray" style="width:auto;padding:9px 16px" onclick="user=null;activeForm='';showReport=false;showOwner=false;login()">Logout</button></div>
  ${user.owner?'':`<div class="two">
- <button onclick="mark('in')" ${open?'disabled':''}>➜ Check In</button>
+ <button onclick="mark('in')" ${open?'disabled':''}>◷ Check In</button>
  <button class="red" onclick="mark('out')" ${open?'':'disabled'}>➜ Check Out</button>
  </div>
  <div class="hours">◷ Aaj ke Total Hours: <span style="color:#159947">${hoursText(myHours)}</span></div>`}
- <button class="gray" onclick="user=null;login()">➜ Logout</button></div>
+ </div>
  ${cashCards()}${handoverCard()}${companiesCard()}
- <div class="card"><div class="headrow"><h3>👥 Today Attendance</h3><span class="small" style="color:#159947">● Present</span></div>${rows}</div>
- ${monthReport()}${monthList()}${owner}`;
+ <div class="card"><div class="headrow"><h3>👥 Today Attendance</h3><span class="small" style="color:#159947" onclick="showReport=!showReport;home()">View All &gt;</span></div>${rows}</div>
+ <div class="two">
+ <button class="gray" onclick="showReport=!showReport;home()">▥ Month Report</button>
+ ${user.owner?`<button class="gray" onclick="showOwner=!showOwner;home()">⚙ Owner Control</button>`:'<button class="gray" onclick="home()">⌂ Home</button>'}
+ </div>
+ ${reportCards()}${owner}`;
 }
 function mark(type){
  let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);
