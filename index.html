@@ -32,7 +32,7 @@ let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true}
 ];
-let att=[],user=null,loaded=false;
+let att=[],user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7);
 const app=document.getElementById('app');
 function save(){if(loaded)docRef.set({staff:staff,att:att}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
@@ -56,21 +56,21 @@ function check(){
  if(s){user=s;home()}else alert('Wrong code');
 }
 function monthReport(){
- let m=today().slice(0,7);
- let days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
- return `<div class="card"><h3>This Month Report (${m})</h3>`+
+ let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
+ return `<div class="card"><h3>Month Report</h3>
+ <input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`+
  staff.map(s=>{
-  let present=att.filter(a=>a.id===s.id&&a.date.startsWith(m)&&a.in).length;
-  let leave=att.filter(a=>a.id===s.id&&a.date.startsWith(m)&&a.leave).length;
+  let present=att.filter(a=>a.id===s.id&&a.date.startsWith(selMonth)&&a.in).length;
+  let leave=att.filter(a=>a.id===s.id&&a.date.startsWith(selMonth)&&a.leave).length;
   let perDay=Math.round(s.salary/days);
-  return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned so far: Rs ${perDay*present}</p><hr>`;
+  return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
  }).join('')+`</div>`;
 }
 function monthList(){
- let m=today().slice(0,7);
- let list=att.filter(a=>a.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+ let list=att.filter(a=>a.date.startsWith(selMonth)).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="card"><h3>Full Month Attendance</h3>`+
- (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')}</p><hr>`).join('')||'<p>No record</p>')+`</div>`;
+ (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')}</p>
+ <button class="red" onclick="delAtt(${a.id},'${a.date}')">Delete This Record</button><hr>`).join('')||'<p>No record</p>')+`</div>`;
 }
 function home(){
  let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
@@ -83,7 +83,12 @@ function home(){
   <button class="red" onclick="markLeave()">Mark Leave</button></div>
   <div class="card"><h3>Staff</h3>`+
   staff.map(s=>`<p><b>${s.name}</b> | Code ${s.pin} | Salary Rs ${s.salary} | ${s.time} | Off: ${s.off} ${s.active?'':'| Disabled'}</p>
-  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button>`).join('')+
+  <input id="pin${s.id}" value="${s.pin}" placeholder="Code" inputmode="numeric">
+  <input id="sal${s.id}" value="${s.salary}" placeholder="Salary" inputmode="numeric">
+  <input id="tm${s.id}" value="${s.time}" placeholder="Time">
+  <input id="off${s.id}" value="${s.off}" placeholder="Weekly off">
+  <button class="blue" onclick="editStaff(${s.id})">Save Changes</button>
+  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button><hr>`).join('')+
   `</div><div class="card"><h3>Add New Staff</h3>
   <input id="n" placeholder="Name"><input id="p" placeholder="Code" inputmode="numeric">
   <input id="sal" placeholder="Salary" inputmode="numeric"><input id="tm" placeholder="Time, e.g. 8 AM to 5 PM">
@@ -107,6 +112,19 @@ function markLeave(){
  if(!a){a={id:id,name:s.name,date:today(),in:'',out:''};att.push(a)}
  a.name=s.name;a.leave=true;a.in='';a.out='';
  save();alert('Leave marked');home();
+}
+function delAtt(id,date){
+ if(!confirm('Delete this record?'))return;
+ att=att.filter(a=>!(a.id===id&&a.date===date));
+ save();home();
+}
+function editStaff(id){
+ let s=staff.find(x=>x.id===id);
+ s.pin=document.getElementById('pin'+id).value.trim();
+ s.salary=+document.getElementById('sal'+id).value||0;
+ s.time=document.getElementById('tm'+id).value;
+ s.off=document.getElementById('off'+id).value;
+ save();alert('Saved');home();
 }
 function addStaff(){
  let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();
