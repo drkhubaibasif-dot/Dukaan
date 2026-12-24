@@ -12,7 +12,7 @@ body{font-family:sans-serif;background:#f3f4f6;margin:0;padding:16px}
 button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:18px}
 .blue{background:#2563eb}.red{background:#dc2626}.gray{background:#6b7280}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box}
-h2,h3{text-align:center}.small{color:#555;font-size:14px}
+h2,h3{text-align:center}.small{color:#555;font-size:14px}.late{color:#dc2626;font-weight:bold}
 </style>
 </head>
 <body>
@@ -29,20 +29,28 @@ appId:"1:222998228249:web:1453dceab5ddd32881a988"
 const db=firebase.firestore();
 const docRef=db.collection('dukaan').doc('data');
 let staff=[
- {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true},
- {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true}
+ {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true,start:8},
+ {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true,start:17}
 ];
 let att=[],user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7);
 const app=document.getElementById('app');
 function save(){if(loaded)docRef.set({staff:staff,att:att}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
  if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;loaded=true;
-  staff.forEach(s=>{if(s.id==1){s.name='Usman';s.time='8 AM to 5 PM';s.off='Friday'}if(s.id==2){s.name='Ali Sher';s.time='5 PM to 11 PM';s.off='None'}});
+  staff.forEach(s=>{if(s.id==1){s.name='Usman';s.time='8 AM to 5 PM';s.off='Friday';s.start=8}if(s.id==2){s.name='Ali Sher';s.time='5 PM to 11 PM';s.off='None';s.start=17}});
  }else{loaded=true;save()}
  if(user)home();
 },function(e){alert('Firebase connection failed')});
 function today(){return new Date().toISOString().slice(0,10)}
 function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
+function isLate(a){
+ let s=staff.find(x=>x.id===a.id);
+ if(!s||!a.in||s.start===undefined)return false;
+ let m=a.in.match(/(\d+):(\d+)\s*(AM|PM)/i);
+ if(!m)return false;
+ let h=+m[1]%12; if(/PM/i.test(m[3]))h+=12;
+ return (h*60+ +m[2])>s.start*60;
+}
 function login(){
  app.innerHTML=`<div class="card"><h2>Shop System</h2>
  <p class="small">Enter your code</p>
@@ -55,30 +63,33 @@ function check(){
  let s=staff.find(x=>x.active&&x.pin===p);
  if(s){user=s;home()}else alert('Wrong code');
 }
-function monthReport(){
+function reportFor(s){
  let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
+ let mine=att.filter(a=>a.id===s.id&&a.date.startsWith(selMonth));
+ let present=mine.filter(a=>a.in).length;
+ let leave=mine.filter(a=>a.leave).length;
+ let late=mine.filter(a=>isLate(a)).length;
+ let perDay=Math.round(s.salary/days);
+ return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Late days: ${late}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
+}
+function monthReport(){
+ let list=user.owner?staff:staff.filter(s=>s.id===user.id);
  return `<div class="card"><h3>Month Report</h3>
  <input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`+
- staff.map(s=>{
-  let present=att.filter(a=>a.id===s.id&&a.date.startsWith(selMonth)&&a.in).length;
-  let leave=att.filter(a=>a.id===s.id&&a.date.startsWith(selMonth)&&a.leave).length;
-  let perDay=Math.round(s.salary/days);
-  return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
- }).join('')+`</div>`;
+ list.map(reportFor).join('')+`</div>`;
 }
 function monthList(){
- let list=att.filter(a=>a.date.startsWith(selMonth)).sort((a,b)=>b.date.localeCompare(a.date));
+ let list=att.filter(a=>a.date.startsWith(selMonth)&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="card"><h3>Full Month Attendance</h3>`+
- (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')}</p>
- <button class="red" onclick="delAtt(${a.id},'${a.date}')">Delete This Record</button><hr>`).join('')||'<p>No record</p>')+`</div>`;
+ (list.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(isLate(a)?' <span class="late">Late</span>':'')}</p>
+ ${user.owner?`<button class="red" onclick="delAtt(${a.id},'${a.date}')">Delete This Record</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
 }
 function home(){
  let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
- let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>Date: ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+'<br>Out: '+(a.out||'-')}</div>`).join('')||'<p>No attendance today yet</p>';
+ let rows=mine.map(a=>`<div class="card"><b>${a.name}</b><br>Date: ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+(isLate(a)?' <span class="late">Late</span>':'')+'<br>Out: '+(a.out||'-')}</div>`).join('')||'<p>No attendance today yet</p>';
  let owner='';
  if(user.owner){
-  owner=monthReport()+monthList()+
-  `<div class="card"><h3>Mark Leave Today</h3>
+  owner=`<div class="card"><h3>Mark Leave Today</h3>
   <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
   <button class="red" onclick="markLeave()">Mark Leave</button></div>
   <div class="card"><h3>Staff</h3>`+
@@ -98,7 +109,7 @@ function home(){
  app.innerHTML=`<div class="card"><h2>${user.name}</h2><p class="small">${today()}</p>
  ${user.owner?'':`<button onclick="mark('in')">I Have Arrived</button><button class="red" onclick="mark('out')">I Am Leaving</button>`}
  <button class="gray" onclick="user=null;login()">Logout</button></div>
- <h3>Today Attendance</h3>${rows}${owner}`;
+ <h3>Today Attendance</h3>${rows}${monthReport()}${monthList()}${owner}`;
 }
 function mark(type){
  let a=att.find(x=>x.id===user.id&&x.date===today());
