@@ -9,11 +9,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:8px 8px 58px;color:#17233b}
+body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:8px 8px 70px;color:#17233b}
 .card{background:#fff;border-radius:14px;padding:10px;margin:8px 0;box-shadow:0 3px 12px rgba(20,30,60,.07);border:1px solid #e8ebf2}
 .top{display:flex;align-items:center;gap:9px;padding:2px}
-.logo{width:38px;height:38px;border-radius:10px;background:#159947;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px}
+.logo{width:38px;height:38px;border-radius:10px;background:#159947;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
 .top h1{margin:0;font-size:22px}.top p{margin:1px 0 0;color:#159947;font-size:13px}
+#syncBadge{margin-left:auto;font-size:12px;font-weight:bold;padding:6px 9px;border-radius:20px;background:#e9f9ee;color:#159947;white-space:nowrap}
 .headrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{background:#159947;color:#fff;padding:5px 10px;border-radius:8px;font-weight:bold}
 .date{color:#68738a;font-size:12px}
@@ -36,11 +37,12 @@ h2,h3{margin:4px 0}h3{font-size:18px}
 .tile{background:#fff;border:1px solid #e8ebf2;border-radius:13px;padding:8px 5px;text-align:center;box-shadow:0 3px 10px rgba(20,30,60,.06);cursor:pointer}
 .tile b{display:block;font-size:13px;margin:3px 0}.tile span{font-weight:bold;font-size:13px}
 .hours{background:#e9f9ee;border:1px solid #bfe8cc;border-radius:10px;padding:8px;margin:6px 0;font-weight:bold}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:6px 0 7px;color:#68738a;font-size:12px}
-.nav b{color:#159947}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:6px 0 8px;color:#68738a;font-size:12px;z-index:10}
+.nav div{cursor:pointer;padding:2px 0}
+.nav .on{color:#159947;font-weight:bold}
 hr{border:0;border-top:1px solid #e5e7eb;margin:10px 0}
 @media(min-width:900px){
- body{max-width:1150px;margin:0 auto;padding:22px 22px 70px}
+ body{max-width:1150px;margin:0 auto;padding:22px 22px 80px}
  #app{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
  .top,.three,.two{grid-column:1/-1}
  .card{margin:0;padding:16px}
@@ -51,7 +53,7 @@ hr{border:0;border-top:1px solid #e5e7eb;margin:10px 0}
 </head>
 <body>
 <div id="app"></div>
-<div class="nav"><div><b>⌂<br>Home</b></div><div>▤<br>Records</div><div>▥<br>Report</div><div>⚙<br>Settings</div></div>
+<div class="nav" id="bottomNav"></div>
 <script>
 firebase.initializeApp({
 apiKey:"AIzaSyDdnt1sm0MHalllsXZxW6BLRDsA66QJu7A",
@@ -69,15 +71,33 @@ let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',active:true},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',active:true}
 ];
-let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit',expType='other',activeForm='',showReport=false,showOwner=false;
+let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],settings={allowStaffWrite:true},user=null,loaded=false;
+let selMonth=new Date().toISOString().slice(0,7),selDate=new Date().toISOString().slice(0,10);
+let compType='credit',expType='other',activeForm='',view='home',reportMode='week';
+let syncText='🟠 Sync check ho raha hai',syncBg='#fff4e5',syncColor='#9a4b00';
 const app=document.getElementById('app');
-function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,handovers:handovers,settings:settings}).catch(e=>console.log('Save pending:',e.code))}
+function setSync(t,bg,col){
+ syncText=t;syncBg=bg;syncColor=col;
+ let el=document.getElementById('syncBadge');
+ if(el){el.textContent=t;el.style.background=bg;el.style.color=col}
+ let el2=document.getElementById('syncBig');
+ if(el2)el2.textContent=t;
+}
+function refreshSync(pending){
+ if(!navigator.onLine)setSync('🔴 Internet band hai','#fee2e2','#b91c1c');
+ else if(pending)setSync('🟠 Sync baqi hai','#fff4e5','#9a4b00');
+ else setSync('🟢 Sync ho gaya','#e9f9ee','#159947');
+}
+window.addEventListener('offline',function(){refreshSync(true)});
+window.addEventListener('online',function(){setSync('🟠 Sync ho raha hai','#fff4e5','#9a4b00')});
+function save(){if(loaded){setSync(navigator.onLine?'🟠 Sync ho raha hai':'🔴 Internet band hai',navigator.onLine?'#fff4e5':'#fee2e2',navigator.onLine?'#9a4b00':'#b91c1c');docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,handovers:handovers,settings:settings}).catch(e=>console.log('Save pending:',e.code))}}
 docRef.onSnapshot({includeMetadataChanges:true},function(d){
  if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;if(v.cash)cash=v.cash;if(v.companies)companies=v.companies;if(v.compPay)compPay=v.compPay;if(v.expenses)expenses=v.expenses;if(v.handovers)handovers=v.handovers;if(v.settings)settings=v.settings;loaded=true;
   staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';delete s.time;delete s.start});
  }else if(!d.metadata.fromCache){loaded=true;save()}
+ refreshSync(d.metadata.hasPendingWrites);
  if(user)home();
-},function(e){console.log('Firebase:',e.code)});
+},function(e){console.log('Firebase:',e.code);refreshSync(true)});
 function canWrite(){return user.owner||settings.allowStaffWrite}
 function fmt(d){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
 function today(){return fmt(new Date())}
@@ -88,7 +108,6 @@ function companyPaid(id){return compPay.filter(p=>p.companyId===id).reduce((t,p)
 function companyRemain(c){return (+c.due||0)-companyPaid(c.id)}
 function paidOn(date){return compPay.filter(p=>p.date===date).reduce((t,p)=>t+(+p.amount||0),0)}
 function expenseOn(date){return expenses.filter(e=>e.date===date).reduce((t,e)=>t+(+e.amount||0),0)}
-function foodMonth(staffId){return expenses.filter(e=>e.staffId===staffId&&e.date.startsWith(selMonth)).reduce((t,e)=>t+(+e.amount||0),0)}
 function openingToday(){
  let c=cash.find(x=>x.date===today());
  if(c&&c.opening!==undefined&&c.opening!==null)return +c.opening||0;
@@ -119,9 +138,18 @@ function distanceMeters(lat,lng){
  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 function topBar(){
- return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store</p></div></div>`;
+ return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`;
+}
+function renderNav(){
+ let items=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']];
+ document.getElementById('bottomNav').innerHTML=items.map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('');
+}
+function setView(v){
+ if(!user){alert('Pehle Login karo');return}
+ view=v;activeForm='';home();window.scrollTo(0,0);
 }
 function login(){
+ view='home';renderNav();
  app.innerHTML=topBar()+`<div class="card"><h2>Login</h2>
  <p class="small">Apna code likho</p>
  <input id="pin" type="password" inputmode="numeric" placeholder="Code">
@@ -129,9 +157,9 @@ function login(){
 }
 function check(){
  let p=document.getElementById('pin').value.trim();
- if(p==='6827'){user={name:'Owner',owner:true};home();return}
+ if(p==='6827'){user={name:'Owner',owner:true};view='home';home();return}
  let s=staff.find(x=>x.active&&x.pin===p);
- if(s){user=s;home()}else alert('Wrong code');
+ if(s){user=s;view='home';home()}else alert('Wrong code');
 }
 function toggleAllow(){
  settings.allowStaffWrite=!settings.allowStaffWrite;
@@ -342,33 +370,68 @@ function cashCards(){
  }
  return daily+tiles+form;
 }
-function reportFor(s){
- let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
- let mine=att.filter(a=>a.id===s.id&&a.date.startsWith(selMonth));
+function periodRange(){
+ if(reportMode==='month'){
+  let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();
+  return {start:selMonth+'-01',end:selMonth+'-'+String(days).padStart(2,'0'),label:'Monthly Report'};
+ }
+ let d=new Date(selDate+'T12:00:00');
+ let day=(d.getDay()+6)%7;
+ let mon=new Date(d);mon.setDate(d.getDate()-day);
+ let sun=new Date(mon);sun.setDate(mon.getDate()+6);
+ return {start:fmt(mon),end:fmt(sun),label:'Weekly Report (Mon - Sun)'};
+}
+function reportFor(s,r){
+ let mine=att.filter(a=>a.id===s.id&&a.date>=r.start&&a.date<=r.end);
  let present=new Set(mine.filter(a=>a.in).map(a=>a.date)).size;
  let leave=mine.filter(a=>a.leave).length;
  let hours=mine.reduce((t,a)=>t+sessionHours(a),0);
+ let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+(+e.amount||0),0);
+ let p=r.start.split('-'),days=new Date(+p[0],+p[1],0).getDate();
  let perDay=Math.round(s.salary/days);
- return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Total Hours: ${hoursText(hours)}<br>Food this month: ${rs(foodMonth(s.id))}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
+ return `<p><b>${s.name}</b><br>Present days: ${present}<br>Leave days: ${leave}<br>Total Hours: ${hoursText(hours)}<br>Food: ${rs(food)}<br>Salary: Rs ${s.salary}<br>Per day: Rs ${perDay}<br>Earned: Rs ${perDay*present}</p><hr>`;
 }
-function reportCards(){
- if(!showReport)return '';
+function reportView(){
+ let r=periodRange();
  let list=user.owner?staff:staff.filter(s=>s.id===user.id);
- let monthList=att.filter(a=>a.date.startsWith(selMonth)&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
- return `<div class="card"><h3>Month Report</h3>
- <input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`+
- list.map(reportFor).join('')+`</div>
- <div class="card"><h3>Full Month Attendance</h3>`+
- (monthList.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p>
+ let rows=att.filter(a=>a.date>=r.start&&a.date<=r.end&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
+ let expTotal=expenses.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+(+e.amount||0),0);
+ let payTotal=compPay.filter(p=>p.date>=r.start&&p.date<=r.end).reduce((t,p)=>t+(+p.amount||0),0);
+ return `<div class="card"><h3>▥ ${r.label}</h3>
+ <div class="two">
+ <button class="${reportMode==='week'?'':'gray'}" onclick="reportMode='week';home()">Weekly</button>
+ <button class="${reportMode==='month'?'':'gray'}" onclick="reportMode='month';home()">Monthly</button>
+ </div>
+ ${reportMode==='week'
+  ?`<p class="small">Is hafte ki koi bhi date chuno</p><input type="date" value="${selDate}" onchange="selDate=this.value;home()">`
+  :`<input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`}
+ <p><b>${r.start}</b> se <b>${r.end}</b> tak</p>
+ <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(expTotal)}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(payTotal)}</b></div>
+ <hr>${list.map(s=>reportFor(s,r)).join('')}</div>
+ <div class="card"><h3>Attendance</h3>`+
+ (rows.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p>
  ${user.owner?`<button class="del" onclick="delAtt('${a.key}')">Delete</button>`:''}<hr>`).join('')||'<p>No record</p>')+`</div>`;
 }
-function home(){
- let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
- let rows=mine.map(a=>`<div class="row"><span><b>${a.name}</b> <span class="small" style="color:#159947">${a.leave?'Leave':'● Present'}</span></span><span>${a.leave?'':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today yet</p>';
- let open=user.owner?null:att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out);
- let myHours=user.owner?0:att.filter(a=>a.id===user.id&&a.date===today()).reduce((t,a)=>t+sessionHours(a),0);
+function recordsView(){
+ let rows=att.filter(a=>user.owner||a.id===user.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+ let exps=expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+ let pays=compPay.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+ let cashRows=cash.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
+ return `<div class="card"><h3>▤ Records</h3><p class="small">Pichle record</p>
+ ${cashRows.map(c=>`<div class="row"><span><b>${c.date}</b><br><span class="small">Receive: ${c.openingBy||'-'} ${c.openingTime||''}</span></span><span>Open ${rs(c.opening||0)}<br>Close ${c.closing===undefined||c.closing===null?'-':rs(c.closing)}</span></div>`).join('')||'<p>No cash record</p>'}
+ </div>
+ <div class="card"><h3>Attendance</h3>
+ ${rows.map(a=>`<div class="row"><span><b>${a.name}</b><br><span class="small">${a.date}</span></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p>No record</p>'}
+ </div>
+ <div class="card"><h3>Expense / Company Payment</h3>
+ ${exps.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.date} | ${e.by||''}</span></span><b style="color:#dc2626">- ${rs(e.amount)}</b></div>`).join('')}
+ ${pays.map(p=>`<div class="row"><span>${p.name||'Company'}<br><span class="small">${p.date} | ${p.by||''}</span></span><b style="color:#dc2626">- ${rs(p.amount)}</b></div>`).join('')}
+ </div>`;
+}
+function settingsView(){
  let owner='';
- if(user.owner&&showOwner){
+ if(user.owner){
   owner=`<div class="card"><h3>Owner Control</h3>
   <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON - Tap to OFF':'OFF - Tap to ON'}</button>
   <h3>Mark Leave Today</h3>
@@ -387,22 +450,37 @@ function home(){
   <input id="off" placeholder="Weekly off day">
   <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
  }
- app.innerHTML=topBar()+`<div class="card">
+ return `<div class="card"><h3>⚙ Settings</h3>
+ <div class="row"><span>Sync</span><b id="syncBig">${syncText}</b></div>
+ <div class="row"><span>Internet</span><b>${navigator.onLine?'ON':'OFF'}</b></div>
+ <div class="row"><span>Check In Location</span><b>Dukaan se ${SHOP.radius} meter</b></div>
+ <div class="row"><span>Staff Writing</span><b>${settings.allowStaffWrite?'ON':'OFF'}</b></div>
+ <div class="row"><span>Login</span><b>${user.name}</b></div>
+ <button class="gray" onclick="user=null;view='home';login()">Logout</button>
+ </div>${owner}`;
+}
+function home(){
+ renderNav();
+ let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
+ let rows=mine.map(a=>`<div class="row"><span><b>${a.name}</b> <span class="small" style="color:#159947">${a.leave?'Leave':'● Present'}</span></span><span>${a.leave?'':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today yet</p>';
+ let open=user.owner?null:att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out);
+ let myHours=user.owner?0:att.filter(a=>a.id===user.id&&a.date===today()).reduce((t,a)=>t+sessionHours(a),0);
+ let head=`<div class="card">
  <div class="headrow"><span><b style="font-size:20px">${user.name}</b> <span class="badge">${user.name}</span><br><span class="date">${today()}</span></span>
- <button class="gray" style="width:auto;padding:9px 16px" onclick="user=null;activeForm='';showReport=false;showOwner=false;login()">Logout</button></div>
+ <button class="gray" style="width:auto;padding:9px 16px" onclick="user=null;view='home';login()">Logout</button></div>
  ${user.owner?'':`<div class="two">
  <button onclick="mark('in')" ${open?'disabled':''}>◷ Check In</button>
  <button class="red" onclick="mark('out')" ${open?'':'disabled'}>➜ Check Out</button>
  </div>
  <div class="hours">◷ Aaj ke Total Hours: <span style="color:#159947">${hoursText(myHours)}</span></div>`}
- </div>
- ${cashCards()}${handoverCard()}${companiesCard()}
- <div class="card"><div class="headrow"><h3>👥 Today Attendance</h3><span class="small" style="color:#159947" onclick="showReport=!showReport;home()">View All &gt;</span></div>${rows}</div>
- <div class="two">
- <button class="gray" onclick="showReport=!showReport;home()">▥ Month Report</button>
- ${user.owner?`<button class="gray" onclick="showOwner=!showOwner;home()">⚙ Owner Control</button>`:'<button class="gray" onclick="home()">⌂ Home</button>'}
- </div>
- ${reportCards()}${owner}`;
+ </div>`;
+ let body='';
+ if(view==='records')body=recordsView();
+ else if(view==='report')body=reportView();
+ else if(view==='settings')body=settingsView();
+ else body=head+cashCards()+handoverCard()+companiesCard()+
+  `<div class="card"><div class="headrow"><h3>👥 Today Attendance</h3><span class="small" style="color:#159947" onclick="setView('report')">View All &gt;</span></div>${rows}</div>`;
+ app.innerHTML=topBar()+body;
 }
 function mark(type){
  let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);
