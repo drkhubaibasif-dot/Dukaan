@@ -17,7 +17,7 @@ body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:8px 8px 58
 .headrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{background:#159947;color:#fff;padding:5px 10px;border-radius:8px;font-weight:bold}
 .date{color:#68738a;font-size:12px}
-button{width:100%;padding:10px;margin:4px 0;border:0;border-radius:10px;background:#159947;color:#fff;font-size:15px;font-weight:bold}
+button{width:100%;padding:10px;margin:4px 0;border:0;border-radius:10px;background:#159947;color:#fff;font-size:15px;font-weight:bold;cursor:pointer}
 button:disabled{background:#d1d5db;color:#6b7280}
 .blue{background:#1d5fd1}.red{background:#ef2b2b}.gray{background:#eef0f4;color:#374151}.dark{background:#12366e}.orange{background:#f97316}
 .del{width:auto;padding:3px 8px;font-size:12px;background:#dc2626;border-radius:7px;margin:1px 0}
@@ -39,6 +39,14 @@ h2,h3{margin:4px 0}h3{font-size:18px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:6px 0 7px;color:#68738a;font-size:12px}
 .nav b{color:#159947}
 hr{border:0;border-top:1px solid #e5e7eb;margin:10px 0}
+@media(min-width:900px){
+ body{max-width:1150px;margin:0 auto;padding:22px 22px 70px}
+ #app{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ .top,.three,.two{grid-column:1/-1}
+ .card{margin:0;padding:16px}
+ .tile{padding:16px 8px}.tile b{font-size:16px}
+ .nav{max-width:1150px;margin:0 auto}
+}
 </style>
 </head>
 <body>
@@ -54,22 +62,24 @@ messagingSenderId:"222998228249",
 appId:"1:222998228249:web:1453dceab5ddd32881a988"
 });
 const db=firebase.firestore();
+db.enablePersistence({synchronizeTabs:true}).catch(function(e){console.log('Offline save:',e.code)});
 const docRef=db.collection('dukaan').doc('data');
+const SHOP={lat:31.1346265,lng:74.4469626,radius:30};
 let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',active:true},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',active:true}
 ];
 let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit',expType='other',activeForm='',showReport=false,showOwner=false;
 const app=document.getElementById('app');
-function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,handovers:handovers,settings:settings}).catch(e=>alert('Not saved. Check internet.'))}
-docRef.onSnapshot(function(d){
+function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,handovers:handovers,settings:settings}).catch(e=>console.log('Save pending:',e.code))}
+docRef.onSnapshot({includeMetadataChanges:true},function(d){
  if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;if(v.cash)cash=v.cash;if(v.companies)companies=v.companies;if(v.compPay)compPay=v.compPay;if(v.expenses)expenses=v.expenses;if(v.handovers)handovers=v.handovers;if(v.settings)settings=v.settings;loaded=true;
   staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';delete s.time;delete s.start});
- }else{loaded=true;save()}
+ }else if(!d.metadata.fromCache){loaded=true;save()}
  if(user)home();
-},function(e){alert('Firebase connection failed')});
+},function(e){console.log('Firebase:',e.code)});
 function canWrite(){return user.owner||settings.allowStaffWrite}
-function fmt(d){return d.toISOString().slice(0,10)}
+function fmt(d){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
 function today(){return fmt(new Date())}
 function tomorrow(){let d=new Date();d.setDate(d.getDate()+1);return fmt(d)}
 function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
@@ -102,6 +112,11 @@ function sessionHours(a){
 function hoursText(h){
  let hr=Math.floor(h),mn=Math.round((h-hr)*60);
  return hr+' ghante '+mn+' minute';
+}
+function distanceMeters(lat,lng){
+ let R=6371000,dLat=(lat-SHOP.lat)*Math.PI/180,dLng=(lng-SHOP.lng)*Math.PI/180;
+ let a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(SHOP.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+ return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 function topBar(){
  return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store</p></div></div>`;
@@ -140,29 +155,13 @@ function setOpening(){
 }
 function receiveOpening(){
  if(!canWrite())return alert('Writing is OFF by Owner');
+ let c=ensureToday();
+ if(c.openingReceived!==undefined&&c.openingReceived!==null)
+  return alert('Cash pehle hi '+c.openingBy+' ne Receive kar liya hai');
  let el=document.getElementById('openingReceived');
  if(el.value==='')return alert('Cash gin kar likho');
- let c=ensureToday();
- c.openingReceived=+el.value;c.openingBy=user.name;c.openingTime=now();
- save();alert('Receive saved: '+rs(c.openingReceived));home();
-}
-function editReceive(){
- if(!user.owner)return;
- let c=cash.find(x=>x.date===today());
- if(!c||c.openingReceived===undefined||c.openingReceived===null)return alert('Receive wala record nahi hai');
- let v=prompt('Receive kiye hue paise likho',c.openingReceived);
- if(v===null)return;
- if(v.trim()===''||isNaN(+v))return alert('Sahi rakam likho');
- c.openingReceived=+v;
- save();alert('Receive change ho gaya: '+rs(c.openingReceived));home();
-}
-function delReceive(){
- if(!user.owner)return;
- let c=cash.find(x=>x.date===today());
- if(!c||c.openingReceived===undefined||c.openingReceived===null)return alert('Receive wala record nahi hai');
- if(!confirm('Receive wala record mita dein?'))return;
- delete c.openingReceived;delete c.openingBy;delete c.openingTime;
- save();alert('Receive delete ho gaya');home();
+ c.openingReceived=+el.value;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();
+ save();alert('Receive saved: '+user.name+' - '+rs(c.openingReceived));home();
 }
 function setClosing(){
  if(!canWrite())return alert('Writing is OFF by Owner');
@@ -186,7 +185,7 @@ function receiveHandover(id){
  let el=document.getElementById('receive'+id);
  if(el.value==='')return alert('Enter amount received');
  let h=handovers.find(x=>x.id===id);
- h.received=+el.value;h.receiveTime=now();
+ h.received=+el.value;h.receivedBy=user.name;h.receiveTime=now();
  save();alert('Received: '+rs(h.received));home();
 }
 function addExpense(){
@@ -253,7 +252,7 @@ function handoverCard(){
  <div class="inline"><input id="receive${h.id}" type="number" inputmode="numeric" placeholder="Amount received">
  <button class="orange" onclick="receiveHandover(${h.id})">Receive</button></div>`).join('')}
  ${todays.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName}</b></span><b>${rs(h.given)}</b></div>
- <p class="small">Received: ${h.received===null||h.received===undefined?'Pending':rs(h.received)}${h.received!==null&&h.received!==undefined&&h.given!==h.received?' | Farq: '+rs(h.given-h.received):''}</p>`).join('')}
+ <p class="small">Received: ${h.received===null||h.received===undefined?'Pending':rs(h.received)+' by '+(h.receivedBy||h.toName)}${h.received!==null&&h.received!==undefined&&h.given!==h.received?' | Farq: '+rs(h.given-h.received):''}</p>`).join('')}
  ${canWrite()&&!user.owner?`<div class="inline">
  <select id="handoverTo">${others.map(s=>`<option value="${s.id}">👤 ${s.name}</option>`).join('')}</select>
  <input id="handoverAmount" type="number" inputmode="numeric" placeholder="Amount (Rs)"></div>
@@ -281,13 +280,14 @@ function cashCards(){
   <input id="firstOpening" type="number" inputmode="numeric" placeholder="Cash, e.g. 50000">
   <button onclick="setOpening()">Save Opening Cash</button></div>`;
  }
+ let received=c.openingReceived!==undefined&&c.openingReceived!==null;
  let daily=`<div class="card">
  <div class="headrow"><h3>💼 Daily Cash</h3><span class="small">Today</span></div>
  <div class="opening"><span>Opening Balance</span><b>${rs(opening)}</b></div>
- ${!user.owner&&canWrite()&&(c.openingReceived===undefined||c.openingReceived===null)?`<div class="alert">⚠ Subah cash gin kar likho, Tum ne kitne Receive kiye?</div>
+ ${!user.owner&&canWrite()&&!received?`<div class="alert">⚠ Jo banda pehle dukaan open kare, wo cash gin kar likhe. Tum ne kitne Receive kiye?</div>
  <div class="inline"><input id="openingReceived" type="number" inputmode="numeric" placeholder="Amount likho (Rs)">
  <button class="orange" onclick="receiveOpening()">Receive +</button></div>`:''}
- ${user.owner&&c.openingReceived!==undefined&&c.openingReceived!==null?`<div class="row"><span>Receive kiye<br><span class="small">${c.openingBy||''}</span></span><b style="color:#159947">+ ${rs(c.openingReceived)}</b></div>
+ ${received?`<div class="row"><span>Receive kiye<br><span class="small">${c.openingBy||''} ${c.openingTime?'| '+c.openingTime:''}</span></span><b style="color:#159947">+ ${rs(c.openingReceived)}</b></div>
  ${opening!==c.openingReceived?`<div class="row"><span>Farq<br><span class="small">Short / Difference</span></span><b style="color:#dc2626">- ${rs(opening-c.openingReceived)}</b></div>`:''}`:''}
  <div class="row"><span>Expense<br><span class="small">Daily kharcha</span></span><b style="color:#dc2626">- ${rs(expTotal)}</b></div>
  ${todaysExp.map(e=>`<div class="row"><span>${e.name} ${user.owner?`<button class="del" onclick="delExpense(${e.id})">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
@@ -337,10 +337,7 @@ function cashCards(){
   <button class="dark" onclick="setClosing()">🔒 Save Closing</button>
   ${user.owner?`<hr><h3>Fix Opening</h3>
   <input id="firstOpening" type="number" inputmode="numeric" value="${opening}">
-  <button class="gray" onclick="setOpening()">Change Opening</button>
-  <hr><h3>Fix Receive</h3>
-  <button class="blue" onclick="editReceive()">Change Receive</button>
-  <button class="red" onclick="delReceive()">Delete Receive</button>`:''}
+  <button class="gray" onclick="setOpening()">Change Opening</button>`:''}
   </div>`;
  }
  return daily+tiles+form;
@@ -409,14 +406,22 @@ function home(){
 }
 function mark(type){
  let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);
- if(type==='in'){
-  if(open)return alert('Pehle Check Out karo');
-  att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:now(),out:''});
-  save();alert('Check In: '+now());home();return;
+ if(type==='out'){
+  if(!open)return alert('Pehle Check In karo');
+  open.out=now();
+  save();alert('Check Out: '+open.out);home();return;
  }
- if(!open)return alert('Pehle Check In karo');
- open.out=now();
- save();alert('Check Out: '+open.out);home();
+ if(open)return alert('Pehle Check Out karo');
+ if(!navigator.geolocation)return alert('Is mobile par Location nahi chal rahi');
+ alert('Location check ho rahi hai, dukaan ke andar khade raho...');
+ navigator.geolocation.getCurrentPosition(function(pos){
+  let d=Math.round(distanceMeters(pos.coords.latitude,pos.coords.longitude));
+  if(d>SHOP.radius)return alert('Check In nahi hua. Tum dukaan se '+d+' meter door ho, 30 meter ke andar aao');
+  att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:now(),out:'',distance:d});
+  save();alert('Check In: '+now()+' (dukaan se '+d+' meter)');home();
+ },function(){
+  alert('Location ON karo aur Allow dabao, phir Check In hoga');
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 function markLeave(){
  let id=+document.getElementById('leaveStaff').value;
