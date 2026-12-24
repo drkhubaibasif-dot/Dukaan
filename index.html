@@ -34,7 +34,7 @@ let staff=[
  {id:1,name:'Usman',pin:'1111',salary:27500,time:'8 AM to 5 PM',off:'Friday',active:true,start:8},
  {id:2,name:'Ali Sher',pin:'2222',salary:11000,time:'5 PM to 11 PM',off:'None',active:true,start:17}
 ];
-let att=[],cash=[],companies=[],compPay=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7);
+let att=[],cash=[],companies=[],compPay=[],settings={allowStaffWrite:true},user=null,loaded=false,selMonth=new Date().toISOString().slice(0,7),compType='credit';
 const app=document.getElementById('app');
 function save(){if(loaded)docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,settings:settings}).catch(e=>alert('Not saved. Check internet.'))}
 docRef.onSnapshot(function(d){
@@ -74,83 +74,75 @@ function toggleAllow(){
  settings.allowStaffWrite=!settings.allowStaffWrite;
  save();alert(settings.allowStaffWrite?'Staff writing ON':'Staff writing OFF');home();
 }
+function payCompanyEasy(){
+ if(!canWrite())return alert('Writing is OFF by Owner');
+ let amount=+document.getElementById('payAmount').value||0;
+ if(compType==='cash'){
+  let name=document.getElementById('cashName').value.trim();
+  if(!name)return alert('Enter company name');
+  if(!amount)return alert('Enter amount');
+  compPay.push({companyId:0,name:name+' (Cash)',amount:amount,date:today(),by:user.name});
+ }else{
+  let sel=document.getElementById('payCompanySelect').value;
+  let newBill=+document.getElementById('newBill').value||0;
+  let c;
+  if(sel==='new'){
+   let name=document.getElementById('newCompName').value.trim();
+   if(!name)return alert('Enter new company name');
+   if(!newBill)return alert('Enter bill amount');
+   c={id:Date.now(),name:name,due:newBill};
+   companies.push(c);
+  }else{
+   if(!sel)return alert('Select company');
+   c=companies.find(x=>x.id===+sel);
+   if(newBill)c.due=(+c.due||0)+newBill;
+  }
+  if(amount)compPay.push({companyId:c.id,name:c.name,amount:amount,date:today(),by:user.name});
+  if(!amount&&!newBill)return alert('Enter bill or payment');
+ }
+ save();alert('Saved');home();
+}
 function companiesCard(){
  let active=companies.filter(c=>companyRemain(c)>0);
  let done=companies.filter(c=>companyRemain(c)<=0);
- return `<div class="card"><h3>Companies Credit</h3>
- ${active.map(c=>{
-   let paid=companyPaid(c.id);
-   let paidToday=compPay.filter(p=>p.companyId===c.id&&p.date===today()).reduce((t,p)=>t+(+p.amount||0),0);
-   return `<p><b>${c.name}</b></p>
-   <div class="row"><span>Total Due</span><b>${rs(c.due)}</b></div>
-   <div class="row"><span>Paid Today</span><b>${rs(paidToday)}</b></div>
-   <div class="row"><span>Total Paid</span><b>${rs(paid)}</b></div>
-   <div class="row"><span>Remaining</span><b>${rs(companyRemain(c))}</b></div>
-   ${canWrite()?`<label>Add New Bill / Due</label>
-   <input id="due${c.id}" type="number" inputmode="numeric" placeholder="New bill amount">
-   <button class="blue" onclick="addDue(${c.id})">Add Bill</button>`:''}<hr>`;
- }).join('')||'<p>No company credit remaining</p>'}
- ${canWrite()?`<h3>Add New Company</h3>
- <input id="compName" placeholder="Company name">
- <input id="compDue" type="number" inputmode="numeric" placeholder="Total due amount">
- <button class="blue" onclick="addCompany()">Add Company</button>`:''}
- ${done.length?`<h3>Completed Companies</h3>`+done.map(c=>`<div class="row"><span>${c.name}</span><b>Remaining ${rs(0)}</b></div>
- ${canWrite()?`<input id="due${c.id}" type="number" inputmode="numeric" placeholder="New bill for ${c.name}">
- <button class="blue" onclick="addDue(${c.id})">Add New Bill</button>`:''}`).join(''):''}
+ return `<div class="card"><h3>Credit Companies</h3>
+ ${active.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>Remaining ${rs(companyRemain(c))}</b></div>`).join('')||'<p>No credit remaining</p>'}
+ ${done.length?`<h3>Completed</h3>`+done.map(c=>`<div class="row"><span>${c.name}</span><b>${rs(0)}</b></div>`).join(''):''}
  </div>`;
-}
-function addCompany(){
- if(!canWrite())return alert('Writing is OFF by Owner');
- let name=document.getElementById('compName').value.trim();
- let due=+document.getElementById('compDue').value||0;
- if(!name)return alert('Enter company name');
- companies.push({id:Date.now(),name:name,due:due});
- save();alert('Company added');home();
-}
-function paySelectedCompany(){
- if(!canWrite())return alert('Writing is OFF by Owner');
- let sel=document.getElementById('payCompanySelect');
- if(!sel||!sel.value)return alert('Select company first');
- let amount=+document.getElementById('payCompanyAmount').value||0;
- if(!amount)return alert('Enter amount');
- compPay.push({companyId:+sel.value,amount:amount,date:today(),by:user.name});
- save();alert('Company payment saved');home();
-}
-function addDue(id){
- if(!canWrite())return alert('Writing is OFF by Owner');
- let amount=+document.getElementById('due'+id).value||0;
- if(!amount)return alert('Enter bill amount');
- let c=companies.find(x=>x.id===id);c.due=(+c.due||0)+amount;
- save();alert('Bill added');home();
 }
 function cashCard(){
  let c=cash.find(x=>x.date===today())||{opening:0,expense:0,food:{}};
  let comp=companyPaidToday();
  let foodTotal=staff.reduce((t,s)=>t+(+((c.food||{})[s.id])||0),0);
  let remain=(+c.opening||0)-(+c.expense||0)-comp-foodTotal;
- let active=companies.filter(co=>companyRemain(co)>0);
+ let todays=compPay.filter(p=>p.date===today());
  return `<div class="card"><h3>Daily Cash</h3>
  <div class="row"><span>Opening</span><b>${rs(c.opening)}</b></div>
  <div class="row"><span>Expense</span><b>- ${rs(c.expense)}</b></div>
  <div class="row"><span>Company Payment</span><b>- ${rs(comp)}</b></div>
- ${companies.map(co=>{
-   let paidToday=compPay.filter(p=>p.companyId===co.id&&p.date===today()).reduce((t,p)=>t+(+p.amount||0),0);
-   return paidToday?`<div class="row"><span>${co.name}</span><b>- ${rs(paidToday)}</b></div>`:'';
- }).join('')}
+ ${todays.map(p=>`<div class="row"><span>${p.name||'Company'}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
  <h3>Food / Tea</h3>
  ${staff.map(s=>`<div class="row"><span>${s.name}</span><b>- ${rs((c.food||{})[s.id]||0)}</b></div>`).join('')}
  <div class="remain">Remaining<br>${rs(remain)}</div>
  ${canWrite()?`<hr>
  <label>Opening</label><input id="cOpening" type="number" inputmode="numeric" value="${c.opening||''}" placeholder="16000">
  <label>Expense</label><input id="cExpense" type="number" inputmode="numeric" value="${c.expense||''}" placeholder="Expense">
- <label>Select Company</label>
- <select id="payCompanySelect">
- <option value="">Select Company</option>
- ${active.map(co=>`<option value="${co.id}">${co.name} - Remaining ${rs(companyRemain(co))}</option>`).join('')}
+ <h3>Company Payment</h3>
+ <select onchange="compType=this.value;home()">
+ <option value="credit" ${compType==='credit'?'selected':''}>Credit Company</option>
+ <option value="cash" ${compType==='cash'?'selected':''}>Cash Company</option>
  </select>
- <label>Company Payment Amount</label>
- <input id="payCompanyAmount" type="number" inputmode="numeric" placeholder="Amount paid today">
- <button onclick="paySelectedCompany()">Pay Company</button>
+ ${compType==='cash'
+  ?`<input id="cashName" placeholder="Company name">`
+  :`<select id="payCompanySelect" onchange="document.getElementById('newNameBox').style.display=this.value==='new'?'block':'none'">
+    <option value="">Select Company</option>
+    ${companies.map(co=>`<option value="${co.id}">${co.name} - Remaining ${rs(companyRemain(co))}</option>`).join('')}
+    <option value="new">+ New Credit Company</option>
+    </select>
+    <div id="newNameBox" style="display:none"><input id="newCompName" placeholder="New company name"></div>
+    <input id="newBill" type="number" inputmode="numeric" placeholder="New bill today (if any)">`}
+ <input id="payAmount" type="number" inputmode="numeric" placeholder="Paid today">
+ <button onclick="payCompanyEasy()">Save Company Payment</button>
  ${staff.map(s=>`<label>Food / Tea - ${s.name}</label><input id="food${s.id}" type="number" inputmode="numeric" value="${(c.food||{})[s.id]||''}" placeholder="${s.name}">`).join('')}
  <button class="blue" onclick="saveCash()">Save Daily Cash</button>`:'<p>Writing is OFF by Owner</p>'}
  </div>`;
