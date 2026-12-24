@@ -79,7 +79,9 @@ const SHOP={lat:31.1346265,lng:74.4469626};
 const NTFY_TOPIC='madina-plus-khubaib-8x4k7m2p9q';
 function notifyOwner(title,msg){
  try{
-  fetch('https://ntfy.sh/'+NTFY_TOPIC+'/publish?message='+encodeURIComponent(title+' - '+msg),{mode:'no-cors',keepalive:true}).catch(function(){});
+  var url='https://ntfy.sh/'+NTFY_TOPIC+'/publish?message='+encodeURIComponent(title+' - '+msg)+'&t='+Date.now();
+  var img=new Image();img.src=url;
+  fetch(url,{mode:'no-cors',keepalive:true}).catch(function(){});
  }catch(e){}
 }
 let staff=[
@@ -206,7 +208,7 @@ function distanceMeters(lat,lng){
  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 function topBar(){
- return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`;
+ return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`;
 }
 function renderNav(){
  let items=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']];
