@@ -228,17 +228,7 @@ function lockedCard(){
  <button onclick="mark('in')">CHECK-IN</button>
  <button class="gray" onclick="user=null;login()">Logout</button></div>`;
 }
-function todayHisabCard(){
- if(user.owner)return'';
- let segs=saleSegments().filter(s=>s.date===today()&&afterOwnerClosing(s));
- let sale=segs.filter(s=>s.type!=='farq').reduce((t,s)=>t+s.sale,0);
- let farq=segs.filter(s=>s.type==='farq').reduce((t,s)=>t+s.farq,0);
- return `<div class="card"><h3>Aaj Ka Total Hisab</h3>
- <div class="row"><span>Total Sale / Short</span><b style="color:${sale<0?'#dc2626':'var(--main)'}">${sale<0?'Short '+rs(-sale):rs(sale)}</b></div>
- <div class="row"><span>Total Difference</span><b style="color:${farq<0?'#dc2626':'var(--main)'}">${rs(farq)}</b></div>
- ${segs.map(s=>s.type==='farq'?farqBox(s):saleBox(s)).join('')||'<p class="small">Abhi koi Handover nahi hua</p>'}</div>`;
-}
-function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.9.6</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
+function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.9.7</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
 function renderNav(){document.getElementById('bottomNav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
 function setView(v){if(!user)return alert('Login first');view=v;activeForm='';home();scrollTo(0,0)}
 function login(){view='home';renderNav();applyLook();app.innerHTML=topBar()+`<div class="card"><h2>Login</h2><p class="small">Enter your code</p><input id="pin" type="password" inputmode="numeric" placeholder="Code"><button onclick="check()">Login</button></div>`}
@@ -523,7 +513,7 @@ function home(){
  ${user.showHours?`<div class="hours">Today Hours: ${hoursText(myHours)}</div>`:''}
  <p class="small">Location Check: ${locationOn()?'ON - '+shopRadius()+' meter':'OFF'}</p>`}</div>`;
  let body=view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():
-  head+holderCard()+forgottenCard()+mySalaryCard()+meraHisabCard()+todayHisabCard()+cashCards()+handoverCard()+companiesCard()+`<div class="card"><h3>Today Attendance</h3>${rows}</div>`;
+  head+holderCard()+forgottenCard()+mySalaryCard()+meraHisabCard()+cashCards()+handoverCard()+companiesCard()+`<div class="card"><h3>Today Attendance</h3>${rows}</div>`;
  app.innerHTML=topBar()+body;
 }
 function doMark(type,d){let t=now();
