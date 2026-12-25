@@ -72,8 +72,12 @@ docRef.onSnapshot({includeMetadataChanges:true},d=>{
  if(d.exists){let v=d.data();staff=v.staff||staff;att=v.att||[];cash=v.cash||[];companies=v.companies||[];compPay=v.compPay||[];expenses=v.expenses||[];handovers=v.handovers||[];ownerOut=v.ownerOut||[];farqRecords=v.farqRecords||[];settings=v.settings||settings;loaded=true;
   settings.ownerName=settings.ownerName||'M KHUBAIB ASIF';settings.radius=settings.radius||30;if(settings.locationOn===undefined)settings.locationOn=true;if(settings.lastOwnerClosing===undefined)settings.lastOwnerClosing=null;
   staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';s.payDate=s.payDate||(s.id==2?15:1);s.dutyHours=s.dutyHours||12;if(s.monthlyOffs===undefined)s.monthlyOffs=s.off&&s.off!=='None'?4:0;if(s.showHours===undefined)s.showHours=true;if(s.showSalary===undefined)s.showSalary=true});
+  if(!settings.reset27){
+   att=[];cash=[];companies=[];compPay=[];expenses=[];handovers=[];ownerOut=[];farqRecords=[];
+   settings.lastOwnerClosing=null;settings.reset27=true;save();
+  }
   if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
- }else if(!d.metadata.fromCache){loaded=true;save()}
+ }else if(!d.metadata.fromCache){loaded=true;settings.reset27=true;save()}
  refreshSync(d.metadata.hasPendingWrites);if(user)home();
 },e=>refreshSync(true));
 function canWrite(){return user.owner||settings.allowStaffWrite}
@@ -128,7 +132,7 @@ function hoursText(h){let hr=Math.floor(h),mn=Math.round((h-hr)*60);if(mn===60){
 function salaryCalc(s,m){let p=m.split('-'),days=new Date(+p[0],+p[1],0).getDate(),offs=Math.min(+s.monthlyOffs||0,days-1),wd=days-offs,duty=+s.dutyHours||12,th=wd*duty;return{days,offs,workDays:wd,duty,totalHours:th,perHour:th?(+s.salary||0)/th:0,perDay:wd?(+s.salary||0)/wd:0}}
 function payCycle(s){let pd=Math.min(Math.max(+s.payDate||1,1),28),t=new Date();t.setHours(12,0,0,0);let st=new Date(t.getFullYear(),t.getMonth(),pd,12);if(t.getDate()<pd)st=new Date(t.getFullYear(),t.getMonth()-1,pd,12);let en=new Date(st.getFullYear(),st.getMonth()+1,pd,12);en.setDate(en.getDate()-1);return{start:fmt(st),end:fmt(en),nextPay:fmt(new Date(st.getFullYear(),st.getMonth()+1,pd,12)),payDate:pd}}
 function dist(lat,lng){let R=6371000,a=Math.sin((lat-SHOP.lat)*Math.PI/360)**2+Math.cos(SHOP.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin((lng-SHOP.lng)*Math.PI/360)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
-function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.6</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
+function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.7</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
 function renderNav(){document.getElementById('bottomNav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
 function setView(v){if(!user)return alert('Login first');view=v;activeForm='';home();scrollTo(0,0)}
 function login(){view='home';renderNav();applyLook();app.innerHTML=topBar()+`<div class="card"><h2>Login</h2><p class="small">Enter your code</p><input id="pin" type="password" inputmode="numeric" placeholder="Code"><button onclick="check()">Login</button></div>`}
@@ -141,7 +145,9 @@ function setOpening(){ensureToday().opening=+document.getElementById('firstOpeni
 function receiveOpening(){if(!canWrite())return alert('Writing is OFF');let c=ensureToday(),el=document.getElementById('openingReceived');if(el.value==='')return alert('Count cash and write');let v=+el.value,lc=settings.lastOwnerClosing;
  if(lc&&v!==+lc.amount&&!confirm('Closing was '+rs(lc.amount)+', you are writing '+rs(v)+'. Count again. Save anyway?'))return;
  c.openingReceived=v;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();save();
- notify('Receive - '+user.name,rs(v)+', '+now()+(lc&&v!==+lc.amount?', Difference '+rs(v-lc.amount):''));home()}
+ if(lc)notify((v!==+lc.amount?'Difference':'Receive')+' - '+user.name,'Closing '+rs(lc.amount)+', Received '+rs(v)+', Difference '+rs(v-lc.amount)+', '+now());
+ else notify('Receive - '+user.name,'Received '+rs(v)+', '+now());
+ home()}
 function saveMorningCash(){let el=document.getElementById('morningCash');if(el.value==='')return alert('Count cash and write');let v=+el.value,yc=ensureDate(yesterday());if(yc.closing==null){yc.closing=v;yc.closingBy=user.name;yc.closingTime=now()}let c=ensureToday();c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingTime=now();save();home()}
 function savePastClosing(){let d=document.getElementById('pastDate').value,el=document.getElementById('pastClosing');if(!d||d>=today()||el.value==='')return alert('Write past date and cash');let c=ensureDate(d);c.closing=+el.value;c.closingBy=user.name;c.closingTime=now();let n=new Date(d+'T12:00:00');n.setDate(n.getDate()+1);ensureDate(fmt(n)).opening=+el.value;save();activeForm='';home()}
 function ownerClosing(counted,expected){let c=ensureToday();c.closing=counted;c.closingBy=user.name;c.closingTime=now();ensureDate(tomorrow()).opening=counted;if(expected!=null&&counted!==expected)farqRecords.push({id:Date.now(),date:today(),time:now(),expected,counted,farq:counted-expected,by:user.name});settings.lastOwnerClosing={date:today(),time:now(),amount:counted,by:user.name};hisabFrom='';save()}
@@ -152,7 +158,7 @@ function giveHandover(){let toId=+document.getElementById('handoverTo').value,a=
 function receiveHandover(id){let el=document.getElementById('receive'+id);if(el.value==='')return alert('Write amount');let h=handovers.find(x=>x.id===id),v=+el.value;
  if(v!==+h.given&&!confirm(h.fromName+' gave '+rs(h.given)+', you are writing '+rs(v)+'. Count again together. Save anyway?'))return;
  h.received=v;h.receivedBy=user.name;h.receiveTime=now();save();
- notify(v!==+h.given?'Difference - '+user.name:'Receive - '+user.name,'Given '+rs(h.given)+', Received '+rs(v)+(v!==+h.given?', Difference '+rs(v-h.given):'')+', '+now());
+ notify(v!==+h.given?'Difference - '+user.name:'Receive - '+user.name,'Given '+rs(h.given)+', Received '+rs(v)+', Difference '+rs(v-h.given)+', '+now());
  home()}
 function addExpense(){let a=+document.getElementById('expAmount').value||0;if(!a)return alert('Write amount');ensureToday();let name,sid=null;if(expType==='other'){name=document.getElementById('expName').value.trim();if(!name)return alert('Write expense name')}else{let s=staff.find(x=>x.id===+expType);name=s.name+' Food';sid=s.id}expenses.push({id:Date.now(),name,staffId:sid,amount:a,date:today(),time:now(),by:user.name});save();activeForm='';home()}
 function delExpense(id){if(confirm('Delete?')){expenses=expenses.filter(e=>e.id!==id);save();home()}}
@@ -369,8 +375,7 @@ function settingsView(){
  let owner=user.owner?`<div class="card"><h3>Owner Control</h3><input id="ownerName" value="${settings.ownerName}"><button class="blue" onclick="saveOwnerName()">Save My Name</button>
  <hr><h3>Location Check</h3><button class="${locationOn()?'red':'blue'}" onclick="toggleLocation()">Location Check: ${locationOn()?'ON':'OFF'}</button>
  <div class="inline"><input id="radiusInput" type="number" value="${shopRadius()}"><button class="orange" onclick="saveRadius()">Save Meter</button></div>
- <hr><button class="orange" onclick="notify('Test Popup','Popup working');alert('Test sent')">Send Test Popup</button>
- <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON':'OFF'}</button>
+ <hr><button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON':'OFF'}</button>
  <h3>Mark Leave Today</h3><select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
  <button class="red" onclick="markLeave()">Mark Leave</button></div>`+staffSettingsCard():'';
  return `<div class="card"><h3>Settings</h3>
@@ -396,7 +401,6 @@ function home(){
  <button class="gray" style="width:auto;padding:9px 16px" onclick="user=null;login()">Logout</button></div>
  ${user.owner?'':`<div class="two"><button onclick="mark('in')" ${open?'disabled':''}>Check In</button><button class="red" onclick="mark('out')" ${open?'':'disabled'}>Check Out</button></div>
  ${user.showHours?`<div class="hours">Today Hours: ${hoursText(myHours)}</div>`:''}
- <button class="orange" onclick="notify('Test Popup - '+user.name,'Popup working, '+now());alert('Test Popup sent')">Test Popup</button>
  <p class="small">Location Check: ${locationOn()?'ON - '+shopRadius()+' meter':'OFF'}</p>`}</div>`;
  let body=view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():
   head+mySalaryCard()+meraHisabCard()+cashCards()+handoverCard()+companiesCard()+`<div class="card"><h3>Today Attendance</h3>${rows}</div>`;
