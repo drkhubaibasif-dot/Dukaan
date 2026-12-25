@@ -35,6 +35,7 @@ h2,h3{margin:4px 0}.small{color:#68738a;font-size:12px}
 .nav .on{color:var(--main);font-weight:bold}
 table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 3px;border-bottom:1px solid #edf0f5;text-align:right}th:first-child,td:first-child{text-align:left}
 hr{border:0;border-top:1px solid #e5e7eb;margin:10px 0}
+.locked{text-align:center;padding:22px 14px}.locked .bigbal{font-size:38px;font-weight:bold;color:var(--main);margin:8px 0}
 @media(min-width:900px){body{max-width:1150px;margin:0 auto;padding:22px 22px 80px}#app{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.top,.three,.two,.four{grid-column:1/-1}.card{margin:0;padding:16px}.nav{max-width:1150px;margin:0 auto}}
 </style></head><body><div id="app"></div><div class="nav" id="bottomNav"></div>
 <script>
@@ -49,7 +50,7 @@ function notify(t,m){
 }
 let staff=[{id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,monthlyOffs:4,payDate:1,showHours:true,showSalary:true,active:true},{id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',dutyHours:12,monthlyOffs:0,payDate:15,showHours:true,showSalary:true,active:true}];
 let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],ownerOut=[],farqRecords=[];
-let settings={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30,locationOn:true,lastOwnerClosing:null},user=null,loaded=false;
+let settings={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30,locationOn:true,lastOwnerClosing:null,lastLeft:{}},user=null,loaded=false;
 let selMonth=new Date().toISOString().slice(0,7),selDate=new Date().toISOString().slice(0,10),selFrom=selDate,selTo=selDate;
 let hisabFrom='',saleWorker='all',saleFrom='',saleTo='',repFrom='',repTo='';
 let compType='credit',expType='other',activeForm='',view='home',reportMode='week';
@@ -70,13 +71,16 @@ window.addEventListener('offline',()=>refreshSync(true));window.addEventListener
 function save(){if(loaded){setSync(navigator.onLine?'Syncing':'Internet Off',navigator.onLine?'#fff4e5':'#fee2e2',navigator.onLine?'#9a4b00':'#b91c1c');docRef.set({staff,att,cash,companies,compPay,expenses,handovers,ownerOut,farqRecords,settings}).catch(e=>{})}}
 docRef.onSnapshot({includeMetadataChanges:true},d=>{
  if(d.exists){let v=d.data();staff=v.staff||staff;att=v.att||[];cash=v.cash||[];companies=v.companies||[];compPay=v.compPay||[];expenses=v.expenses||[];handovers=v.handovers||[];ownerOut=v.ownerOut||[];farqRecords=v.farqRecords||[];settings=v.settings||settings;loaded=true;
-  settings.ownerName=settings.ownerName||'M KHUBAIB ASIF';settings.radius=settings.radius||30;if(settings.locationOn===undefined)settings.locationOn=true;if(settings.lastOwnerClosing===undefined)settings.lastOwnerClosing=null;
+  settings.ownerName=settings.ownerName||'M KHUBAIB ASIF';settings.radius=settings.radius||30;if(settings.locationOn===undefined)settings.locationOn=true;if(settings.lastOwnerClosing===undefined)settings.lastOwnerClosing=null;if(!settings.lastLeft)settings.lastLeft={};
   staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';s.payDate=s.payDate||(s.id==2?15:1);s.dutyHours=s.dutyHours||12;if(s.monthlyOffs===undefined)s.monthlyOffs=s.off&&s.off!=='None'?4:0;if(s.showHours===undefined)s.showHours=true;if(s.showSalary===undefined)s.showSalary=true});
   if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
  }else if(!d.metadata.fromCache){loaded=true;settings.reset27=true;save()}
  refreshSync(d.metadata.hasPendingWrites);if(user)home();
 },e=>refreshSync(true));
 function canWrite(){return user.owner||settings.allowStaffWrite}
+function openSession(){return user&&!user.owner?att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out):null}
+function pendingOld(){return user&&!user.owner?att.find(a=>a.id===user.id&&a.date<today()&&a.in&&!a.out):null}
+function isCheckedIn(){return user.owner||!!openSession()}
 function visibleOwnerOut(){return user.owner?ownerOut:ownerOut.filter(e=>afterOwnerClosing(e)&&e.byId===user.id)}
 function fmt(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function today(){return fmt(new Date())}function tomorrow(){let d=new Date();d.setDate(d.getDate()+1);return fmt(d)}
@@ -85,7 +89,7 @@ function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minu
 function rs(n){return 'Rs '+Number(n||0).toLocaleString('en-US')}
 function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
 function minutes(t){if(!t)return null;let m=t.match(/(\d+):(\d+)\s*(AM|PM)/i);if(!m)return null;let h=+m[1]%12;if(/PM/i.test(m[3]))h+=12;return h*60+ +m[2]}
-function stamp(d,t){let m=minutes(t);return d+' '+String(m===null?0:m).padStart(4,'0')}
+function to12(t){let p=t.split(':'),h=+p[0],ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+p[1]+' '+ap}
 function moment(date,time,ts){if(ts)return +ts;let m=minutes(time)||0;return new Date(date+'T00:00:00').getTime()+m*60000}
 function entryMoment(x){return moment(x.date,x.time,x.ts)}
 function afterOwnerClosing(x){let lc=settings.lastOwnerClosing;return !lc||entryMoment(x)>moment(lc.date,lc.time,lc.ts)}
@@ -130,12 +134,74 @@ function hoursText(h){let hr=Math.floor(h),mn=Math.round((h-hr)*60);if(mn===60){
 function salaryCalc(s,m){let p=m.split('-'),days=new Date(+p[0],+p[1],0).getDate(),offs=Math.min(+s.monthlyOffs||0,days-1),wd=days-offs,duty=+s.dutyHours||12,th=wd*duty;return{days,offs,workDays:wd,duty,totalHours:th,perHour:th?(+s.salary||0)/th:0,perDay:wd?(+s.salary||0)/wd:0}}
 function payCycle(s){let pd=Math.min(Math.max(+s.payDate||1,1),28),t=new Date();t.setHours(12,0,0,0);let st=new Date(t.getFullYear(),t.getMonth(),pd,12);if(t.getDate()<pd)st=new Date(t.getFullYear(),t.getMonth()-1,pd,12);let en=new Date(st.getFullYear(),st.getMonth()+1,pd,12);en.setDate(en.getDate()-1);return{start:fmt(st),end:fmt(en),nextPay:fmt(new Date(st.getFullYear(),st.getMonth()+1,pd,12)),payDate:pd}}
 function dist(lat,lng){let R=6371000,a=Math.sin((lat-SHOP.lat)*Math.PI/360)**2+Math.cos(SHOP.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin((lng-SHOP.lng)*Math.PI/360)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
-function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.8</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
+function currentBalance(){
+ let lc=settings.lastOwnerClosing,c=cash.find(x=>x.date===today())||{};
+ let receivedToday=c.openingReceived!=null&&(!lc||moment(today(),c.openingTime,c.openingTs)>moment(lc.date,lc.time,lc.ts));
+ let hs=handovers.filter(afterOwnerClosing).sort((a,b)=>entryMoment(b)-entryMoment(a)),lastH=hs[0];
+ let hStamp=lastH?entryMoment(lastH):0,rStamp=receivedToday?moment(today(),c.openingTime,c.openingTs):0;
+ if(lastH&&hStamp>rStamp)return(lastH.received!=null?+lastH.received:+lastH.given)-consumedBetween(hStamp,null);
+ if(receivedToday)return +c.openingReceived-consumedBetween(rStamp-1,null);
+ let opening=lc?+lc.amount:(openingToday()||0);
+ return opening-consumedBetween(lc?moment(lc.date,lc.time,lc.ts):moment(today(),'12:00 AM'),null);
+}
+function setLastLeft(balance){if(user&&!user.owner){if(!settings.lastLeft)settings.lastLeft={};settings.lastLeft[user.id]={balance:balance,date:today(),time:now()}}}
+function confirmOldCheckout(){
+ let o=pendingOld();if(!o)return;
+ let t=document.getElementById('oldOutTime').value,b=document.getElementById('oldBalance').value;
+ if(!t)return alert('Check-out ka time select karo');
+ if(b==='')return alert('Paisay gin kar likho, kitna Balance chhora tha');
+ if(!confirm('Gin kar likha hai? Balance '+rs(+b)+' - yahi Opening Balance banega'))return;
+ o.out=to12(t);
+ if(!settings.lastLeft)settings.lastLeft={};
+ settings.lastLeft[user.id]={balance:+b,date:o.date,time:o.out};
+ let c=ensureToday();c.opening=+b;c.openingReceived=+b;c.openingBy=user.name;c.openingTime=now();c.openingTs=Date.now();
+ save();notify('Late Check-out - '+user.name,o.date+' '+o.out+', Balance '+rs(+b));
+ alert('Check-out ho gaya. Opening Balance: '+rs(+b));home();
+}
+function lockedCard(){
+ let o=pendingOld();
+ if(o){
+  return `<div class="card locked"><span class="avatar">${initials(user.name)}</span><b style="font-size:20px">${user.name}</b>
+  <div class="alert">Pehle Kal Ka Check-out Karo</div>
+  <p class="small">Check-in: ${o.date}, ${o.in}</p>
+  <p>Check-out kis time kiya tha?</p><input id="oldOutTime" type="time" value="22:30">
+  <p>Balance kitna chhora tha?<br><span class="small">Paisay gin kar likho</span></p>
+  <input id="oldBalance" type="number" inputmode="numeric" placeholder="Gin kar likho (Rs)">
+  <button class="red" onclick="confirmOldCheckout()">Check-out Confirm Karo</button>
+  <button class="gray" onclick="user=null;login()">Logout</button></div>`;
+ }
+ let l=settings.lastLeft&&settings.lastLeft[user.id];
+ if(!l){let h=handovers.filter(x=>x.fromId===user.id).sort((a,b)=>entryMoment(b)-entryMoment(a))[0];if(h)l={balance:+h.given,date:h.date,time:h.time}}
+ return `<div class="card locked"><span class="avatar">${initials(user.name)}</span><b style="font-size:20px">${user.name}</b>
+ <p class="small">Location: Shop</p><h3>Aap Check-in nahi hain</h3><p class="small">Hisab band hai</p>
+ ${l?`<p class="small">Last Check-out: ${l.date} ${l.time}</p><p>Last Balance Chhora:</p><div class="bigbal">${rs(l.balance)}</div><p class="small">Opening Balance yahi hoga</p>`:''}
+ <button onclick="mark('in')">CHECK-IN</button>
+ <button class="gray" onclick="user=null;login()">Logout</button></div>`;
+}
+function todayHisabCard(){
+ if(user.owner)return'';
+ let segs=saleSegments().filter(s=>s.date===today()&&afterOwnerClosing(s));
+ let sale=segs.filter(s=>s.type!=='farq').reduce((t,s)=>t+s.sale,0);
+ let farq=segs.filter(s=>s.type==='farq').reduce((t,s)=>t+s.farq,0);
+ return `<div class="card"><h3>Aaj Ka Total Hisab</h3>
+ <div class="row"><span>Total Sale / Short</span><b style="color:${sale<0?'#dc2626':'var(--main)'}">${sale<0?'Short '+rs(-sale):rs(sale)}</b></div>
+ <div class="row"><span>Total Difference</span><b style="color:${farq<0?'#dc2626':'var(--main)'}">${rs(farq)}</b></div>
+ ${segs.map(s=>s.type==='farq'?farqBox(s):saleBox(s)).join('')||'<p class="small">Abhi koi Handover nahi hua</p>'}</div>`;
+}
+function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.9.3</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
 function renderNav(){document.getElementById('bottomNav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
 function setView(v){if(!user)return alert('Login first');view=v;activeForm='';home();scrollTo(0,0)}
 function login(){view='home';renderNav();applyLook();app.innerHTML=topBar()+`<div class="card"><h2>Login</h2><p class="small">Enter your code</p><input id="pin" type="password" inputmode="numeric" placeholder="Code"><button onclick="check()">Login</button></div>`}
 function check(){let p=document.getElementById('pin').value.trim();if(p==='6827'){user={name:settings.ownerName,owner:true};home();return}let s=staff.find(x=>x.active&&x.pin===p);if(s){user=s;home()}else alert('Wrong code')}
 function toggleAllow(){settings.allowStaffWrite=!settings.allowStaffWrite;save();home()}
+function resetAllData(){
+ if(!user.owner)return;
+ if(!confirm('SARA HISAB ZERO kar dein? Purana data wapas nahi ayega'))return;
+ if(prompt('Pakka karne ke liye ZERO likho')!=='ZERO')return alert('Reset cancel ho gaya');
+ att=[];cash=[];companies=[];compPay=[];expenses=[];handovers=[];ownerOut=[];farqRecords=[];
+ settings.lastOwnerClosing=null;settings.lastLeft={};hisabFrom='';activeForm='';
+ save();alert('SAB ZERO ho gaya, ab Testing shuru karo');home();
+}
 function saveOwnerName(){settings.ownerName=document.getElementById('ownerName').value.trim()||'M KHUBAIB ASIF';user.name=settings.ownerName;save();home()}
 function ensureDate(d){let c=cash.find(x=>x.date===d);if(!c){c={date:d};cash.push(c)}return c}
 function ensureToday(){let c=ensureDate(today());if(c.opening==null)c.opening=openingToday()||0;return c}
@@ -152,10 +218,13 @@ function ownerClosing(counted,expected){let c=ensureToday();c.closing=counted;c.
 function setClosing(){let el=document.getElementById('closingInput');if(el.value==='')return alert('Count cash and write');ownerClosing(+el.value,null);alert('Closing done, old account cleared');activeForm='';home()}
 function addOwnerOut(){let a=+document.getElementById('ownerOutAmount').value||0;if(!a)return alert('Write amount');ensureToday();ownerOut.push({id:Date.now(),amount:a,date:today(),time:now(),ts:Date.now(),by:user.name,byId:user.id||0});save();notify('Cash Out by Owner',rs(a)+', '+user.name+' shift, '+now());activeForm='';home()}
 function delOwnerOut(id){if(confirm('Delete?')){ownerOut=ownerOut.filter(e=>e.id!==id);save();home()}}
-function giveHandover(){let toId=+document.getElementById('handoverTo').value,a=+document.getElementById('handoverAmount').value||0;if(!a)return alert('Write amount');let to=staff.find(s=>s.id===toId);handovers.push({id:Date.now(),date:today(),fromId:user.id||0,fromName:user.name,toId,toName:to?to.name:'',given:a,received:null,time:now(),ts:Date.now()});save();notify('Handover - '+user.name,'Given '+rs(a)+' to '+(to?to.name:''));home()}
+function giveHandover(){let a=+document.getElementById('handoverAmount').value||0;if(!a)return alert('Write amount');
+ handovers.push({id:Date.now(),date:today(),fromId:user.id||0,fromName:user.name,toId:null,toName:'',given:a,received:null,time:now(),ts:Date.now()});
+ setLastLeft(a);save();notify('Handover - '+user.name,'Given '+rs(a)+' - jo Receive kare us ke khate mein');home()}
 function receiveHandover(id){let el=document.getElementById('receive'+id);if(el.value==='')return alert('Write amount');let h=handovers.find(x=>x.id===id),v=+el.value;
+ if(!h||h.received!=null)return alert('Ye Handover kisi aur ne Receive kar liya hai');
  if(v!==+h.given&&!confirm(h.fromName+' gave '+rs(h.given)+', you are writing '+rs(v)+'. Count again together. Save anyway?'))return;
- h.received=v;h.receivedBy=user.name;h.receiveTime=now();h.receiveTs=Date.now();save();
+ h.received=v;h.toId=user.id;h.toName=user.name;h.receivedBy=user.name;h.receiveTime=now();h.receiveTs=Date.now();save();
  notify(v!==+h.given?'Difference - '+user.name:'Receive - '+user.name,'Given '+rs(h.given)+', Received '+rs(v)+', Difference '+rs(v-h.given)+', '+now());
  home()}
 function addExpense(){let a=+document.getElementById('expAmount').value||0;if(!a)return alert('Write amount');ensureToday();let name,sid=null;if(expType==='other'){name=document.getElementById('expName').value.trim();if(!name)return alert('Write expense name')}else{let s=staff.find(x=>x.id===+expType);name=s.name+' Food';sid=s.id}expenses.push({id:Date.now(),name,staffId:sid,amount:a,date:today(),time:now(),ts:Date.now(),by:user.name});save();activeForm='';home()}
@@ -256,33 +325,29 @@ function meraHisabCard(){if(!user.owner)return'';let h=hisabData(),fr=farqRecord
 }
 function showFarq(exp){let el=document.getElementById('hisabCounted'),l=document.getElementById('farqLine');if(!el.value||exp===null){l.innerHTML='';return}let f=+el.value-exp;l.innerHTML=f===0?'<div class="salebox">Difference: Rs 0 - Account Complete</div>':`<div class="farqbox">Difference: ${rs(f)}</div>`}
 function hisabClosing(exp){let el=document.getElementById('hisabCounted');if(el.value==='')return alert('Count cash and write');if(!confirm('Do Closing? Old account will clear'))return;ownerClosing(+el.value,exp);alert('Closing done, account cleared');home()}
-function handoverCard(){let list=user.owner?handovers.filter(h=>h.date===today()):handovers.filter(h=>afterOwnerClosing(h));
- let pending=list.filter(h=>!user.owner&&h.toId===user.id&&h.received==null),others=staff.filter(s=>user.owner||s.id!==user.id);
+function handoverCard(){
+ let list=handovers.filter(h=>h.date===today());
+ let pending=handovers.filter(h=>!user.owner&&h.received==null&&h.fromId!==user.id);
  return `<div class="card"><h3>Shift Handover</h3>
- ${pending.map(h=>`<div class="alert">${h.fromName} gave ${rs(h.given)}. Count together and write received cash</div><div class="inline"><input id="receive${h.id}" type="number" placeholder="Received"><button class="orange" onclick="receiveHandover(${h.id})">Receive</button></div>`).join('')}
- ${list.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName}</b><br><span class="small">${h.date} ${h.time}</span></span><b>${rs(h.given)}</b></div><p class="small">Received: ${h.received==null?'Pending':rs(h.received)}${h.received!=null&&+h.received!==+h.given?' | Difference: '+rs(h.received-h.given):''}</p>`).join('')}
- ${canWrite()&&!user.owner?`<div class="inline"><select id="handoverTo">${others.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select><input id="handoverAmount" type="number" placeholder="Cash (Rs)"></div><button class="orange" onclick="giveHandover()">Give Handover</button>`:''}</div>`;
+ ${pending.map(h=>`<div class="alert">${h.fromName} gave ${rs(h.given)}. Jo pehle Receive kare, hisab us ke khate mein. Count together and write received cash</div><div class="inline"><input id="receive${h.id}" type="number" placeholder="Received"><button class="orange" onclick="receiveHandover(${h.id})">Receive</button></div>`).join('')}
+ ${list.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName||'Waiting'}</b><br><span class="small">${h.date} ${h.time}</span></span><b>${rs(h.given)}</b></div><p class="small">Received: ${h.received==null?'Pending - sare bando ke pas hai':rs(h.received)}${h.received!=null&&+h.received!==+h.given?' | Difference: '+rs(h.received-h.given):''}</p>`).join('')}
+ ${canWrite()&&!user.owner?`<input id="handoverAmount" type="number" placeholder="Cash (Rs)"><button class="orange" onclick="giveHandover()">Give Handover - Sare Bando Ko Bhejo</button>`:''}</div>`;
 }
 function companiesCard(){let a=companies.filter(c=>companyRemain(c)>0);return a.length?`<div class="card"><h3>Credit Companies</h3>${a.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(companyRemain(c))}</b></div>`).join('')}</div>`:''}
 function cashCards(){
  let lc=settings.lastOwnerClosing,c=cash.find(x=>x.date===today())||{};
  let receivedToday=c.openingReceived!=null&&(!lc||moment(today(),c.openingTime,c.openingTs)>moment(lc.date,lc.time,lc.ts));
  let opening=user.owner?openingToday():(receivedToday?+c.openingReceived:(lc?+lc.amount:openingToday()));
- let pe=user.owner?expenses.filter(e=>e.date===today()):expenses.filter(afterOwnerClosing);
- let pp=user.owner?compPay.filter(p=>p.date===today()):compPay.filter(afterOwnerClosing);
- let po=user.owner?ownerOut.filter(e=>e.date===today()):ownerOut.filter(afterOwnerClosing);
+ let pe=user.owner?expenses.filter(e=>e.date===today()):expenses.filter(e=>e.date===today()&&afterOwnerClosing(e));
+ let pp=user.owner?compPay.filter(p=>p.date===today()):compPay.filter(p=>p.date===today()&&afterOwnerClosing(p));
+ let po=user.owner?ownerOut.filter(e=>e.date===today()):ownerOut.filter(e=>e.date===today()&&afterOwnerClosing(e));
  let expT=pe.reduce((t,e)=>t+ +e.amount,0),comp=pp.reduce((t,p)=>t+ +p.amount,0);
- let visOut=visibleOwnerOut().filter(e=>user.owner?e.date===today():true),outT=visOut.reduce((t,e)=>t+ +e.amount,0),remain;
+ let visOut=visibleOwnerOut().filter(e=>e.date===today()),outT=visOut.reduce((t,e)=>t+ +e.amount,0),remain=currentBalance();
  if(user.owner)remain=(opening||0)-expT-comp-po.reduce((t,e)=>t+ +e.amount,0);
- else{let hs=handovers.filter(afterOwnerClosing).sort((a,b)=>entryMoment(b)-entryMoment(a));
-  let lastH=hs[0],hStamp=lastH?entryMoment(lastH):0,rStamp=receivedToday?moment(today(),c.openingTime,c.openingTs):0;
-  if(lastH&&hStamp>rStamp)remain=(lastH.received!=null?+lastH.received:+lastH.given)-consumedBetween(hStamp,null);
-  else if(receivedToday)remain=+c.openingReceived-consumedBetween(rStamp-1,null);
-  else remain=(opening||0)-consumedBetween(lc?moment(lc.date,lc.time,lc.ts):moment(today(),'12:00 AM'),null)}
  if(opening===null)return `<div class="card"><h3>Daily Cash</h3><input id="firstOpening" type="number" placeholder="Cash"><button onclick="setOpening()">Save Opening</button></div>`;
  let yc=cash.find(x=>x.date===yesterday()),needMorning=!receivedToday&&cash.length&&(!yc||yc.closing==null);
  let closingWas=lc&&lc.date<=today()?+lc.amount:(yc&&yc.closing!=null?+yc.closing:null);
- let daily=`<div class="card"><div class="headrow"><h3>${user.owner?'Daily Cash':'My Account'}</h3><span class="small">${user.owner?'Today':lc?'After Owner Closing '+lc.date:''}</span></div>
+ let daily=`<div class="card"><div class="headrow"><h3>${user.owner?'Daily Cash':'My Account'}</h3><span class="small">${user.owner?'Today':'Sirf Aaj Ka Hisab'}</span></div>
  <div class="opening"><span>Opening Balance${receivedToday?'<br><span class="small">Account started from received cash</span>':!user.owner&&lc?'<br><span class="small">Owner Closing '+lc.date+' '+lc.time+'</span>':''}</span><b>${rs(opening)}</b></div>
  ${closingWas!==null&&receivedToday&&closingWas!==+c.openingReceived?`<div class="row"><span>Closing was ${rs(closingWas)}<br><span class="small">Received ${rs(c.openingReceived)}</span></span><b style="color:${c.openingReceived<closingWas?'#dc2626':'var(--main)'}">Difference ${c.openingReceived>closingWas?'+':''}${rs(c.openingReceived-closingWas)}</b></div>`:''}
  ${!user.owner&&canWrite()&&needMorning?`<div class="alert">Count cash. How much received?</div><div class="inline"><input id="morningCash" type="number" placeholder="Cash (Rs)"><button class="orange" onclick="saveMorningCash()">Receive</button></div>`:''}
@@ -375,7 +440,9 @@ function settingsView(){
  <div class="inline"><input id="radiusInput" type="number" value="${shopRadius()}"><button class="orange" onclick="saveRadius()">Save Meter</button></div>
  <hr><button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON':'OFF'}</button>
  <h3>Mark Leave Today</h3><select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
- <button class="red" onclick="markLeave()">Mark Leave</button></div>`+staffSettingsCard():'';
+ <button class="red" onclick="markLeave()">Mark Leave</button>
+ <hr><h3>Testing</h3><p class="small">SARA Balance, Sale, Handover, Expense, Attendance ZERO ho jayega. Bande aur Salary nahi uregi.</p>
+ <button class="red" onclick="resetAllData()">Reset All - Testing Zero</button></div>`+staffSettingsCard():'';
  return `<div class="card"><h3>Settings</h3>
  <div class="row"><span>Sync</span><b>${syncText}</b></div>
  <div class="row"><span>Location Check</span><b>${locationOn()?'ON - '+shopRadius()+' meter':'OFF'}</b></div>
@@ -392,8 +459,9 @@ function mySalaryCard(){if(user.owner||(!user.showHours&&!user.showSalary))retur
 }
 function home(){
  renderNav();applyLook();
+ if(!isCheckedIn()){app.innerHTML=topBar()+lockedCard();return}
  let rows=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id)).map(a=>`<div class="row"><span><b>${a.name}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today</p>';
- let open=user.owner?null:att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out);
+ let open=user.owner?null:openSession();
  let myHours=user.owner?0:att.filter(a=>a.id===user.id&&a.date===today()).reduce((t,a)=>t+sessionHours(a),0);
  let head=`<div class="card"><div class="headrow"><span><span class="avatar">${initials(user.name)}</span><b style="font-size:20px">${user.name}</b> <span class="badge">${user.owner?'Owner':'Staff'}</span><br><span class="small">${today()}</span></span>
  <button class="gray" style="width:auto;padding:9px 16px" onclick="user=null;login()">Logout</button></div>
@@ -401,15 +469,15 @@ function home(){
  ${user.showHours?`<div class="hours">Today Hours: ${hoursText(myHours)}</div>`:''}
  <p class="small">Location Check: ${locationOn()?'ON - '+shopRadius()+' meter':'OFF'}</p>`}</div>`;
  let body=view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():
-  head+mySalaryCard()+meraHisabCard()+cashCards()+handoverCard()+companiesCard()+`<div class="card"><h3>Today Attendance</h3>${rows}</div>`;
+  head+mySalaryCard()+meraHisabCard()+todayHisabCard()+cashCards()+handoverCard()+companiesCard()+`<div class="card"><h3>Today Attendance</h3>${rows}</div>`;
  app.innerHTML=topBar()+body;
 }
 function doMark(type,d){let t=now();
- if(type==='out'){let o=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);if(!o)return alert('Check In first');o.out=t;notify('Check Out - '+user.name,t+', '+hoursText(sessionHours(o)));save();alert('Check Out: '+t);home();return}
+ if(type==='out'){let o=openSession();if(!o)return alert('Check In first');o.out=t;setLastLeft(currentBalance());notify('Check Out - '+user.name,t+', '+hoursText(sessionHours(o)));save();alert('Check Out: '+t);home();return}
  notify('Check In - '+user.name,t+(d!==null?', '+d+' meter':''));att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:t,out:'',distance:d});save();alert('Check In: '+t);home();
 }
 function mark(type){
- let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);
+ let open=openSession();
  if(type==='out'&&!open)return alert('Check In first');if(type==='in'&&open)return alert('Check Out first');
  if(!locationOn())return doMark(type,null);
  if(!navigator.geolocation)return alert('Location not working');
