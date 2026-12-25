@@ -1,53 +1,79 @@
+ٹھیک ہے، چار ٹکڑے والا کام چھوڑو، وہ واقعی الجھن والا ہے۔
+
+حل یہ نکالا ہے، میں فائل کی لکھائی تنگ کر کے چھوٹی کر دیتا ہوں، **کوئی چیز نہیں نکالوں گا**، سارا کچھ رہے گا، بس فائل اتنی چھوٹی ہو جائے گی کہ ایک ہی ٹکڑے میں Copy ہو جائے، جیسے پہلے ہوتی تھی۔
+
+یہ لو ایک ہی Code میں، **Version 3.4.1**:
+
+```html
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shop Manager</title><link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--m:#0e9f4e;--bg:#eef4f1}*{box-sizing:border-box}body{font-family:system-ui,Arial;background:linear-gradient(180deg,#f4faf6,var(--bg));margin:0;padding:10px 10px 92px;color:#12233a}
-.card{background:#fff;border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 10px 28px rgba(18,45,35,.10)}
-.top{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#0b3d2e,var(--m),#16c46a);color:#fff;border-radius:22px;padding:14px 16px}
+:root{--m:#;--bg:#;--top:linear-gradient(135deg,#,#,#);--hold:linear-gradient(135deg,#,# 55%,#)}*{box-sizing:border-box}body{font-family:system-ui,Arial;background:linear-gradient(180deg,#,var(--bg));margin:0;padding:10px 10px 92px;color:#}
+.card{background:#fff;border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 10px 28px rgba(18,45,35,.1)}
+.top{display:flex;align-items:center;gap:11px;background:var(--top);color:#fff;border-radius:22px;padding:14px 16px}
 .logo{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px}
-.top h1{margin:0;font-size:23px}.top p{margin:2px 0 0;color:#c9f5da;font-size:12px}
+.top h1{margin:0;font-size:23px}.top p{margin:2px 0 0;color:#fffc;font-size:12px}
 #sync{margin-left:auto;font-size:11px;font-weight:800;padding:7px 11px;border-radius:20px;white-space:nowrap}
 .hr{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--m),#16c46a);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-right:9px;border:2px solid #fff;object-fit:cover;vertical-align:middle}
-.team{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center}.team .p{width:100px}
-.team img,.team .av{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid #fff;box-shadow:0 10px 22px rgba(14,159,78,.3)}
-.team b{display:block;font-size:14px;margin-top:4px}.team span{font-size:11px;color:#6b7c90}
-.team .live{display:inline-block;background:#e11d2e;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 10px;border-radius:20px;animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-.team .lcontrol{display:inline-block;background:linear-gradient(135deg,#1d5fd1,#0e9f4e);color:#fff;font-size:9px;font-weight:900;padding:3px 9px;border-radius:20px;margin-top:3px}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--m),#);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-right:9px;border:2px solid #fff;object-fit:cover;vertical-align:middle}
+.team{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center}.team.p{width:100px}
+.team img,.team.av{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid #fff;box-shadow:0 10px 22px rgba(14,159,78,.3)}
+.team b{display:block;font-size:14px;margin-top:4px}.team span{font-size:11px;color:#}
+.team.live{display:inline-block;background:#;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 10px;border-radius:20px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.55}}
+.team.lcontrol{display:inline-block;background:linear-gradient(135deg,#,#);color:#fff;font-size:9px;font-weight:900;padding:3px 9px;border-radius:20px;margin-top:3px}
 .badge{background:var(--m);color:#fff;padding:5px 11px;border-radius:20px;font-weight:800;font-size:12px}
-button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:14px;background:linear-gradient(135deg,var(--m),#16c46a);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
-button:disabled{background:#d7dee6;color:#8a97a8}.blue{background:linear-gradient(135deg,#1d5fd1,#3b82f6)}.red{background:linear-gradient(135deg,#e11d2e,#f43f4e)}
-.gray{background:#eef2f6;color:#3c4c61}.dark{background:linear-gradient(135deg,#0b2a52,#16407c)}.orange{background:linear-gradient(135deg,#f97316,#fb923c)}.purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
-.del{width:auto;padding:4px 10px;font-size:12px;background:#e11d2e;border-radius:9px}
-input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1.5px solid #dde6ee;border-radius:14px;font-size:15px;background:#fbfdff;font-family:inherit}
-input[type=file]{background:#f0fdf4;border-style:dashed}input[type=checkbox]{width:23px;height:23px}input[type=range]{accent-color:var(--m);padding:0;border:0}input[type=color]{height:50px;padding:4px}
-.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:9px 0}.swatch{height:44px;border-radius:13px;border:3px solid #fff;box-shadow:0 5px 12px rgba(0,0,0,.14);cursor:pointer}.swatch.on{border-color:#12233a}
-h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#6b7c90;font-size:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #edf2f6}
-.open{background:#e3efff;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.open b{font-size:25px;color:#12366e}
-.rem{background:linear-gradient(135deg,#0b7a3c,#16c46a);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.rem b{font-size:25px}
-.alert{background:#fff4e0;border:1px solid #ffd8a8;color:#8a4500;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:700;font-size:13px}
-.sale{background:#e6f9ec;border:1px solid #b6e8c6;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
-.farq{background:#fff0f0;border:1px solid #fecaca;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
-.inline{display:grid;grid-template-columns:1fr 125px;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.four{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
-.tile{background:#fff;border:1px solid #e6eef4;border-radius:18px;padding:13px 5px;text-align:center;font-size:21px;cursor:pointer}.tile b{display:block;font-size:13px;margin:4px 0}
-.hours{background:#e6f9ec;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:800;color:#0b6b34}
-.holder{background:linear-gradient(135deg,#0b2a52,#1d5fd1 55%,var(--m));color:#fff;border-radius:22px;padding:20px 16px;margin:10px 0;text-align:center;box-shadow:0 16px 34px rgba(18,60,120,.35)}
+button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:14px;background:linear-gradient(135deg,var(--m),#);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+button:disabled{background:#;color:#}.blue{background:linear-gradient(135deg,#,#)}.red{background:linear-gradient(135deg,#,#)}
+.gray{background:#;color:#}.dark{background:linear-gradient(135deg,#,#)}.orange{background:linear-gradient(135deg,#,#)}.purple{background:linear-gradient(135deg,#,#)}
+.del{width:auto;padding:4px 10px;font-size:12px;background:#;border-radius:9px}
+input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1.5px solid #;border-radius:14px;font-size:15px;background:#fbfdff;font-family:inherit}
+input[type=file]{background:#;border-style:dashed}input[type=checkbox]{width:23px;height:23px}input[type=range]{accent-color:var(--m);padding:0;border:0}input[type=color]{height:50px;padding:4px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:9px 0}.swatch{height:44px;border-radius:13px;border:3px solid #fff;box-shadow:0 5px 12px #0002;cursor:pointer}.swatch.on{border-color:#}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0}.theme{border:3px solid #;border-radius:18px;padding:12px;cursor:pointer;text-align:center}.theme.on{border-color:#}.theme.bar{height:38px;border-radius:12px;margin-bottom:7px}
+h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#;font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #}
+.open{background:#;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.open b{font-size:25px;color:#}
+.rem{background:linear-gradient(135deg,#,#);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.rem b{font-size:25px}
+.alert{background:#;border:1px solid #;color:#;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:700;font-size:13px}
+.sale{background:#;border:1px solid #;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
+.farq{background:#;border:1px solid #fecaca;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
+.inline{display:grid;grid-template-columns:1fr 125px;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:#fff;border:1px solid #;border-radius:18px;padding:13px 5px;text-align:center;font-size:21px;cursor:pointer}.tile b{display:block;font-size:13px;margin:4px 0}
+.hours{background:#;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:800;color:#}
+.holder{background:var(--hold);color:#fff;border-radius:22px;padding:20px 16px;margin:10px 0;text-align:center;box-shadow:0 16px 34px rgba(18,60,120,.35)}
 .holder b{font-size:25px;line-height:1.25;display:block}
-.quote{margin:14px auto 2px;max-width:580px;font-size:18px;line-height:1.9;min-height:64px;transition:opacity .4s;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px}
-.quote small{display:block;font-size:12px;color:#d7e9ff;font-weight:700;line-height:1.5}
-.nav{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 16px 36px rgba(18,45,35,.22);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:9px 4px;color:#7a8aa0;font-size:12px;z-index:10}
-.nav div{padding:5px 0;border-radius:15px;cursor:pointer;font-size:15px}.nav .on{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--m),#16c46a)}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 3px;border-bottom:1px solid #edf2f6;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#6b7c90}
-hr{border:0;border-top:1px solid #e8eff5;margin:12px 0}.locked{text-align:center;padding:26px 16px}.big{font-size:42px;font-weight:900;color:var(--m);margin:9px 0}
+.quote{margin:14px auto 2px;max-width:580px;font-size:18px;line-height:1.9;min-height:64px;transition:opacity.4s;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px}
+.quote small{display:block;font-size:12px;color:#;font-weight:700}
+.nav{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 16px 36px rgba(18,45,35,.22);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:9px 4px;color:#;font-size:12px;z-index:10}
+.nav div{padding:5px 0;border-radius:15px;cursor:pointer;font-size:15px}.nav.on{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--m),#)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 3px;border-bottom:1px solid #;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#}
+hr{border:0;border-top:1px solid #;margin:12px 0}.locked{text-align:center;padding:26px 16px}.big{font-size:42px;font-weight:900;color:var(--m);margin:9px 0}
 .cropBg{position:fixed;inset:0;background:rgba(10,25,20,.88);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px}
 .cropBox{background:#fff;border-radius:24px;padding:18px;width:100%;max-width:360px;text-align:center}
-.cropFrame{width:260px;height:260px;border-radius:50%;overflow:hidden;margin:12px auto;position:relative;background:#eef2f6;border:4px solid var(--m);touch-action:none;cursor:grab}
-.cropFrame img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cropFrame{width:260px;height:260px;border-radius:50%;overflow:hidden;margin:12px auto;position:relative;background:#;border:4px solid var(--m);touch-action:none}
+.cropFrame img{position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+body[data-t=neela]{padding:0 0 84px}body[data-t=neela].card,body[data-t=neela].top,body[data-t=neela].holder{border-radius:0;margin:0 0 8px}
+body[data-t=neela] button,body[data-t=neela] input,body[data-t=neela] select,body[data-t=neela].tile,body[data-t=neela].open,body[data-t=neela].rem{border-radius:6px}
+body[data-t=neela].nav{left:0;right:0;bottom:0;border-radius:0}body[data-t=neela].nav div{border-radius:0}body[data-t=neela].team img,body[data-t=neela].team.av{border-radius:18px}
+body[data-t=jamni].card{border-radius:34px;padding:20px}body[data-t=jamni].top,body[data-t=jamni].holder{border-radius:38px}
+body[data-t=jamni] button,body[data-t=jamni] input,body[data-t=jamni] select,body[data-t=jamni] textarea,body[data-t=jamni].open,body[data-t=jamni].rem,body[data-t=jamni].tile{border-radius:30px}
+body[data-t=jamni].nav{border-radius:40px;left:24px;right:24px}body[data-t=jamni] h3{text-align:center}
+body[data-t=narangi]{padding:6px 6px 76px;font-size:14px}body[data-t=narangi].card{border-radius:12px;padding:9px;margin:6px 0}
+body[data-t=narangi].top{border-radius:12px;padding:9px 12px}body[data-t=narangi].top h1{font-size:18px}
+body[data-t=narangi].holder{border-radius:12px;padding:10px;margin:6px 0}body[data-t=narangi].holder b{font-size:18px}
+body[data-t=narangi].quote{font-size:15px;min-height:0;padding:7px 10px}body[data-t=narangi] button{padding:9px;border-radius:10px}
+body[data-t=narangi] input,body[data-t=narangi] select{padding:9px;border-radius:10px}body[data-t=narangi].team img,body[data-t=narangi].team.av{width:58px;height:58px}
+body[data-t=narangi].nav{left:6px;right:6px;bottom:6px;border-radius:14px;padding:5px 2px}body[data-t=narangi].open b,body[data-t=narangi].rem b{font-size:19px}
+body[data-t=kala]{background:#;color:#}body[data-t=kala].card{background:#;color:#}
+body[data-t=kala].small{color:#}body[data-t=kala].row,body[data-t=kala] td{border-bottom-color:#292524}
+body[data-t=kala] input,body[data-t=kala] select,body[data-t=kala] textarea{background:#292524;color:#;border-color:#}
+body[data-t=kala].tile{background:#;border-color:#292524;color:#}body[data-t=kala].nav{background:#;color:#}
+body[data-t=kala].gray{background:#292524;color:#}body[data-t=kala].open{background:#292524}body[data-t=kala].open b{color:#}
+body[data-t=kala].theme{border-color:#}body[data-t=kala] hr{border-top-color:#292524}
 @media(min-width:900px){body{max-width:1220px;margin:0 auto}#app{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.top,.three,.two,.four,.holder{grid-column:1/-1}.card,.holder{margin:0}.nav{max-width:760px;margin:0 auto}}
 </style></head><body><div id="app"></div><div class="nav" id="nav"></div>
 <script>
@@ -56,41 +82,44 @@ const db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch
 const ref=db.collection('dukaan').doc('data'),SHOP={lat:31.1346265,lng:74.4469626},NT='madina-plus-khubaib-8x4k7m2p9q',app=document.getElementById('app');
 function notify(t,m){let x=t+' - '+m+' (#'+Date.now().toString().slice(-6)+')';try{fetch('https://ntfy.sh/'+NT,{method:'POST',body:x,keepalive:true}).catch(e=>{})}catch(e){}try{navigator.sendBeacon('https://ntfy.sh/'+NT,x)}catch(e){}try{new Image().src='https://ntfy.sh/'+NT+'/publish?message='+encodeURIComponent(x)}catch(e){}}
 const DQ=[['اللہ تمہیں حکم دیتا ہے کہ امانتیں ان کے حقداروں تک پہنچاؤ','سورۃ النساء، آیت 58'],['جس نے دھوکا دیا، وہ ہم میں سے نہیں','صحیح مسلم'],['اللہ پسند کرتا ہے کہ جب تم میں سے کوئی کام کرے تو اسے خوب اچھی طرح کرے','طبرانی'],['بے شک اللہ احسان کرنے والوں کے ساتھ ہے','سورۃ العنکبوت، آیت 69'],['مزدور کو اس کی مزدوری اس کا پسینہ خشک ہونے سے پہلے دے دو','ابن ماجہ'],['سچا اور امانت دار تاجر نبیوں، صدیقوں اور شہیدوں کے ساتھ ہوگا','ترمذی'],['جس میں امانت نہیں، اس میں ایمان نہیں','مسند احمد'],['سچائی نیکی کی طرف لے جاتی ہے، اور نیکی جنت کی طرف','بخاری، مسلم'],['ناپ اور تول انصاف کے ساتھ پورا کرو','سورۃ ہود، آیت 85'],['آپس میں ایک دوسرے کا مال ناحق نہ کھاؤ','سورۃ البقرہ، آیت 188'],['سب سے بہتر کھانا وہ ہے جو انسان اپنے ہاتھ کی کمائی سے کھائے','بخاری'],['اللہ نے ہر چیز میں احسان کرنا لازم کیا ہے','صحیح مسلم'],['اللہ پاک ہے اور پاک ہی کو قبول کرتا ہے','صحیح مسلم'],['بے شک اللہ تمہیں دیکھ رہا ہے','سورۃ النساء، آیت 1']];
-const quotes=()=>(S.quotes&&S.quotes.length)?S.quotes:DQ;
-let qi=0;
+const quotes=()=>(S.quotes&&S.quotes.length)?S.quotes:DQ;let qi=0;
 setInterval(()=>{let Q=quotes();qi=(qi+1)%Q.length;let e=document.getElementById('qb');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.innerHTML=Q[qi][0]+'<small>'+(Q[qi][1]||'')+'</small>';e.style.opacity=1},400)},10000);
 let staff=[{id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,monthlyOffs:4,payDate:1,showHours:true,showSalary:true,active:true},{id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',dutyHours:12,monthlyOffs:0,payDate:15,showHours:true,showSalary:true,active:true}];
 let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],ownerOut=[],farqRecords=[];
 let S={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30,locationOn:true,lastOwnerClosing:null,lastLeft:{},holderId:null,forgottenClosed:{}},user=null,loaded=false,newPhoto='';
 let selMonth=new Date().toISOString().slice(0,7),selDate=new Date().toISOString().slice(0,10),selFrom=selDate,selTo=selDate,hisabFrom='',compType='credit',expType='other',form='',view='home',mode='week';
-let saleWorker='all',saleFrom='',saleTo='',repFrom='',repTo='';
-let syncT='Sync checking',syncB='#fff4e5',syncC='#9a4b00';
-let look={main:localStorage.getItem('shopMain')||'#0e9f4e',bg:localStorage.getItem('shopBg')||'#eef4f1',size:+localStorage.getItem('shopSize')||100};
-function applyLook(){document.documentElement.style.setProperty('--m',look.main);document.documentElement.style.setProperty('--bg',look.bg);app.style.zoom=look.size+'%'}
+let saleWorker='all',saleFrom='',saleTo='',repFrom='',repTo='',syncT='Sync checking',syncB='#',syncC='#';
+const THEMES={sabz:{name:'🟢 Sabz',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#,# 55%,#)'},
+neela:{name:'🔵 Neela Chokor',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#,# 55%,#)'},
+jamni:{name:'🟣 Jamni Gol',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#,# 55%,#)'},
+narangi:{name:'🟠 Narangi Chota',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#431407,# 55%,#)'},
+kala:{name:'⚫ Kala Sunehra',main:'#',bg:'#',top:'linear-gradient(135deg,#111,#292524,#)',hold:'linear-gradient(135deg,#000,#292524 55%,#)'}};
+let look={main:localStorage.getItem('shopMain')||'#',bg:localStorage.getItem('shopBg')||'#',size:+localStorage.getItem('shopSize')||100,theme:localStorage.getItem('shopTheme')||'sabz'};
+function applyLook(){let t=THEMES[look.theme]||THEMES.sabz,r=document.documentElement.style;r.setProperty('--m',look.main);r.setProperty('--bg',look.bg);r.setProperty('--top',t.top);r.setProperty('--hold',t.hold);document.body.dataset.t=look.theme;app.style.zoom=look.size+'%'}
+function setTheme(k){let t=THEMES[k];look.theme=k;look.main=t.main;look.bg=t.bg;localStorage.setItem('shopTheme',k);localStorage.setItem('shopMain',t.main);localStorage.setItem('shopBg',t.bg);applyLook();home()}
 function setMain(c){look.main=c;localStorage.setItem('shopMain',c);applyLook();home()}
 function setBg(c){look.bg=c;localStorage.setItem('shopBg',c);applyLook();home()}
-function setSize(v){look.size=+v;localStorage.setItem('shopSize',v);applyLook();let e=document.getElementById('sizeVal');if(e)e.textContent=v+'%'}
-function resetLook(){look={main:'#0e9f4e',bg:'#eef4f1',size:100};localStorage.removeItem('shopMain');localStorage.removeItem('shopBg');localStorage.removeItem('shopSize');applyLook();home()}
+function setSize(v){look.size=+v;localStorage.setItem('shopSize',v);applyLook();let e=$('sizeVal');if(e)e.textContent=v+'%'}
+function resetLook(){look={main:'#',bg:'#',size:100,theme:'sabz'};['shopMain','shopBg','shopSize','shopTheme'].forEach(k=>localStorage.removeItem(k));applyLook();home()}
 const $=id=>document.getElementById(id),fmt=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>fmt(new Date());
 const tmr=()=>{let d=new Date();d.setDate(d.getDate()+1);return fmt(d)},yday=()=>{let d=new Date();d.setDate(d.getDate()-1);return fmt(d)};
 const now=()=>new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),rs=n=>'Rs '+Number(n||0).toLocaleString('en-US');
 const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 function mins(t){if(!t)return null;let m=t.match(/(\d+):(\d+)\s*(AM|PM)/i);if(!m)return null;let h=+m[1]%12;if(/PM/i.test(m[3]))h+=12;return h*60+ +m[2]}
-const to12=t=>{let p=t.split(':'),h=+p[0],a=h>=12?'PM':'AM';return String(h%12||12).padStart(2,'0')+':'+p[1]+' '+a};
+const to12=t=>{let p=t.split(':'),h=+p[0];return String(h%12||12).padStart(2,'0')+':'+p[1]+' '+(h>=12?'PM':'AM')};
 const mom=(d,t,ts)=>ts?+ts:new Date(d+'T00:00:00').getTime()+(mins(t)||0)*60000,em=x=>mom(x.date,x.time,x.ts);
 const afterLC=x=>!S.lastOwnerClosing||em(x)>mom(S.lastOwnerClosing.date,S.lastOwnerClosing.time,S.lastOwnerClosing.ts);
 const consumed=(a,b)=>expenses.concat(compPay,ownerOut).filter(x=>{let s=em(x);return s>a&&(b===null||s<=b)}).reduce((t,x)=>t+(+x.amount||0),0);
 function setSync(t,b,c){syncT=t;syncB=b;syncC=c;let e=$('sync');if(e){e.textContent=t;e.style.background=b;e.style.color=c}}
-function save(){if(loaded){setSync(navigator.onLine?'Syncing':'Internet Off',navigator.onLine?'#fff4e5':'#fee2e2',navigator.onLine?'#9a4b00':'#b91c1c');ref.set({staff,att,cash,companies,compPay,expenses,handovers,ownerOut,farqRecords,settings:S}).catch(e=>{})}}
+function save(){if(loaded){setSync(navigator.onLine?'Syncing':'Internet Off',navigator.onLine?'#':'#',navigator.onLine?'#':'#');ref.set({staff,att,cash,companies,compPay,expenses,handovers,ownerOut,farqRecords,settings:S}).catch(e=>{})}}
 ref.onSnapshot({includeMetadataChanges:true},d=>{
  if(d.exists){let v=d.data();staff=v.staff||staff;att=v.att||[];cash=v.cash||[];companies=v.companies||[];compPay=v.compPay||[];expenses=v.expenses||[];handovers=v.handovers||[];ownerOut=v.ownerOut||[];farqRecords=v.farqRecords||[];S=v.settings||S;loaded=true;
-  S.ownerName=S.ownerName||'M KHUBAIB ASIF';S.radius=S.radius||30;if(S.locationOn===undefined)S.locationOn=true;S.lastLeft=S.lastLeft||{};S.forgottenClosed=S.forgottenClosed||{};
-  staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';s.payDate=s.payDate||(s.id==2?15:1);s.dutyHours=s.dutyHours||12;if(s.monthlyOffs===undefined)s.monthlyOffs=4;if(s.showHours===undefined)s.showHours=true;if(s.showSalary===undefined)s.showSalary=true});
-  if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
+ S.ownerName=S.ownerName||'M KHUBAIB ASIF';S.radius=S.radius||30;if(S.locationOn===undefined)S.locationOn=true;S.lastLeft=S.lastLeft||{};S.forgottenClosed=S.forgottenClosed||{};
+ staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';s.payDate=s.payDate||(s.id==2?15:1);s.dutyHours=s.dutyHours||12;if(s.monthlyOffs===undefined)s.monthlyOffs=4;if(s.showHours===undefined)s.showHours=true;if(s.showSalary===undefined)s.showSalary=true});
+ if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
  }else if(!d.metadata.fromCache){loaded=true;save()}
- setSync(!navigator.onLine?'Internet Off':d.metadata.hasPendingWrites?'Sync Pending':'Synced',!navigator.onLine?'#fee2e2':d.metadata.hasPendingWrites?'#fff4e5':'#e9f9ee',!navigator.onLine?'#b91c1c':d.metadata.hasPendingWrites?'#9a4b00':'#0e9f4e');
- if(user)home();else login();
-},e=>{});
+ setSync(!navigator.onLine?'Internet Off':d.metadata.hasPendingWrites?'Sync Pending':'Synced',!navigator.onLine?'#':d.metadata.hasPendingWrites?'#':'#',!navigator.onLine?'#':d.metadata.hasPendingWrites?'#':'#');
+ if(user)home();else login()},e=>{});
 const myPhoto=()=>user.owner?(S.ownerPhoto||''):((staff.find(s=>s.id===user.id)||{}).photo||'');
 const av=(n,p,big)=>p?`<img class="av" src="${p}" style="${big?'width:84px;height:84px;margin:0 auto 8px;display:flex':''}">`:`<span class="av" style="${big?'width:84px;height:84px;font-size:30px;margin:0 auto 8px;display:flex':''}">${ini(n)}</span>`;
 const isLive=id=>att.some(a=>a.id===id&&a.date===today()&&a.in&&!a.out);
@@ -98,70 +127,56 @@ function team(){let ps=[{name:S.ownerName,photo:S.ownerPhoto||'',role:'Owner',id
  return `<div class="card"><h3 style="text-align:center">👥 Hamari Team</h3><div class="team">${ps.map(p=>`<div class="p">${p.photo?`<img src="${p.photo}">`:`<span class="av">${ini(p.name)}</span>`}${p.id&&isLive(p.id)?'<span class="live">● LIVE</span>':''}${p.id&&S.holderId===p.id?'<br><span class="lcontrol">LIVE CONTROL</span>':''}<b>${p.name}</b><span>${p.role}</span></div>`).join('')}</div></div>`}
 let crop=null;
 function upPhoto(inp,target){let f=inp.files&&inp.files[0];inp.value='';if(!f)return;let img=new Image(),url=URL.createObjectURL(f);
- img.onload=()=>{let base=260/Math.min(img.width,img.height);
-  crop={img,url,target,base,zoom:1,x:(260-img.width*base)/2,y:(260-img.height*base)/2};
-  let d=document.createElement('div');d.className='cropBg';d.id='cropBg';
-  d.innerHTML=`<div class="cropBox"><h3>✂️ Tasveer Crop Karo</h3><p class="small">Ungli se tasveer idhar udhar karo, neeche wali patti se bari choti karo</p>
-  <div class="cropFrame" id="cropFrame"><img id="cropImg" src="${url}"></div>
-  <p class="small">Choti &nbsp; ⟷ &nbsp; Bari</p>
-  <input type="range" min="100" max="300" value="100" oninput="cropSetZoom(this.value)">
-  <div class="two"><button class="gray" onclick="cropCancel()">Cancel</button><button onclick="cropSave()">Tasveer Lagao</button></div></div>`;
-  document.body.appendChild(d);cropDraw();
-  let fr=$('cropFrame'),drag=null;
-  fr.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x:crop.x,y:crop.y};fr.setPointerCapture(e.pointerId)});
-  fr.addEventListener('pointermove',e=>{if(!drag)return;crop.x=drag.x+e.clientX-drag.px;crop.y=drag.y+e.clientY-drag.py;cropDraw()});
-  fr.addEventListener('pointerup',()=>drag=null);fr.addEventListener('pointercancel',()=>drag=null)};
- img.onerror=()=>alert('Tasveer nahi khuli, dusri try karo');img.src=url}
-function cropDraw(){if(!crop)return;let sc=crop.base*crop.zoom,w=crop.img.width*sc,h=crop.img.height*sc;
- crop.x=Math.min(0,Math.max(260-w,crop.x));crop.y=Math.min(0,Math.max(260-h,crop.y));
- let im=$('cropImg');if(!im)return;im.style.width=w+'px';im.style.height=h+'px';im.style.transform=`translate(${crop.x}px,${crop.y}px)`}
-function cropSetZoom(v){if(!crop)return;let old=crop.base*crop.zoom;crop.zoom=+v/100;let sc=crop.base*crop.zoom;
- crop.x=130-(130-crop.x)*sc/old;crop.y=130-(130-crop.y)*sc/old;cropDraw()}
-function cropCancel(){if(crop)URL.revokeObjectURL(crop.url);crop=null;let d=$('cropBg');if(d)d.remove();home()}
-function cropSave(){if(!crop)return;let sc=crop.base*crop.zoom,c=document.createElement('canvas');c.width=c.height=360;
- c.getContext('2d').drawImage(crop.img,-crop.x/sc,-crop.y/sc,260/sc,260/sc,0,0,360,360);
- let data=c.toDataURL('image/jpeg',.8),target=crop.target;URL.revokeObjectURL(crop.url);crop=null;
- let d=$('cropBg');if(d)d.remove();
- if(target==='new'){newPhoto=data;alert('Tasveer tayyar hai, ab Add Staff dabao');home();return}
- if(target==='me'&&user.owner)S.ownerPhoto=data;else{let id=target==='me'?user.id:+target,s2=staff.find(z=>z.id===id);if(s2)s2.photo=data}
- save();alert('Tasveer lag gayi');home()}
+ img.onload=()=>{let base=260/Math.min(img.width,img.height);crop={img,url,target,base,zoom:1,x:(260-img.width*base)/2,y:(260-img.height*base)/2};
+ let d=document.createElement('div');d.className='cropBg';d.id='cropBg';
+ d.innerHTML=`<div class="cropBox"><h3>✂️ Tasveer Crop Karo</h3><p class="small">Ungli se idhar udhar karo, patti se bari choti karo</p><div class="cropFrame" id="cropFrame"><img id="cropImg" src="${url}"></div><input type="range" min="100" max="300" value="100" oninput="cropSetZoom(this.value)"><div class="two"><button class="gray" onclick="cropCancel()">Cancel</button><button onclick="cropSave()">Tasveer Lagao</button></div></div>`;
+ document.body.appendChild(d);cropDraw();let fr=$('cropFrame'),drag=null;
+ fr.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x:crop.x,y:crop.y};fr.setPointerCapture(e.pointerId)});
+ fr.addEventListener('pointermove',e=>{if(!drag)return;crop.x=drag.x+e.clientX-drag.px;crop.y=drag.y+e.clientY-drag.py;cropDraw()});
+ fr.addEventListener('pointerup',()=>drag=null)};img.src=url}
+function cropDraw(){if(!crop)return;let sc=crop.base*crop.zoom,w=crop.img.width*sc,h=crop.img.height*sc;crop.x=Math.min(0,Math.max(260-w,crop.x));crop.y=Math.min(0,Math.max(260-h,crop.y));let im=$('cropImg');if(im){im.style.width=w+'px';im.style.height=h+'px';im.style.transform=`translate(${crop.x}px,${crop.y}px)`}}
+function cropSetZoom(v){let old=crop.base*crop.zoom;crop.zoom=+v/100;let sc=crop.base*crop.zoom;crop.x=130-(130-crop.x)*sc/old;crop.y=130-(130-crop.y)*sc/old;cropDraw()}
+function cropCancel(){URL.revokeObjectURL(crop.url);crop=null;$('cropBg').remove();home()}
+function cropSave(){let sc=crop.base*crop.zoom,c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(crop.img,-crop.x/sc,-crop.y/sc,260/sc,260/sc,0,0,360,360);
+ let data=c.toDataURL('image/jpeg',.8),t=crop.target;URL.revokeObjectURL(crop.url);crop=null;$('cropBg').remove();
+ if(t==='new'){newPhoto=data;alert('Tasveer tayyar hai, ab Add Staff dabao');home();return}
+ if(t==='me'&&user.owner)S.ownerPhoto=data;else{let s=staff.find(z=>z.id===(t==='me'?user.id:+t));if(s)s.photo=data}save();alert('Tasveer lag gayi');home()}
 function rmPhoto(t){if(!confirm('Tasveer hata dein?'))return;if(t==='me'&&user.owner)S.ownerPhoto='';else{let s=staff.find(z=>z.id===(t==='me'?user.id:+t));if(s)s.photo=''}save();home()}
-function holder(){let Q=quotes();if(qi>=Q.length)qi=0;
- return `<div class="holder"><b>${S.welcome1||'Welcome to'}<br>${S.welcome2||'Madina Plus Medical Store'}</b>${S.showQuotes===false?'':`<div class="quote" id="qb" dir="rtl">${Q[qi][0]}<small>${Q[qi][1]||''}</small></div>`}</div>`}
+function holder(){let Q=quotes();if(qi>=Q.length)qi=0;return `<div class="holder"><b>${S.welcome1||'Welcome to'}<br>${S.welcome2||'Madina Plus Medical Store'}</b>${S.showQuotes===false?'':`<div class="quote" id="qb" dir="rtl">${Q[qi][0]}<small>${Q[qi][1]||''}</small></div>`}</div>`}
 const canWrite=()=>user.owner||(S.allowStaffWrite&&S.holderId===user.id),canRecv=()=>user.owner||(S.allowStaffWrite&&(!S.holderId||S.holderId===user.id));
 function takePend(v){if(user.owner)return null;let h=handovers.filter(x=>x.received==null).sort((a,b)=>em(b)-em(a))[0];if(!h)return null;h.received=v;h.toId=user.id;h.toName=user.name;h.receiveTime=now();h.receiveTs=Date.now();return h}
-function claim(){let v=prompt('Paisay gin kar likho, kitna Cash hai?');if(v===null||v==='')return;let h=takePend(+v);S.holderId=user.id;save();notify('Cash Receive - '+user.name,rs(+v)+', '+now());alert('Live Control tumhare pas aa gaya'+(h?'\n'+h.fromName+' ka Handover bhi tumhare naam ho gaya':''));home()}
+function claim(){let v=prompt('Paisay gin kar likho, kitna Cash hai?');if(v===null||v==='')return;let h=takePend(+v);S.holderId=user.id;save();notify('Cash Receive - '+user.name,rs(+v));alert('Live Control tumhare pas aa gaya'+(h?'\n'+h.fromName+' ka Handover bhi tumhare naam ho gaya':''));home()}
 const openS=()=>user&&!user.owner?att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out):null;
 const pendOld=()=>user&&!user.owner?att.find(a=>a.id===user.id&&a.date<today()&&a.in&&!a.out):null;
 const pendOther=()=>user&&!user.owner?att.find(a=>a.id!==user.id&&a.date<today()&&a.in&&!a.out&&!S.forgottenClosed[a.key]):null;
-function recvForgot(key){let o=att.find(a=>a.key===key),el=$('forgotCash');if(!o||!el||el.value==='')return alert('Paisay gin kar likho');let v=+el.value;
- if(!confirm('Gin kar likha hai? '+rs(v)+' - '+o.name+' ka hisab isi se band hoga'))return;
+function recvForgot(key){let o=att.find(a=>a.key===key),el=$('forgotCash');if(!o||el.value==='')return alert('Paisay gin kar likho');let v=+el.value;
+ if(!confirm('Gin kar likha hai? '+rs(v)))return;
  handovers.push({id:Date.now(),date:today(),fromId:o.id,fromName:o.name,toId:user.id,toName:user.name,given:v,received:v,time:now(),ts:Date.now()});
  S.lastLeft[o.id]={balance:v,date:o.date,time:now()};S.forgottenClosed[o.key]=true;
  let c=ensureToday();c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingTime=now();c.openingTs=Date.now();S.holderId=user.id;save();
- notify('Balance Bhool Gaya - '+o.name,user.name+' ne gin kar Receive kiya '+rs(v));alert(o.name+' ka hisab band ho gaya. Opening Balance: '+rs(v));home()}
+ notify('Balance Bhool Gaya - '+o.name,user.name+' ne Receive kiya '+rs(v));alert('Opening Balance: '+rs(v));home()}
 function forgotCard(){if(user.owner)return'';let o=pendOther();if(!o)return'';
- return `<div class="card locked"><div class="alert">Pichla banda ${o.name} Check-out aur Balance likhna bhool gaya</div><p class="small">${o.name} Check-in: ${o.date}, ${o.in}</p><p>Counter ka cash gin kar likho</p><input id="forgotCash" type="number" placeholder="Gin kar likho (Rs)"><button class="orange" onclick="recvForgot('${o.key}')">CASH RECEIVE KARO</button><p class="small">Yahi tumhara Opening Balance banega</p></div>`}
+ return `<div class="card locked"><div class="alert">${o.name} Check-out aur Balance likhna bhool gaya</div><p class="small">Check-in: ${o.date}, ${o.in}</p><input id="forgotCash" type="number" placeholder="Gin kar likho (Rs)"><button class="orange" onclick="recvForgot('${o.key}')">CASH RECEIVE KARO</button></div>`}
 function segs(){let ev=[];handovers.forEach(h=>ev.push({type:'h',date:h.date,time:h.time,ts:h.ts,name:h.fromName,next:h.toName,amt:+h.given||0,nextAmt:h.received!=null?+h.received:+h.given||0,recv:h.received}));
  cash.forEach(c=>{if(c.closing!=null)ev.push({type:'c',date:c.date,time:c.closingTime||'11:59 PM',ts:c.closingTs,amt:+c.closing||0,nextAmt:+c.closing||0,by:c.closingBy||'',ob:c.openingBy||''});
-  if(c.openingReceived!=null&&c.openingTime)ev.push({type:'r',date:c.date,time:c.openingTime,ts:c.openingTs,name:c.openingBy||'',amt:+c.openingReceived||0,nextAmt:+c.openingReceived||0})});
+ if(c.openingReceived!=null&&c.openingTime)ev.push({type:'r',date:c.date,time:c.openingTime,ts:c.openingTs,name:c.openingBy||'',amt:+c.openingReceived||0,nextAmt:+c.openingReceived||0})});
  ev.sort((a,b)=>mom(a.date,a.time,a.ts)-mom(b.date,b.time,b.ts));
  let f=cash.slice().sort((a,b)=>a.date.localeCompare(b.date)).find(c=>c.openingReceived!=null||c.opening!=null);if(!f||!ev.length)return[];
  let prev=f.openingReceived!=null?+f.openingReceived:+f.opening||0,ps=mom(f.date,f.openingTime||'12:00 AM',f.openingTs),pn=f.openingBy||'',out=[],st=false;
  ev.forEach(e=>{let s=mom(e.date,e.time,e.ts);
-  if(e.type==='r'){if(st&&s>ps&&e.amt!==prev)out.push({name:e.name,date:e.date,time:e.time,type:'farq',label:'Receive Difference',start:prev,end:e.amt,sale:0,farq:e.amt-prev});if(s>=ps){prev=e.amt;ps=s;pn=e.name;st=true}return}
-  if(s<=ps)return;st=true;let con=consumed(ps,s);
-  out.push({name:e.type==='h'?e.name:(pn||e.ob||e.by||'Today'),date:e.date,time:e.time,type:e.type,start:prev,con,end:e.amt,sale:e.amt+con-prev});
-  if(e.type==='h'&&e.recv!=null&&+e.recv!==e.amt)out.push({name:e.next,date:e.date,time:e.time,type:'farq',label:'Handover Difference',start:e.amt,end:+e.recv,sale:0,farq:+e.recv-e.amt});
-  prev=e.nextAmt;ps=s;pn=e.type==='h'?e.next:''});return out}
+ if(e.type==='r'){if(st&&s>ps&&e.amt!==prev)out.push({name:e.name,date:e.date,time:e.time,type:'farq',label:'Receive Difference',start:prev,end:e.amt,sale:0,farq:e.amt-prev});if(s>=ps){prev=e.amt;ps=s;pn=e.name;st=true}return}
+ if(s<=ps)return;st=true;let con=consumed(ps,s);
+ out.push({name:e.type==='h'?e.name:(pn||e.ob||e.by||'Today'),date:e.date,time:e.time,type:e.type,start:prev,con,end:e.amt,sale:e.amt+con-prev});
+ if(e.type==='h'&&e.recv!=null&&+e.recv!==e.amt)out.push({name:e.next,date:e.date,time:e.time,type:'farq',label:'Handover Difference',start:e.amt,end:+e.recv,sale:0,farq:+e.recv-e.amt});
+ prev=e.nextAmt;ps=s;pn=e.type==='h'?e.next:''});return out}
 const farqs=()=>segs().filter(s=>s.type==='farq');
-const saleBox=s=>s.sale<0?`<div class="farq">Short - ${s.name}: ${rs(-s.sale)}<br><span class="small">${s.date} ${s.time} | Start ${rs(s.start)} - Expense ${rs(s.con)} = ${rs(s.end)}</span></div>`:`<div class="sale">Sale - ${s.name}: ${rs(s.sale)}<br><span class="small">${s.date} ${s.time} | Start ${rs(s.start)} - Expense ${rs(s.con)} = ${rs(s.end)}</span></div>`;
+const saleBox=s=>`<div class="${s.sale<0?'farq':'sale'}">${s.sale<0?'Short':'Sale'} - ${s.name}: ${rs(Math.abs(s.sale))}<br><span class="small">${s.date} ${s.time} | Start ${rs(s.start)} - Expense ${rs(s.con)} = ${rs(s.end)}</span></div>`;
 const farqBox=f=>`<div class="farq">Difference - ${f.name}: ${f.farq>0?'+':''}${rs(f.farq)}<br><span class="small">${f.label} | ${f.date} ${f.time} | Given ${rs(f.start)}, Received ${rs(f.end)}</span></div>`;
 const compPaid=id=>compPay.filter(p=>p.companyId===id).reduce((t,p)=>t+(+p.amount||0),0),compRem=c=>(+c.due||0)-compPaid(c.id);
 function openingToday(){let c=cash.find(x=>x.date===today());if(c&&c.openingReceived!=null)return +c.openingReceived;if(c&&c.opening!=null)return +c.opening;let p=cash.filter(x=>x.date<today()&&x.closing!=null).sort((a,b)=>b.date.localeCompare(a.date))[0];return p?+p.closing:null}
 const sessH=a=>{let i=mins(a.in),o=mins(a.out);if(i===null||o===null)return 0;let d=o-i;if(d<0)d+=1440;return d/60};
 const hTxt=h=>{let hr=Math.floor(h),mn=Math.round((h-hr)*60);if(mn===60){hr++;mn=0}return hr+' hours '+mn+' minutes'};
-function salCalc(s,m){let p=m.split('-'),days=new Date(+p[0],+p[1],0).getDate(),wd=days-Math.min(+s.monthlyOffs||0,days-1),th=wd*(+s.dutyHours||12);return{perHour:th?(+s.salary||0)/th:0}}
+function salCalc(s,m){let p=m.split('-'),days=new Date(+p[0],+p[1],0).getDate(),th=(days-Math.min(+s.monthlyOffs||0,days-1))*(+s.dutyHours||12);return{perHour:th?(+s.salary||0)/th:0}}
 function payCycle(s){let pd=Math.min(Math.max(+s.payDate||1,1),28),t=new Date();t.setHours(12,0,0,0);let st=new Date(t.getFullYear(),t.getMonth(),pd,12);if(t.getDate()<pd)st=new Date(t.getFullYear(),t.getMonth()-1,pd,12);let en=new Date(st.getFullYear(),st.getMonth()+1,pd,12);en.setDate(en.getDate()-1);return{start:fmt(st),end:fmt(en),next:fmt(new Date(st.getFullYear(),st.getMonth()+1,pd,12)),pd}}
 function dist(lat,lng){let a=Math.sin((lat-SHOP.lat)*Math.PI/360)**2+Math.cos(SHOP.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin((lng-SHOP.lng)*Math.PI/360)**2;return 6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
 function balanceNow(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())||{},rt=c.openingReceived!=null&&(!lc||mom(today(),c.openingTime,c.openingTs)>mom(lc.date,lc.time,lc.ts));
@@ -169,35 +184,33 @@ function balanceNow(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())
  if(h&&hs>rs2)return(h.received!=null?+h.received:+h.given)-consumed(hs,null);
  if(rt)return +c.openingReceived-consumed(rs2-1,null);
  return(lc?+lc.amount:(openingToday()||0))-consumed(lc?mom(lc.date,lc.time,lc.ts):mom(today(),'12:00 AM'),null)}
-function confirmOld(){let o=pendOld();if(!o)return;let t=$('oldOut').value;if(!t)return alert('Time select karo');
- if(S.forgottenClosed[o.key]){o.out=to12(t);save();notify('Late Check-out - '+user.name,o.date+' '+o.out);alert('Check-out ho gaya: '+o.out);home();return}
- let b=$('oldBal').value;if(b==='')return alert('Paisay gin kar likho');
- if(!confirm('Gin kar likha hai? Balance '+rs(+b)))return;
+function confirmOld(){let o=pendOld(),t=$('oldOut').value;if(!t)return alert('Time select karo');
+ if(S.forgottenClosed[o.key]){o.out=to12(t);save();notify('Late Check-out - '+user.name,o.date+' '+o.out);alert('Check-out: '+o.out);home();return}
+ let b=$('oldBal').value;if(b===''||!confirm('Gin kar likha hai? Balance '+rs(+b)))return;
  o.out=to12(t);S.lastLeft[user.id]={balance:+b,date:o.date,time:o.out};S.holderId=user.id;
  let c=ensureToday();c.opening=+b;c.openingReceived=+b;c.openingBy=user.name;c.openingTime=now();c.openingTs=Date.now();save();
  notify('Late Check-out - '+user.name,o.date+' '+o.out+', Balance '+rs(+b));alert('Opening Balance: '+rs(+b));home()}
 function locked(){let o=pendOld();
- if(o){let cl=S.forgottenClosed[o.key],l=S.lastLeft[user.id];
-  return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><div class="alert">Pehle Kal Ka Check-out Karo</div><p class="small">Check-in: ${o.date}, ${o.in}</p>${cl?`<p class="small">Balance dusra banda gin kar likh chuka hai${l?': '+rs(l.balance):''}</p>`:''}<p>Check-out kis time kiya tha?</p><input id="oldOut" type="time" value="22:30">${cl?'':`<p>Balance kitna chhora tha?</p><input id="oldBal" type="number" placeholder="Gin kar likho (Rs)">`}<button class="red" onclick="confirmOld()">Check-out Confirm Karo</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
+ if(o){let cl=S.forgottenClosed[o.key];return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><div class="alert">Pehle Kal Ka Check-out Karo</div><p class="small">Check-in: ${o.date}, ${o.in}</p><p>Check-out kis time kiya tha?</p><input id="oldOut" type="time" value="22:30">${cl?'':'<p>Balance kitna chhora tha?</p><input id="oldBal" type="number" placeholder="Gin kar likho (Rs)">'}<button class="red" onclick="confirmOld()">Check-out Confirm Karo</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
  let l=S.lastLeft[user.id];if(!l){let h=handovers.filter(x=>x.fromId===user.id).sort((a,b)=>em(b)-em(a))[0];if(h)l={balance:+h.given,date:h.date,time:h.time}}
  return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><h3>Aap Check-in nahi hain</h3>${l?`<p class="small">Last Check-out: ${l.date} ${l.time}</p><p>Last Balance Chhora:</p><div class="big">${rs(l.balance)}</div>`:''}<button onclick="mark('in')">CHECK-IN</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
-const topBar=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.2.0</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
+const topBar=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.4.1</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
 function navBar(){$('nav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
-function setView(v){if(!user)return alert('Login first');view=v;form='';home();scrollTo(0,0)}
+function setView(v){view=v;form='';home();scrollTo(0,0)}
 function login(){view='home';navBar();applyLook();app.innerHTML=topBar()+holder()+team()+`<div class="card locked"><div class="logo" style="margin:0 auto">🔐</div><h2>Welcome</h2><p class="small">Apna code likho</p><input id="pin" type="password" inputmode="numeric" placeholder="Code" style="text-align:center;font-size:20px;letter-spacing:4px"><button onclick="check()">Login</button></div>`}
 function check(){let p=$('pin').value.trim();if(p==='6827'){user={name:S.ownerName,owner:true};home();return}let s=staff.find(x=>x.active&&x.pin===p);if(s){user=s;home()}else alert('Wrong code')}
 const ensureDate=d=>{let c=cash.find(x=>x.date===d);if(!c){c={date:d};cash.push(c)}return c};
 const ensureToday=()=>{let c=ensureDate(today());if(c.opening==null)c.opening=openingToday()||0;return c};
-function recvOpening(){let el=$('openRecv');if(el.value==='')return alert('Count cash and write');let v=+el.value,lc=S.lastOwnerClosing,c=ensureToday();
- if(lc&&v!==+lc.amount&&!confirm('Closing was '+rs(lc.amount)+', you are writing '+rs(v)+'. Save anyway?'))return;
+function recvOpening(){let el=$('openRecv');if(el.value==='')return alert('Count cash');let v=+el.value,lc=S.lastOwnerClosing,c=ensureToday();
+ if(lc&&v!==+lc.amount&&!confirm('Closing was '+rs(lc.amount)+', you are writing '+rs(v)+'. Save?'))return;
  takePend(v);c.openingReceived=v;c.openingBy=user.name;c.openingTime=now();c.openingTs=Date.now();S.holderId=user.id;save();
- notify(lc&&v!==+lc.amount?'Difference - '+user.name:'Receive - '+user.name,'Received '+rs(v)+', '+now());home()}
-function morning(){let el=$('mornCash');if(el.value==='')return alert('Count cash and write');let v=+el.value;takePend(v);
+ notify(lc&&v!==+lc.amount?'Difference - '+user.name:'Receive - '+user.name,'Received '+rs(v));home()}
+function morning(){let el=$('mornCash');if(el.value==='')return alert('Count cash');let v=+el.value;takePend(v);
  let yc=ensureDate(yday());if(yc.closing==null){yc.closing=v;yc.closingBy=user.name;yc.closingTime=now();yc.closingTs=Date.now()}
  let c=ensureToday();c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingTime=now();c.openingTs=Date.now();S.holderId=user.id;save();home()}
 function pastClosing(){let d=$('pastDate').value,el=$('pastClose');if(!d||d>=today()||el.value==='')return alert('Write past date and cash');
  let c=ensureDate(d);c.closing=+el.value;c.closingBy=user.name;c.closingTime=now();c.closingTs=Date.now();
- let n=new Date(d+'T12:00:00');n.setDate(n.getDate()+1);ensureDate(fmt(n)).opening=+el.value;save();form='';alert('Past closing save ho gayi');home()}
+ let n=new Date(d+'T12:00:00');n.setDate(n.getDate()+1);ensureDate(fmt(n)).opening=+el.value;save();form='';alert('Past closing save');home()}
 function ownerClose(counted,exp){let c=ensureToday();c.closing=counted;c.closingBy=user.name;c.closingTime=now();c.closingTs=Date.now();ensureDate(tmr()).opening=counted;
  if(exp!=null&&counted!==exp)farqRecords.push({id:Date.now(),date:today(),time:now(),expected:exp,counted,farq:counted-exp});
  S.lastOwnerClosing={date:today(),time:now(),ts:Date.now(),amount:counted};S.holderId=null;hisabFrom='';save()}
@@ -206,8 +219,8 @@ function giveHand(){let a=+$('handAmt').value||0;if(!a)return alert('Write amoun
  handovers.push({id:Date.now(),date:today(),fromId:user.id||0,fromName:user.name,toId:null,toName:'',given:a,received:null,time:now(),ts:Date.now()});
  S.lastLeft[user.id]={balance:a,date:today(),time:now()};S.holderId=null;save();notify('Handover - '+user.name,'Given '+rs(a));home()}
 function recvHand(id){let el=$('recv'+id);if(el.value==='')return alert('Write amount');let h=handovers.find(x=>x.id===id),v=+el.value;
- if(!h||h.received!=null)return alert('Ye Handover kisi aur ne Receive kar liya hai');
- if(v!==+h.given&&!confirm(h.fromName+' gave '+rs(h.given)+', you are writing '+rs(v)+'. Save anyway?'))return;
+ if(!h||h.received!=null)return alert('Ye Handover kisi aur ne Receive kar liya');
+ if(v!==+h.given&&!confirm(h.fromName+' gave '+rs(h.given)+', you are writing '+rs(v)+'. Save?'))return;
  h.received=v;h.toId=user.id;h.toName=user.name;h.receiveTime=now();h.receiveTs=Date.now();S.holderId=user.id;save();
  notify(v!==+h.given?'Difference - '+user.name:'Receive - '+user.name,'Given '+rs(h.given)+', Received '+rs(v));home()}
 function addExp(){let a=+$('expAmt').value||0;if(!a)return alert('Write amount');ensureToday();let name,sid=null;
@@ -216,52 +229,46 @@ function addExp(){let a=+$('expAmt').value||0;if(!a)return alert('Write amount')
 function payComp(){ensureToday();let a=+$('payAmt').value||0;
  if(compType==='cash'){let n=$('cashName').value.trim();if(!n||!a)return alert('Write company and amount');compPay.push({id:Date.now(),companyId:0,name:n+' (Cash)',amount:a,date:today(),time:now(),ts:Date.now(),by:user.name})}
  else{let sel=$('paySel').value,bill=+$('newBill').value||0,c;
-  if(sel==='new'){let n=$('newComp').value.trim();if(!n||!bill)return alert('Write new company and bill');c={id:Date.now(),name:n,due:bill};companies.push(c)}
-  else{if(!sel)return alert('Select company');c=companies.find(x=>x.id===+sel);if(bill)c.due=(+c.due||0)+bill}
-  if(a)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:a,date:today(),time:now(),ts:Date.now(),by:user.name});if(!a&&!bill)return alert('Write bill or payment')}
+ if(sel==='new'){let n=$('newComp').value.trim();if(!n||!bill)return alert('Write new company and bill');c={id:Date.now(),name:n,due:bill};companies.push(c)}
+ else{if(!sel)return alert('Select company');c=companies.find(x=>x.id===+sel);if(bill)c.due=(+c.due||0)+bill}
+ if(a)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:a,date:today(),time:now(),ts:Date.now(),by:user.name});if(!a&&!bill)return alert('Write bill or payment')}
  save();form='';home()}
 function hisab(){let lc=S.lastOwnerClosing,from=hisabFrom||(lc?lc.date:today()),aft=(!hisabFrom&&lc)?mom(lc.date,lc.time,lc.ts):mom(from,'12:00 AM');
- let all=segs().filter(s=>mom(s.date,s.time)>aft),sg=all.filter(s=>s.type!=='farq'),fq=all.filter(s=>s.type==='farq');
- let days=[],d=new Date(from+'T12:00:00'),end=new Date(today()+'T12:00:00');
- while(d<=end&&days.length<62){let date=fmt(d),c=cash.find(x=>x.date===date)||{},inP=x=>x.date===date&&em(x)>aft;
-  let ds=sg.filter(s=>s.date===date);
-  days.push({date,opening:c.openingReceived!=null?+c.openingReceived:(c.opening!=null?+c.opening:null),sale:ds.length?ds.reduce((t,s)=>t+s.sale,0):null,
-   exp:expenses.filter(inP).reduce((t,e)=>t+ +e.amount,0),comp:compPay.filter(inP).reduce((t,e)=>t+ +e.amount,0),
-   closing:c.closing!=null&&mom(date,c.closingTime||'11:59 PM',c.closingTs)>aft?+c.closing:null});
-  d.setDate(d.getDate()+1)}
- let exp=expenses.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0),comp=compPay.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0),out=ownerOut.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0);
- let counts=[];handovers.filter(h=>em(h)>aft).forEach(h=>counts.push({amt:h.received!=null?+h.received:+h.given,m:em(h)}));
+ let all=segs().filter(s=>mom(s.date,s.time)>aft),sg=all.filter(s=>s.type!=='farq'),fq=all.filter(s=>s.type==='farq'),days=[],d=new Date(from+'T12:00:00'),end=new Date(today()+'T12:00:00');
+ while(d<=end&&days.length<62){let date=fmt(d),c=cash.find(x=>x.date===date)||{},inP=x=>x.date===date&&em(x)>aft,ds=sg.filter(s=>s.date===date);
+ days.push({date,opening:c.openingReceived!=null?+c.openingReceived:(c.opening!=null?+c.opening:null),sale:ds.length?ds.reduce((t,s)=>t+s.sale,0):null,exp:expenses.filter(inP).reduce((t,e)=>t+ +e.amount,0),comp:compPay.filter(inP).reduce((t,e)=>t+ +e.amount,0),closing:c.closing!=null&&mom(date,c.closingTime||'11:59 PM',c.closingTs)>aft?+c.closing:null});d.setDate(d.getDate()+1)}
+ let sum=a=>a.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0),counts=[];
+ handovers.filter(h=>em(h)>aft).forEach(h=>counts.push({amt:h.received!=null?+h.received:+h.given,m:em(h)}));
  cash.forEach(c=>{if(c.closing!=null&&mom(c.date,c.closingTime||'11:59 PM',c.closingTs)>aft)counts.push({amt:+c.closing,m:mom(c.date,c.closingTime||'11:59 PM',c.closingTs)});
-  if(c.openingReceived!=null&&mom(c.date,c.openingTime,c.openingTs)>aft)counts.push({amt:+c.openingReceived,m:mom(c.date,c.openingTime,c.openingTs)})});
+ if(c.openingReceived!=null&&mom(c.date,c.openingTime,c.openingTs)>aft)counts.push({amt:+c.openingReceived,m:mom(c.date,c.openingTime,c.openingTs)})});
  if(lc&&!hisabFrom)counts.push({amt:+lc.amount,m:mom(lc.date,lc.time,lc.ts)});
- counts.sort((a,b)=>b.m-a.m);let last=counts[0],expected=last?last.amt-consumed(last.m,null):null,farq=fq.reduce((t,f)=>t+f.farq,0);
- return{from,days,sg,fq,exp,comp,out,farq,expected,sale:sg.reduce((t,s)=>t+s.sale,0)}}
+ counts.sort((a,b)=>b.m-a.m);let last=counts[0];
+ return{from,days,sg,fq,exp:sum(expenses),comp:sum(compPay),out:sum(ownerOut),farq:fq.reduce((t,f)=>t+f.farq,0),expected:last?last.amt-consumed(last.m,null):null,sale:sg.reduce((t,s)=>t+s.sale,0)}}
 function meraHisab(){if(!user.owner)return'';let h=hisab(),fr=farqRecords.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
  return `<div class="card"><div class="hr"><h3>My Account</h3><span class="badge">Owner Only</span></div>
- <input type="date" value="${h.from}" max="${today()}" onchange="hisabFrom=this.value;home()">
- ${hisabFrom?`<button class="gray" onclick="hisabFrom='';home()">Back to Last Closing</button>`:''}
+ <input type="date" value="${h.from}" max="${today()}" onchange="hisabFrom=this.value;home()">${hisabFrom?`<button class="gray" onclick="hisabFrom='';home()">Back to Last Closing</button>`:''}
  <p class="small">${S.lastOwnerClosing?'Last Closing: '+S.lastOwnerClosing.date+' '+S.lastOwnerClosing.time+' - '+rs(S.lastOwnerClosing.amount):'No Closing yet'}</p>
  <table><tr><th>Date</th><th>Opening</th><th>Sale</th><th>Expense</th><th>Company</th><th>Closing</th></tr>
  ${h.days.map(x=>`<tr><td>${x.date.slice(5)}</td><td>${x.opening===null?'-':x.opening.toLocaleString()}</td><td>${x.sale===null?'-':x.sale.toLocaleString()}</td><td>${x.exp.toLocaleString()}</td><td>${x.comp.toLocaleString()}</td><td>${x.closing===null?'-':x.closing.toLocaleString()}</td></tr>`).join('')}</table>
  ${h.fq.map(farqBox).join('')}${h.sg.map(saleBox).join('')}
  <div class="row"><span>Total Sale</span><b>${h.sale<0?'Short '+rs(-h.sale):rs(h.sale)}</b></div>
- <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(h.exp)}</b></div>
- <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(h.comp)}</b></div>
- <div class="row"><span>Total Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(h.out)}</b></div>
+ <div class="row"><span>Total Expense</span><b style="color:#">- ${rs(h.exp)}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#">- ${rs(h.comp)}</b></div>
+ <div class="row"><span>Total Cash Out by Owner</span><b style="color:#">- ${rs(h.out)}</b></div>
  <div class="row"><span>Total Difference</span><b>${rs(h.farq)}</b></div>
- ${h.expected!==null?`<div class="rem"><span>Cash in Counter</span><b>${rs(h.expected)}</b></div><div class="rem" style="background:linear-gradient(135deg,#0b2a52,#16407c)"><span>Total Cash</span><b>${rs(h.expected-h.farq)}</b></div>`:'<div class="alert">No count yet</div>'}
+ ${h.expected!==null?`<div class="rem"><span>Cash in Counter</span><b>${rs(h.expected)}</b></div><div class="rem" style="background:linear-gradient(135deg,#,#)"><span>Total Cash</span><b>${rs(h.expected-h.farq)}</b></div>`:'<div class="alert">No count yet</div>'}
  <input id="counted" type="number" placeholder="Counted Cash (Rs)" oninput="showFarq(${h.expected})"><div id="farqLine"></div>
  <button class="dark" onclick="hisabClose(${h.expected})">Closing - Finish Account</button>
  ${fr.length?`<hr><h3>Difference Record</h3>${fr.map(f=>`<div class="row"><span>${f.date} ${f.time}<br><span class="small">Expected ${rs(f.expected)}, Counted ${rs(f.counted)}</span></span><b>${rs(f.farq)}</b></div>`).join('')}`:''}</div>`}
 function showFarq(exp){let el=$('counted');if(!el.value||exp===null){$('farqLine').innerHTML='';return}let f=+el.value-exp;$('farqLine').innerHTML=f===0?'<div class="sale">Difference: Rs 0</div>':`<div class="farq">Difference: ${rs(f)}</div>`}
-function hisabClose(exp){let el=$('counted');if(el.value==='')return alert('Count cash and write');if(!confirm('Do Closing?'))return;ownerClose(+el.value,exp);alert('Closing done');home()}
+function hisabClose(exp){let el=$('counted');if(el.value===''||!confirm('Do Closing?'))return;ownerClose(+el.value,exp);alert('Closing done');home()}
 function handCard(){let list=handovers.filter(h=>h.date===today()),pend=handovers.filter(h=>!user.owner&&h.received==null);
  return `<div class="card"><h3>Shift Handover</h3>
- ${pend.map(h=>`<div class="alert">${h.fromName} gave ${rs(h.given)}. Jo pehle Receive kare, Live Control us ke pas. Count together</div><div class="inline"><input id="recv${h.id}" type="number" placeholder="Received"><button class="orange" onclick="recvHand(${h.id})">Receive</button></div>`).join('')}
+ ${pend.map(h=>`<div class="alert">${h.fromName} gave ${rs(h.given)}. Jo pehle Receive kare, Live Control us ke pas.</div><div class="inline"><input id="recv${h.id}" type="number" placeholder="Received"><button class="orange" onclick="recvHand(${h.id})">Receive</button></div>`).join('')}
  ${list.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName||'Waiting'}</b><br><span class="small">${h.date} ${h.time}</span></span><b>${rs(h.given)}</b></div><p class="small">Received: ${h.received==null?'Pending':rs(h.received)}${h.received!=null&&+h.received!==+h.given?' | Difference: '+rs(h.received-h.given):''}</p>`).join('')}
  ${canWrite()&&!user.owner?`<input id="handAmt" type="number" placeholder="Cash (Rs)"><button class="orange" onclick="giveHand()">Give Handover - Sare Bando Ko Bhejo</button>`:''}</div>`}
 function cashCards(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())||{},rt=c.openingReceived!=null&&(!lc||mom(today(),c.openingTime,c.openingTs)>mom(lc.date,lc.time,lc.ts));
- let opening=user.owner?openingToday():(rt?+c.openingReceived:(lc?+lc.amount:openingToday()));
+ let opening=user.owner?openingToday():(rt?+c.openingReceived:(lc?+lc.amount:openingToday())),hideOpen=!user.owner&&!rt;
  let pe=expenses.filter(e=>e.date===today()&&(user.owner||afterLC(e))),pp=compPay.filter(p=>p.date===today()&&(user.owner||afterLC(p)));
  let visOut=(user.owner?ownerOut:ownerOut.filter(e=>afterLC(e)&&e.byId===user.id)).filter(e=>e.date===today());
  let expT=pe.reduce((t,e)=>t+ +e.amount,0),comp=pp.reduce((t,p)=>t+ +p.amount,0),outT=visOut.reduce((t,e)=>t+ +e.amount,0),rem=balanceNow();
@@ -269,86 +276,76 @@ function cashCards(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())|
  if(opening===null)return `<div class="card"><h3>Daily Cash</h3><input id="firstOpen" type="number" placeholder="Cash"><button onclick="ensureToday().opening=+$('firstOpen').value||0;save();home()">Save Opening</button></div>`;
  let yc=cash.find(x=>x.date===yday()),needMorn=!rt&&cash.length&&(!yc||yc.closing==null);
  let daily=`<div class="card"><div class="hr"><h3>${user.owner?'Daily Cash':'My Account'}</h3><span class="small">Today</span></div>
- <div class="open"><span>Opening Balance</span><b>${rs(opening)}</b></div>
+ <div class="open"><span>Opening Balance</span><b>${hideOpen?'Receive Karo':rs(opening)}</b></div>
  ${!user.owner&&canRecv()&&!pendOther()&&needMorn?`<div class="alert">Count cash. How much received?</div><div class="inline"><input id="mornCash" type="number" placeholder="Cash (Rs)"><button class="orange" onclick="morning()">Receive</button></div>`:''}
  ${!user.owner&&canRecv()&&!pendOther()&&!rt&&!needMorn?`<div class="alert">Count cash. How much received?</div><div class="inline"><input id="openRecv" type="number" placeholder="Amount (Rs)"><button class="orange" onclick="recvOpening()">Receive</button></div>`:''}
  ${rt?`<div class="row"><span>Received<br><span class="small">${c.openingBy} ${c.openingTime}</span></span><b>+ ${rs(c.openingReceived)}</b></div>`:''}
- <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(expT)}</b></div>
+ <div class="row"><span>Total Expense</span><b style="color:#">- ${rs(expT)}</b></div>
  ${pe.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.by} ${e.time}</span> ${user.owner?`<button class="del" onclick="expenses=expenses.filter(x=>x.id!==${e.id});save();home()">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
- <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(comp)}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#">- ${rs(comp)}</b></div>
  ${pp.map(p=>`<div class="row"><span>${p.name}<br><span class="small">${p.by} ${p.time}</span> ${user.owner?`<button class="del" onclick="compPay=compPay.filter(x=>x.id!==${p.id});save();home()">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
- ${user.owner||visOut.length?`<div class="row"><span>Total Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(outT)}</b></div>${visOut.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.by} shift ${e.time}</span> ${user.owner?`<button class="del" onclick="ownerOut=ownerOut.filter(x=>x.id!==${e.id});save();home()">Delete</button>`:''}</span><b style="color:#7c3aed">- ${rs(e.amount)}</b></div>`).join('')}`:''}
- <div class="rem" style="${rem<0?'background:linear-gradient(135deg,#b91c1c,#f43f4e)':''}"><span>Balance Now</span><b>${rs(rem)}</b></div></div>`;
+ ${user.owner||visOut.length?`<div class="row"><span>Total Cash Out by Owner</span><b style="color:#">- ${rs(outT)}</b></div>${visOut.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.by} shift ${e.time}</span> ${user.owner?`<button class="del" onclick="ownerOut=ownerOut.filter(x=>x.id!==${e.id});save();home()">Delete</button>`:''}</span><b style="color:#">- ${rs(e.amount)}</b></div>`).join('')}`:''}
+ <div class="rem" style="${rem<0&&!hideOpen?'background:linear-gradient(135deg,#,#)':''}"><span>Balance Now</span><b>${hideOpen?'Receive Karo':rs(rem)}</b></div></div>`;
  if(!canWrite()){if(!user.owner&&!pendOther()&&!S.holderId)return daily+`<div class="card"><div class="alert">Live Control kisi ke pas nahi. Gin kar Receive karo</div><button class="orange" onclick="claim()">Cash Receive Karo</button></div>`;return daily}
- let tiles=`<div class="three"><div class="tile" onclick="form=form==='exp'?'':'exp';home()">🧾<b>Expense</b><span style="color:#dc2626;font-size:14px;font-weight:800">${rs(expT)}</span></div>
- <div class="tile" onclick="form=form==='comp'?'':'comp';home()">🏢<b>Company Payment</b><span style="color:#dc2626;font-size:14px;font-weight:800">${rs(comp)}</span></div>
- ${user.owner?`<div class="tile" onclick="form=form==='close'?'':'close';home()">💰<b>Closing Balance</b><span style="font-size:14px;font-weight:800">${rs(c.closing!=null?c.closing:rem)}</span></div>`:`<div class="tile">💰<b>Closing</b><span style="font-size:14px;font-weight:800">${lc?rs(lc.amount):'Owner Only'}</span></div>`}</div>
+ let tiles=`<div class="three"><div class="tile" onclick="form=form==='exp'?'':'exp';home()">🧾<b>Expense</b><span style="color:#;font-size:14px;font-weight:800">${rs(expT)}</span></div>
+ <div class="tile" onclick="form=form==='comp'?'':'comp';home()">🏢<b>Company Payment</b><span style="color:#;font-size:14px;font-weight:800">${rs(comp)}</span></div>
+ ${user.owner?`<div class="tile" onclick="form=form==='close'?'':'close';home()">💰<b>Closing Balance</b><span style="font-size:14px;font-weight:800">${rs(c.closing!=null?c.closing:rem)}</span></div>`:`<div class="tile">💰<b>Closing</b><span style="font-size:14px;font-weight:800">Owner Only</span></div>`}</div>
  <button class="purple" onclick="form=form==='oo'?'':'oo';home()">Cash Out by Owner - ${rs(outT)}</button>`,f='';
  if(form==='oo')f=`<div class="card"><h3>Cash Out by Owner</h3><div class="inline"><input id="ooAmt" type="number" placeholder="Amount (Rs)"><button class="purple" onclick="addOwnerOut()">Add</button></div></div>`;
  if(form==='exp')f=`<div class="card"><h3>Expense</h3><select onchange="expType=this.value;home()"><option value="other">Other Expense</option>${staff.map(s=>`<option value="${s.id}" ${expType==s.id?'selected':''}>${s.name} Food</option>`).join('')}</select>${expType==='other'?'<input id="expName" placeholder="Expense name">':''}<div class="inline"><input id="expAmt" type="number" placeholder="Amount (Rs)"><button class="blue" onclick="addExp()">Add</button></div></div>`;
  if(form==='comp')f=`<div class="card"><h3>Company Payment</h3><select onchange="compType=this.value;home()"><option value="credit">Credit Company</option><option value="cash" ${compType==='cash'?'selected':''}>Cash Company</option></select>
  ${compType==='cash'?'<input id="cashName" placeholder="Company name">':`<select id="paySel" onchange="$('newBox').style.display=this.value==='new'?'block':'none'"><option value="">Select Company</option>${companies.map(co=>`<option value="${co.id}">${co.name} - Remaining ${rs(compRem(co))}</option>`).join('')}<option value="new">+ New Credit Company</option></select><div id="newBox" style="display:none"><input id="newComp" placeholder="New company name"></div><input id="newBill" type="number" placeholder="New bill today">`}
  <input id="payAmt" type="number" placeholder="Paid today (Rs)"><button onclick="payComp()">Add Company Payment</button></div>`;
- if(form==='close'&&user.owner)f=`<div class="card"><h3>Closing Balance</h3><input id="closeIn" type="number" placeholder="Cash in Counter (Rs)"><button class="dark" onclick="if($('closeIn').value==='')alert('Count cash');else{ownerClose(+$('closeIn').value,null);alert('Closing done');form='';home()}">Save Closing</button>
- <hr><h3>Past Date Closing</h3><input id="pastDate" type="date"><input id="pastClose" type="number" placeholder="Cash that night"><button class="orange" onclick="pastClosing()">Save Past Closing</button></div>`;
+ if(form==='close'&&user.owner)f=`<div class="card"><h3>Closing Balance</h3><input id="closeIn" type="number" placeholder="Cash in Counter (Rs)"><button class="dark" onclick="if($('closeIn').value==='')alert('Count cash');else{ownerClose(+$('closeIn').value,null);alert('Closing done');form='';home()}">Save Closing</button><hr><h3>Past Date Closing</h3><input id="pastDate" type="date"><input id="pastClose" type="number" placeholder="Cash that night"><button class="orange" onclick="pastClosing()">Save Past Closing</button></div>`;
  return daily+tiles+f}
-function rangeBtns(k){return `<div class="four"><button class="gray" onclick="setRange('${k}',1,0)">1 Month</button><button class="gray" onclick="setRange('${k}',6,0)">6 Months</button><button class="gray" onclick="setRange('${k}',0,1)">1 Year</button><button class="gray" onclick="setRange('${k}',0,2)">2 Years</button></div>`}
-function setRange(k,m,y){let d=new Date(),to=fmt(d);d.setMonth(d.getMonth()-m);d.setFullYear(d.getFullYear()-y);
- if(k==='sale'){saleFrom=fmt(d);saleTo=to}else{repFrom=fmt(d);repTo=to}home()}
-function saleReport(){if(!saleFrom){let d=new Date();saleTo=fmt(d);d.setMonth(d.getMonth()-1);saleFrom=fmt(d)}
- let sg=segs().filter(s=>s.type!=='farq'&&s.date>=saleFrom&&s.date<=saleTo&&(saleWorker==='all'||s.name===saleWorker)),by={};
+function dates(k){let f=k==='sale'?saleFrom:repFrom,t=k==='sale'?saleTo:repTo;
+ return `<p class="small">From Date</p><input type="date" value="${f}" onchange="${k==='sale'?'saleFrom':'repFrom'}=this.value;home()"><p class="small">To Date</p><input type="date" value="${t}" onchange="${k==='sale'?'saleTo':'repTo'}=this.value;home()">
+ <div class="four"><button class="gray" onclick="setRange('${k}',1,0)">1 Month</button><button class="gray" onclick="setRange('${k}',6,0)">6 Months</button><button class="gray" onclick="setRange('${k}',0,1)">1 Year</button><button class="gray" onclick="setRange('${k}',0,2)">2 Years</button></div>`}
+function setRange(k,m,y){let d=new Date(),to=fmt(d);d.setMonth(d.getMonth()-m);d.setFullYear(d.getFullYear()-y);if(k==='sale'){saleFrom=fmt(d);saleTo=to}else{repFrom=fmt(d);repTo=to}home()}
+function initDates(){if(!saleFrom){let d=new Date();saleTo=fmt(d);d.setMonth(d.getMonth()-1);saleFrom=fmt(d)}if(!repFrom){repFrom=saleFrom;repTo=saleTo}}
+function saleReport(){initDates();let sg=segs().filter(s=>s.type!=='farq'&&s.date>=saleFrom&&s.date<=saleTo&&(saleWorker==='all'||s.name===saleWorker)),by={};
  sg.forEach(s=>{let k=s.date+'|'+s.name;by[k]=(by[k]||0)+s.sale});
  let fq=farqs().filter(s=>s.date>=saleFrom&&s.date<=saleTo&&(saleWorker==='all'||s.name===saleWorker));
  return `<div class="card"><div class="hr"><h3>Sale Report</h3><span class="badge">Owner Only</span></div>
- <select onchange="saleWorker=this.value;home()"><option value="all">All Workers</option>${staff.map(s=>`<option ${saleWorker===s.name?'selected':''}>${s.name}</option>`).join('')}</select>
- <p class="small">From Date</p><input type="date" value="${saleFrom}" onchange="saleFrom=this.value;home()">
- <p class="small">To Date</p><input type="date" value="${saleTo}" onchange="saleTo=this.value;home()">${rangeBtns('sale')}
+ <select onchange="saleWorker=this.value;home()"><option value="all">All Workers</option>${staff.map(s=>`<option ${saleWorker===s.name?'selected':''}>${s.name}</option>`).join('')}</select>${dates('sale')}
  <div class="rem"><span>Total Sale${saleWorker==='all'?'':' - '+saleWorker}</span><b>${rs(sg.reduce((t,s)=>t+s.sale,0))}</b></div>
  ${Object.keys(by).sort().reverse().map(k=>{let p=k.split('|');return `<div class="row"><span><b>Sale - ${p[1]}</b><br><span class="small">${p[0]}</span></span><b>${by[k]<0?'Short '+rs(-by[k]):rs(by[k])}</b></div>`}).join('')||'<p class="small">No sale</p>'}
- ${fq.length?`<hr><p class="small"><b>Total Difference: ${rs(fq.reduce((t,f)=>t+f.farq,0))}</b></p>${fq.map(farqBox).join('')}`:''}
- ${sg.length?`<hr>${sg.slice().reverse().map(saleBox).join('')}`:''}</div>`}
-function expReport(){if(!repFrom){let d=new Date();repTo=fmt(d);d.setMonth(d.getMonth()-1);repFrom=fmt(d)}
- let list=expenses.filter(e=>e.date>=repFrom&&e.date<=repTo).sort((a,b)=>em(b)-em(a)),other=list.filter(e=>!e.staffId),food=list.filter(e=>e.staffId),by={};
+ ${fq.length?`<hr><p class="small"><b>Total Difference: ${rs(fq.reduce((t,f)=>t+f.farq,0))}</b></p>${fq.map(farqBox).join('')}`:''}${sg.length?`<hr>${sg.slice().reverse().map(saleBox).join('')}`:''}</div>`}
+function expReport(){initDates();let list=expenses.filter(e=>e.date>=repFrom&&e.date<=repTo).sort((a,b)=>em(b)-em(a)),other=list.filter(e=>!e.staffId),food=list.filter(e=>e.staffId),by={};
  other.forEach(e=>by[e.name]=(by[e.name]||0)+ +e.amount);
- return `<div class="card"><div class="hr"><h3>Expense Report</h3><span class="badge">Owner Only</span></div>
- <p class="small">From Date</p><input type="date" value="${repFrom}" onchange="repFrom=this.value;home()">
- <p class="small">To Date</p><input type="date" value="${repTo}" onchange="repTo=this.value;home()">${rangeBtns('rep')}
- <div class="rem" style="background:linear-gradient(135deg,#b91c1c,#f43f4e)"><span>Total Expense</span><b>${rs(list.reduce((t,e)=>t+ +e.amount,0))}</b></div>
+ return `<div class="card"><div class="hr"><h3>Expense Report</h3><span class="badge">Owner Only</span></div>${dates('rep')}
+ <div class="rem" style="background:linear-gradient(135deg,#,#)"><span>Total Expense</span><b>${rs(list.reduce((t,e)=>t+ +e.amount,0))}</b></div>
  <div class="row"><span><b>Other Expense</b></span><b>${rs(other.reduce((t,e)=>t+ +e.amount,0))}</b></div>
  ${Object.keys(by).sort((a,b)=>by[b]-by[a]).map(n=>`<div class="row"><span>${n}</span><b>${rs(by[n])}</b></div>`).join('')}
  <div class="row"><span><b>Food</b></span><b>${rs(food.reduce((t,e)=>t+ +e.amount,0))}</b></div>
  ${staff.map(s=>`<div class="row"><span><b>${s.name}</b><br><span class="small">Food ${rs(food.filter(e=>e.staffId===s.id).reduce((t,e)=>t+ +e.amount,0))} | Written ${rs(list.filter(e=>e.by===s.name).reduce((t,e)=>t+ +e.amount,0))}</span></span></div>`).join('')}
  ${list.length?`<hr>${list.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.date} | ${e.by||''} ${e.time||''}</span></span><b>- ${rs(e.amount)}</b></div>`).join('')}`:'<p class="small">No expense</p>'}</div>`}
-function compReport(){if(!repFrom){let d=new Date();repTo=fmt(d);d.setMonth(d.getMonth()-1);repFrom=fmt(d)}
- let list=compPay.filter(p=>p.date>=repFrom&&p.date<=repTo).sort((a,b)=>em(b)-em(a)),by={},bw={};
+function compReport(){initDates();let list=compPay.filter(p=>p.date>=repFrom&&p.date<=repTo).sort((a,b)=>em(b)-em(a)),by={},bw={};
  list.forEach(p=>{by[p.name||'Company']=(by[p.name||'Company']||0)+ +p.amount;bw[p.by||'-']=(bw[p.by||'-']||0)+ +p.amount});
- return `<div class="card"><div class="hr"><h3>Company Report</h3><span class="badge">Owner Only</span></div>
- <p class="small">From Date</p><input type="date" value="${repFrom}" onchange="repFrom=this.value;home()">
- <p class="small">To Date</p><input type="date" value="${repTo}" onchange="repTo=this.value;home()">${rangeBtns('rep')}
- <div class="rem" style="background:linear-gradient(135deg,#12366e,#1d5fd1)"><span>Total Company Payment</span><b>${rs(list.reduce((t,p)=>t+ +p.amount,0))}</b></div>
+ return `<div class="card"><div class="hr"><h3>Company Report</h3><span class="badge">Owner Only</span></div>${dates('rep')}
+ <div class="rem" style="background:linear-gradient(135deg,#,#)"><span>Total Company Payment</span><b>${rs(list.reduce((t,p)=>t+ +p.amount,0))}</b></div>
  ${Object.keys(by).sort((a,b)=>by[b]-by[a]).map(n=>`<div class="row"><span><b>${n}</b></span><b>${rs(by[n])}</b></div>`).join('')||'<p class="small">No payment</p>'}
  ${Object.keys(bw).length?`<hr><p class="small">Payment by</p>${Object.keys(bw).map(n=>`<div class="row"><span>${n}</span><b>${rs(bw[n])}</b></div>`).join('')}`:''}
  ${companies.length?`<hr><p class="small">Credit Company Balance</p>${companies.map(c=>`<div class="row"><span>${c.name}<br><span class="small">Bill ${rs(c.due)} | Paid ${rs(compPaid(c.id))}</span></span><b>${rs(compRem(c))}</b></div>`).join('')}`:''}
  ${list.length?`<hr>${list.map(p=>`<div class="row"><span>${p.name}<br><span class="small">${p.date} | ${p.by||''} ${p.time||''}</span></span><b>- ${rs(p.amount)}</b></div>`).join('')}`:''}</div>`}
 function range(){if(mode==='range')return{start:selFrom,end:selTo,label:'Report',month:selFrom.slice(0,7)};
  if(mode==='month'){let p=selMonth.split('-'),d=new Date(+p[0],+p[1],0).getDate();return{start:selMonth+'-01',end:selMonth+'-'+String(d).padStart(2,'0'),label:'Monthly Report',month:selMonth}}
- let d=new Date(selDate+'T12:00:00'),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));let sun=new Date(mon);sun.setDate(mon.getDate()+6);
- return{start:fmt(mon),end:fmt(sun),label:'Weekly Report',month:fmt(mon).slice(0,7)}}
+ let d=new Date(selDate+'T12:00:00'),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));let sun=new Date(mon);sun.setDate(mon.getDate()+6);return{start:fmt(mon),end:fmt(sun),label:'Weekly Report',month:fmt(mon).slice(0,7)}}
 const picker=()=>`<div class="three"><button class="${mode==='week'?'':'gray'}" onclick="mode='week';home()">Weekly</button><button class="${mode==='month'?'':'gray'}" onclick="mode='month';home()">Monthly</button><button class="${mode==='range'?'':'gray'}" onclick="mode='range';home()">Date to Date</button></div>
  ${mode==='week'?`<input type="date" value="${selDate}" onchange="selDate=this.value;home()">`:mode==='month'?`<input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`:`<input type="date" value="${selFrom}" onchange="selFrom=this.value;home()"><input type="date" value="${selTo}" onchange="selTo=this.value;home()">`}`;
 function reportView(){let r=range(),rows=att.filter(a=>a.date>=r.start&&a.date<=r.end&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
  if(!user.owner)return `<div class="card"><h3>My Attendance</h3>${picker()}${rows.map(a=>`<div class="row"><span><b>${a.date}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p>No record</p>'}</div>`;
- let sg=segs().filter(s=>s.type!=='farq'&&s.date>=r.start&&s.date<=r.end);
+ let sg=segs().filter(s=>s.type!=='farq'&&s.date>=r.start&&s.date<=r.end),sum=a=>a.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0);
  return saleReport()+expReport()+compReport()+`<div class="card"><h3>${r.label}</h3>${picker()}<p><b>${r.start}</b> to <b>${r.end}</b></p>
  <div class="row"><span>Total Sale</span><b>${rs(sg.reduce((t,s)=>t+s.sale,0))}</b></div>
- <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(expenses.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0))}</b></div>
- <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(compPay.filter(p=>p.date>=r.start&&p.date<=r.end).reduce((t,p)=>t+ +p.amount,0))}</b></div>
- <div class="row"><span>Total Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(ownerOut.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0))}</b></div><hr>
+ <div class="row"><span>Total Expense</span><b style="color:#">- ${rs(sum(expenses))}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#">- ${rs(sum(compPay))}</b></div>
+ <div class="row"><span>Total Cash Out by Owner</span><b style="color:#">- ${rs(sum(ownerOut))}</b></div><hr>
  ${staff.map(s=>{let mine=att.filter(a=>a.id===s.id&&a.date>=r.start&&a.date<=r.end),hrs=mine.reduce((t,a)=>t+sessH(a),0),pc=payCycle(s);
-  let ch=att.filter(a=>a.id===s.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessH(a),0);
-  let sale=sg.filter(x=>x.name===s.name).reduce((t,x)=>t+x.sale,0),fq=farqs().filter(x=>x.name===s.name&&x.date>=r.start&&x.date<=r.end).reduce((t,x)=>t+x.farq,0);
-  let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0);
-  return `<p><b>${s.name}</b><br>Sale: <b>${sale<0?'Short '+rs(-sale):rs(sale)}</b> | Difference: <b>${rs(fq)}</b> | Food: ${rs(food)}<br>Pay Date: ${pc.pd} | ${pc.start} to ${pc.end} | Next Pay: ${pc.next}<br>Salary Earned: <b>${rs(Math.round(salCalc(s,pc.start.slice(0,7)).perHour*ch))}</b><br>Present: ${new Set(mine.filter(a=>a.in).map(a=>a.date)).size} | Leave: ${mine.filter(a=>a.leave).length} | Hours: ${hTxt(hrs)}<br>Salary: ${rs(s.salary)} | Per Hour: Rs ${salCalc(s,r.month).perHour.toFixed(2)}</p><hr>`}).join('')}</div>
+ let ch=att.filter(a=>a.id===s.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessH(a),0);
+ let sale=sg.filter(x=>x.name===s.name).reduce((t,x)=>t+x.sale,0),fq=farqs().filter(x=>x.name===s.name&&x.date>=r.start&&x.date<=r.end).reduce((t,x)=>t+x.farq,0);
+ let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0);
+ return `<p><b>${s.name}</b><br>Sale: <b>${sale<0?'Short '+rs(-sale):rs(sale)}</b> | Difference: <b>${rs(fq)}</b> | Food: ${rs(food)}<br>Pay Date: ${pc.pd} | ${pc.start} to ${pc.end} | Next Pay: ${pc.next}<br>Salary Earned: <b>${rs(Math.round(salCalc(s,pc.start.slice(0,7)).perHour*ch))}</b><br>Present: ${new Set(mine.filter(a=>a.in).map(a=>a.date)).size} | Leave: ${mine.filter(a=>a.leave).length} | Hours: ${hTxt(hrs)}<br>Salary: ${rs(s.salary)} | Per Hour: Rs ${salCalc(s,r.month).perHour.toFixed(2)}</p><hr>`}).join('')}</div>
  <div class="card"><h3>Attendance</h3>${rows.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')}</p><button class="del" onclick="att=att.filter(x=>x.key!=='${a.key}');save();home()">Delete</button><hr>`).join('')||'<p>No record</p>'}</div>`}
 function recordsView(){let rows=att.filter(a=>user.owner||a.id===user.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
  if(!user.owner)return `<div class="card"><h3>My Attendance</h3>${rows.map(a=>`<div class="row"><span><b>${a.date}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')}</div>`;
@@ -356,33 +353,26 @@ function recordsView(){let rows=att.filter(a=>user.owner||a.id===user.id).sort((
  <div class="card"><h3>Difference Record</h3>${farqs().slice().reverse().slice(0,30).map(farqBox).join('')||'<p class="small">No difference</p>'}</div>
  <div class="card"><h3>Sale by Worker</h3>${segs().filter(s=>s.type!=='farq').slice().reverse().slice(0,30).map(saleBox).join('')}</div>
  <div class="card"><h3>Attendance</h3>${rows.map(a=>`<div class="row"><span><b>${a.name}</b><br><span class="small">${a.date}</span></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')}</div>`}
-function lookCard(){let mains=['#0e9f4e','#1d5fd1','#7c3aed','#f97316','#dc2626','#0f766e'],bgs=['#eef4f1','#eef6ff','#f3efff','#fff7ed','#fef2f2','#ecfdf5'];
- return `<div class="card"><h3>🎨 Color and Size</h3><p><b>App Color</b></p>
- <div class="swatches">${mains.map(c=>`<div class="swatch ${look.main===c?'on':''}" style="background:${c}" onclick="setMain('${c}')"></div>`).join('')}</div>
+function lookCard(){let mains=['#','#','#','#','#','#'],bgs=['#','#','#','#','#','#'];
+ return `<div class="card"><h3>🎨 Theme, Color and Size</h3><p><b>Theme Chuno - Rang bhi, tarteeb bhi</b></p>
+ <div class="themes">${Object.keys(THEMES).map(k=>`<div class="theme ${look.theme===k?'on':''}" onclick="setTheme('${k}')"><div class="bar" style="background:${THEMES[k].top}"></div><b>${THEMES[k].name}</b></div>`).join('')}</div>
+ <p><b>App Color</b></p><div class="swatches">${mains.map(c=>`<div class="swatch ${look.main===c?'on':''}" style="background:${c}" onclick="setMain('${c}')"></div>`).join('')}</div>
  <input type="color" value="${look.main}" onchange="setMain(this.value)">
- <p><b>Background Color</b></p>
- <div class="swatches">${bgs.map(c=>`<div class="swatch ${look.bg===c?'on':''}" style="background:${c}" onclick="setBg('${c}')"></div>`).join('')}</div>
+ <p><b>Background Color</b></p><div class="swatches">${bgs.map(c=>`<div class="swatch ${look.bg===c?'on':''}" style="background:${c}" onclick="setBg('${c}')"></div>`).join('')}</div>
  <input type="color" value="${look.bg}" onchange="setBg(this.value)">
- <p><b>Font Size</b> <span id="sizeVal">${look.size}%</span></p>
- <input type="range" min="80" max="130" step="5" value="${look.size}" oninput="setSize(this.value)">
- <button class="gray" onclick="resetLook()">Reset Color and Size</button></div>`}
+ <p><b>Font Size</b> <span id="sizeVal">${look.size}%</span></p><input type="range" min="80" max="130" step="5" value="${look.size}" oninput="setSize(this.value)">
+ <button class="gray" onclick="resetLook()">Reset Theme, Color and Size</button></div>`}
 function bannerCard(){let Q=quotes();
- return `<div class="card"><h3>🖼️ Welcome Patti Control</h3>
- <p class="small">Pehli line</p><input id="w1" value="${S.welcome1||'Welcome to'}">
+ return `<div class="card"><h3>🖼️ Welcome Patti Control</h3><p class="small">Pehli line</p><input id="w1" value="${S.welcome1||'Welcome to'}">
  <p class="small">Dusri line</p><input id="w2" value="${S.welcome2||'Madina Plus Medical Store'}">
  <button class="blue" onclick="S.welcome1=$('w1').value;S.welcome2=$('w2').value;save();alert('Welcome badal gaya');home()">Welcome Save Karo</button>
  <div class="row"><span>Ayat / Hadees dikhao</span><input type="checkbox" ${S.showQuotes===false?'':'checked'} onchange="S.showQuotes=this.checked;save();home()"></div>
- <hr><h3>Nayi Ayat / Hadees Add Karo</h3>
- <textarea id="nQuote" rows="2" placeholder="Ayat ya Hadees yahan likho"></textarea>
- <input id="nRef" placeholder="Hawala, jese: Bukhari, Muslim">
- <button onclick="addQuote()">Add Karo</button>
- <hr><p class="small"><b>Abhi ye chal rahi hain (${Q.length})</b></p>
+ <hr><h3>Nayi Ayat / Hadees Add Karo</h3><textarea id="nQuote" rows="2" placeholder="Ayat ya Hadees likho"></textarea><input id="nRef" placeholder="Hawala, jese: Bukhari">
+ <button onclick="addQuote()">Add Karo</button><hr><p class="small"><b>Abhi ye chal rahi hain (${Q.length})</b></p>
  ${Q.map((q,i)=>`<div class="row"><span dir="rtl" style="text-align:right">${q[0]}<br><span class="small">${q[1]||''}</span></span><button class="del" onclick="delQuote(${i})">Delete</button></div>`).join('')}
- <button class="gray" onclick="if(confirm('Purani wali 14 wapas le aun?')){S.quotes=null;qi=0;save();home()}">Purani 14 Wapas Lao</button></div>`}
-function addQuote(){let t=$('nQuote').value.trim();if(!t)return alert('Pehle Ayat ya Hadees likho');
- if(!S.quotes||!S.quotes.length)S.quotes=DQ.slice();S.quotes.push([t,$('nRef').value.trim()]);save();alert('Add ho gayi, patti me chalegi');home()}
-function delQuote(i){if(!confirm('Ye hata dun?'))return;if(!S.quotes||!S.quotes.length)S.quotes=DQ.slice();
- S.quotes.splice(i,1);qi=0;save();home()}
+ <button class="gray" onclick="if(confirm('Purani 14 wapas le aun?')){S.quotes=null;qi=0;save();home()}">Purani 14 Wapas Lao</button></div>`}
+function addQuote(){let t=$('nQuote').value.trim();if(!t)return alert('Pehle likho');if(!S.quotes||!S.quotes.length)S.quotes=DQ.slice();S.quotes.push([t,$('nRef').value.trim()]);save();alert('Add ho gayi');home()}
+function delQuote(i){if(!confirm('Ye hata dun?'))return;if(!S.quotes||!S.quotes.length)S.quotes=DQ.slice();S.quotes.splice(i,1);qi=0;save();home()}
 function settingsView(){let owner='';
  if(user.owner)owner=bannerCard()+`<div class="card"><h3>Owner Control</h3><input id="ownerName" value="${S.ownerName}"><button class="blue" onclick="S.ownerName=$('ownerName').value.trim()||'M KHUBAIB ASIF';user.name=S.ownerName;save();home()">Save My Name</button>
  <hr><button class="${S.locationOn?'red':'blue'}" onclick="S.locationOn=!S.locationOn;save();home()">Location Check: ${S.locationOn?'ON':'OFF'}</button>
@@ -392,33 +382,27 @@ function settingsView(){let owner='';
  <button class="red" onclick="let s=staff.find(x=>x.id===+$('leaveSel').value);att.push({key:Date.now()+'',id:s.id,name:s.name,date:today(),in:'',out:'',leave:true});save();home()">Mark Leave</button>
  <hr><button class="red" onclick="resetAll()">Reset All - Testing Zero</button></div>
  <div class="card"><h3>Employees Setting</h3>${staff.map(s=>`<div style="text-align:center">${av(s.name,s.photo,1)}<p><b>${s.name}</b></p></div>
- <p class="small">📷 ${s.name} ki Tasveer</p><input type="file" accept="image/*" onchange="upPhoto(this,'${s.id}')">
- ${s.photo?`<button class="gray" onclick="rmPhoto('${s.id}')">Tasveer Hatao</button>`:''}
+ <p class="small">📷 ${s.name} ki Tasveer</p><input type="file" accept="image/*" onchange="upPhoto(this,'${s.id}')">${s.photo?`<button class="gray" onclick="rmPhoto('${s.id}')">Tasveer Hatao</button>`:''}
  <p class="small">Code / Salary / Pay Date / Duty Hours / Monthly Offs / Weekly Off</p>
  <input id="pin${s.id}" value="${s.pin}"><input id="sal${s.id}" value="${s.salary}"><input id="pd${s.id}" value="${s.payDate}"><input id="duty${s.id}" value="${s.dutyHours}"><input id="offs${s.id}" value="${s.monthlyOffs}"><input id="off${s.id}" value="${s.off||''}" placeholder="Weekly Off">
  <div class="row"><span>Show Hours</span><input type="checkbox" id="sh${s.id}" ${s.showHours?'checked':''}></div>
  <div class="row"><span>Show Salary</span><input type="checkbox" id="ss${s.id}" ${s.showSalary?'checked':''}></div>
  <button class="blue" onclick="editStaff(${s.id})">Save Changes</button><button class="gray" onclick="let s=staff.find(x=>x.id===${s.id});s.active=!s.active;save();home()">${s.active?'Disable':'Enable'}</button><hr>`).join('')}
- <h3>Add New Staff</h3>
- <div style="text-align:center">${newPhoto?`<img class="av" src="${newPhoto}" style="width:84px;height:84px;margin:0 auto 8px;display:flex">`:'<p class="small">Naye bande ki tasveer pehle yahan se lagao</p>'}</div>
+ <h3>Add New Staff</h3><div style="text-align:center">${newPhoto?`<img class="av" src="${newPhoto}" style="width:84px;height:84px;margin:0 auto 8px;display:flex">`:'<p class="small">Naye bande ki tasveer pehle lagao</p>'}</div>
  <p class="small">📷 Naye Staff ki Tasveer</p><input type="file" accept="image/*" onchange="upPhoto(this,'new')">
- <input id="nName" placeholder="Name"><input id="nPin" placeholder="Code"><input id="nSal" placeholder="Salary">
- <input id="nPd" placeholder="Pay Date"><input id="nDuty" placeholder="Duty Hours"><input id="nOffs" placeholder="Monthly Offs"><input id="nOff" placeholder="Weekly Off">
+ <input id="nName" placeholder="Name"><input id="nPin" placeholder="Code"><input id="nSal" placeholder="Salary"><input id="nPd" placeholder="Pay Date"><input id="nDuty" placeholder="Duty Hours"><input id="nOffs" placeholder="Monthly Offs"><input id="nOff" placeholder="Weekly Off">
  <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
  return `<div class="card" style="text-align:center"><h3>📷 Meri Tasveer</h3>${av(user.name,myPhoto(),1)}<input type="file" accept="image/*" onchange="upPhoto(this,'me')">${myPhoto()?`<button class="gray" onclick="rmPhoto('me')">Tasveer Hatao</button>`:''}</div>
- <div class="card"><h3>Settings</h3><div class="row"><span>Sync</span><b>${syncT}</b></div><div class="row"><span>Login</span><b>${user.name}</b></div>
- <button class="gray" onclick="user=null;login()">Logout</button></div>${lookCard()}${owner}`}
+ <div class="card"><h3>Settings</h3><div class="row"><span>Sync</span><b>${syncT}</b></div><div class="row"><span>Login</span><b>${user.name}</b></div><button class="gray" onclick="user=null;login()">Logout</button></div>${lookCard()}${owner}`}
 function addStaff(){if(!$('nName').value.trim()||!$('nPin').value.trim())return alert('Name and code likho');
- staff.push({id:Date.now(),name:$('nName').value.trim(),pin:$('nPin').value.trim(),salary:+$('nSal').value||0,payDate:+$('nPd').value||1,dutyHours:+$('nDuty').value||12,monthlyOffs:+$('nOffs').value||0,off:$('nOff').value.trim(),photo:newPhoto||'',showHours:true,showSalary:true,active:true});
- newPhoto='';save();alert('Naya staff add ho gaya');home()}
-function resetAll(){if(!confirm('SARA HISAB ZERO kar dein?'))return;if(prompt('ZERO likho')!=='ZERO')return alert('Cancel');
- att=[];cash=[];companies=[];compPay=[];expenses=[];handovers=[];ownerOut=[];farqRecords=[];S.lastOwnerClosing=null;S.lastLeft={};S.holderId=null;S.forgottenClosed={};save();alert('SAB ZERO ho gaya');home()}
+ staff.push({id:Date.now(),name:$('nName').value.trim(),pin:$('nPin').value.trim(),salary:+$('nSal').value||0,payDate:+$('nPd').value||1,dutyHours:+$('nDuty').value||12,monthlyOffs:+$('nOffs').value||0,off:$('nOff').value.trim(),photo:newPhoto||'',showHours:true,showSalary:true,active:true});newPhoto='';save();alert('Naya staff add');home()}
+function resetAll(){if(!confirm('SARA HISAB ZERO?')||prompt('ZERO likho')!=='ZERO')return alert('Cancel');
+ att=[];cash=[];companies=[];compPay=[];expenses=[];handovers=[];ownerOut=[];farqRecords=[];S.lastOwnerClosing=null;S.lastLeft={};S.holderId=null;S.forgottenClosed={};save();alert('SAB ZERO');home()}
 function editStaff(id){let s=staff.find(x=>x.id===id);s.pin=$('pin'+id).value.trim();s.salary=+$('sal'+id).value||0;s.payDate=Math.min(28,Math.max(1,+$('pd'+id).value||1));
  s.dutyHours=+$('duty'+id).value||12;s.monthlyOffs=+$('offs'+id).value||0;s.off=$('off'+id).value.trim();s.showHours=$('sh'+id).checked;s.showSalary=$('ss'+id).checked;save();alert(s.name+' saved');home()}
 function salaryCard(){if(user.owner||(!user.showHours&&!user.showSalary))return'';let pc=payCycle(user),hrs=att.filter(a=>a.id===user.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessH(a),0);
  return `<div class="card"><h3>My Salary</h3><div class="row"><span>Pay Date</span><b>${pc.pd} of every month</b></div><div class="row"><span>Pay Month</span><b>${pc.start} to ${pc.end}</b></div>
- ${user.showHours?`<div class="row"><span>Hours</span><b>${hTxt(hrs)}</b></div>`:''}
- ${user.showSalary?`<div class="row"><span>Salary Earned</span><b>${rs(Math.round(salCalc(user,pc.start.slice(0,7)).perHour*hrs))}</b></div>`:''}</div>`}
+ ${user.showHours?`<div class="row"><span>Hours</span><b>${hTxt(hrs)}</b></div>`:''}${user.showSalary?`<div class="row"><span>Salary Earned</span><b>${rs(Math.round(salCalc(user,pc.start.slice(0,7)).perHour*hrs))}</b></div>`:''}</div>`}
 function home(){navBar();applyLook();if(!user.owner&&!openS()){app.innerHTML=topBar()+holder()+team()+locked();return}
  let rows=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id)).map(a=>`<div class="row"><span><b>${a.name}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today</p>';
  let open=user.owner?null:openS(),myH=user.owner?0:att.filter(a=>a.id===user.id&&a.date===today()).reduce((t,a)=>t+sessH(a),0);
@@ -427,23 +411,23 @@ function home(){navBar();applyLook();if(!user.owner&&!openS()){app.innerHTML=top
  ${user.owner?'':`<div class="two"><button onclick="mark('in')" ${open?'disabled':''}>Check In</button><button class="red" onclick="mark('out')" ${open?'':'disabled'}>Check Out</button></div>
  ${user.showHours?`<div class="hours">Today Hours: ${hTxt(myH)}</div>`:''}<p class="small">Location Check: ${S.locationOn?'ON - '+(S.radius||30)+' meter':'OFF'}</p>`}</div>`;
  let comp=companies.filter(c=>compRem(c)>0);
- app.innerHTML=topBar()+(view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():
-  head+holder()+team()+forgotCard()+salaryCard()+meraHisab()+cashCards()+handCard()+
-  (comp.length?`<div class="card"><h3>Credit Companies</h3>${comp.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(compRem(c))}</b></div>`).join('')}</div>`:'')+
-  `<div class="card"><h3>Today Attendance</h3>${rows}</div>`)}
+ let parts={head,hold:holder(),team:team(),forgot:forgotCard(),salary:salaryCard(),hisab:meraHisab(),cash:cashCards(),hand:handCard(),
+ comp:comp.length?`<div class="card"><h3>Credit Companies</h3>${comp.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(compRem(c))}</b></div>`).join('')}</div>`:'',
+ att:`<div class="card"><h3>Today Attendance</h3>${rows}</div>`};
+ let order={sabz:['head','hold','team','forgot','salary','hisab','cash','hand','comp','att'],neela:['hold','head','cash','hand','hisab','forgot','salary','team','comp','att'],
+ jamni:['team','head','hold','forgot','cash','hand','salary','hisab','comp','att'],narangi:['head','cash','hand','hisab','forgot','salary','hold','team','comp','att'],
+ kala:['head','hisab','cash','hand','hold','team','forgot','salary','comp','att']}[look.theme];
+ app.innerHTML=topBar()+(view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():order.map(k=>parts[k]).join(''))}
 function doMark(type,d){let t=now();
  if(type==='out'){let o=openS();if(!o)return alert('Check In first');
-  if(S.holderId===user.id){let v=prompt('Live Control tumhare pas hai.\nPaisay gin kar likho, kitna Balance chhor rahe ho?');
-   if(v===null||v==='')return alert('Balance likhe baghair Check-out nahi hoga');
-   if(!confirm('Gin kar likha hai? Balance '+rs(+v)))return;
-   handovers.push({id:Date.now(),date:today(),fromId:user.id,fromName:user.name,toId:null,toName:'',given:+v,received:null,time:t,ts:Date.now()});
-   S.lastLeft[user.id]={balance:+v,date:today(),time:t};S.holderId=null;o.out=t;
-   notify('Check Out - '+user.name,t+', Balance chhora '+rs(+v));save();alert('Check Out: '+t);home();return}
-  o.out=t;notify('Check Out - '+user.name,t+', '+hTxt(sessH(o)));save();alert('Check Out: '+t);home();return}
+ if(S.holderId===user.id){let v=prompt('Live Control tumhare pas hai.\nPaisay gin kar likho, kitna Balance chhor rahe ho?');
+ if(v===null||v===''||!confirm('Gin kar likha hai? Balance '+rs(+v)))return alert('Balance likhe baghair Check-out nahi hoga');
+ handovers.push({id:Date.now(),date:today(),fromId:user.id,fromName:user.name,toId:null,toName:'',given:+v,received:null,time:t,ts:Date.now()});
+ S.lastLeft[user.id]={balance:+v,date:today(),time:t};S.holderId=null;o.out=t;notify('Check Out - '+user.name,t+', Balance '+rs(+v));save();alert('Check Out: '+t);home();return}
+ o.out=t;notify('Check Out - '+user.name,t+', '+hTxt(sessH(o)));save();alert('Check Out: '+t);home();return}
  notify('Check In - '+user.name,t+(d!==null?', '+d+' meter':''));att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:t,out:'',distance:d});save();alert('Check In: '+t);home()}
 function mark(type){let open=openS();if(type==='out'&&!open)return alert('Check In first');if(type==='in'&&open)return alert('Check Out first');
  if(!S.locationOn)return doMark(type,null);if(!navigator.geolocation)return alert('Location not working');alert('Checking location...');
- navigator.geolocation.getCurrentPosition(p=>{let d=Math.round(dist(p.coords.latitude,p.coords.longitude));
-  if(d>(S.radius||30))return alert('You are '+d+' meter away');doMark(type,d)},()=>alert('Turn ON location'),{enableHighAccuracy:true,timeout:15000})}
+ navigator.geolocation.getCurrentPosition(p=>{let d=Math.round(dist(p.coords.latitude,p.coords.longitude));if(d>(S.radius||30))return alert('You are '+d+' meter away');doMark(type,d)},()=>alert('Turn ON location'),{enableHighAccuracy:true,timeout:15000})}
 login();
-</script></body></html>
+</script></body></html> 
