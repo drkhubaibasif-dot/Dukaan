@@ -21,7 +21,7 @@ button:disabled{background:#d7dee6;color:#8a97a8}.blue{background:linear-gradien
 .gray{background:#eef2f6;color:#3c4c61}.dark{background:linear-gradient(135deg,#0b2a52,#16407c)}.orange{background:linear-gradient(135deg,#f97316,#fb923c)}.purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
 .del{width:auto;padding:4px 10px;font-size:12px;background:#e11d2e;border-radius:9px}
 input,select{width:100%;padding:12px;margin:5px 0;border:1.5px solid #dde6ee;border-radius:14px;font-size:15px;background:#fbfdff}
-input[type=file]{background:#f0fdf4;border-style:dashed}input[type=checkbox]{width:23px;height:23px}
+input[type=file]{background:#f0fdf4;border-style:dashed}input[type=checkbox]{width:23px;height:23px}input[type=range]{accent-color:var(--m);padding:0;border:0}
 h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#6b7c90;font-size:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #edf2f6}
 .open{background:#e3efff;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.open b{font-size:25px;color:#12366e}
@@ -40,6 +40,10 @@ h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#6b7c90;font-size:12px}
 .nav{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 16px 36px rgba(18,45,35,.22);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:9px 4px;color:#7a8aa0;font-size:12px;z-index:10}
 .nav div{padding:5px 0;border-radius:15px;cursor:pointer;font-size:15px}.nav .on{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--m),#16c46a)}
 hr{border:0;border-top:1px solid #e8eff5;margin:12px 0}.locked{text-align:center;padding:26px 16px}.big{font-size:42px;font-weight:900;color:var(--m);margin:9px 0}
+.cropBg{position:fixed;inset:0;background:rgba(10,25,20,.88);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px}
+.cropBox{background:#fff;border-radius:24px;padding:18px;width:100%;max-width:360px;text-align:center}
+.cropFrame{width:260px;height:260px;border-radius:50%;overflow:hidden;margin:12px auto;position:relative;background:#eef2f6;border:4px solid var(--m);touch-action:none;cursor:grab}
+.cropFrame img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 @media(min-width:900px){body{max-width:1220px;margin:0 auto}#app{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.top,.three,.two,.holder{grid-column:1/-1}.card,.holder{margin:0}.nav{max-width:760px;margin:0 auto}}
 </style></head><body><div id="app"></div><div class="nav" id="nav"></div>
 <script>
@@ -79,10 +83,34 @@ const myPhoto=()=>user.owner?(S.ownerPhoto||''):((staff.find(s=>s.id===user.id)|
 const av=(n,p,big)=>p?`<img class="av" src="${p}" style="${big?'width:84px;height:84px;margin:0 auto 8px;display:flex':''}">`:`<span class="av" style="${big?'width:84px;height:84px;font-size:30px;margin:0 auto 8px;display:flex':''}">${ini(n)}</span>`;
 function team(){let ps=[{name:S.ownerName,photo:S.ownerPhoto||'',role:'Owner'}].concat(staff.filter(s=>s.active).map(s=>({name:s.name,photo:s.photo||'',role:S.holderId===s.id?'Hisab ka khata in ke pas':'Staff'})));
  return `<div class="card"><h3 style="text-align:center">👥 Hamari Team</h3><div class="team">${ps.map(p=>`<div class="p">${p.photo?`<img src="${p.photo}">`:`<span class="av">${ini(p.name)}</span>`}<b>${p.name}</b><span>${p.role}</span></div>`).join('')}</div>${ps.some(p=>!p.photo)?'<p class="small" style="text-align:center">Jis ki tasveer nahi lagi, Settings se lagao</p>':''}</div>`}
-function upPhoto(inp,target){let f=inp.files&&inp.files[0];if(!f)return;let img=new Image(),url=URL.createObjectURL(f);
- img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=180;let x=c.getContext('2d'),s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,180,180);let data=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);
-  if(target==='me'&&user.owner)S.ownerPhoto=data;else{let id=target==='me'?user.id:+target,s2=staff.find(z=>z.id===id);if(s2)s2.photo=data}
-  save();alert('Tasveer lag gayi');home()};img.src=url}
+let crop=null;
+function upPhoto(inp,target){let f=inp.files&&inp.files[0];inp.value='';if(!f)return;let img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{let base=260/Math.min(img.width,img.height);
+  crop={img,url,target,base,zoom:1,x:(260-img.width*base)/2,y:(260-img.height*base)/2};
+  let d=document.createElement('div');d.className='cropBg';d.id='cropBg';
+  d.innerHTML=`<div class="cropBox"><h3>✂️ Tasveer Crop Karo</h3><p class="small">Ungli se tasveer idhar udhar karo, neeche wali patti se bari choti karo</p>
+  <div class="cropFrame" id="cropFrame"><img id="cropImg" src="${url}"></div>
+  <p class="small">Choti &nbsp; ⟷ &nbsp; Bari</p>
+  <input type="range" id="cropZoom" min="100" max="300" value="100" oninput="cropSetZoom(this.value)">
+  <div class="two"><button class="gray" onclick="cropCancel()">Cancel</button><button onclick="cropSave()">Tasveer Lagao</button></div></div>`;
+  document.body.appendChild(d);cropDraw();
+  let fr=$('cropFrame'),drag=null;
+  fr.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x:crop.x,y:crop.y};fr.setPointerCapture(e.pointerId)});
+  fr.addEventListener('pointermove',e=>{if(!drag)return;crop.x=drag.x+e.clientX-drag.px;crop.y=drag.y+e.clientY-drag.py;cropDraw()});
+  fr.addEventListener('pointerup',()=>drag=null);fr.addEventListener('pointercancel',()=>drag=null)};
+ img.onerror=()=>alert('Tasveer nahi khuli, dusri try karo');img.src=url}
+function cropDraw(){if(!crop)return;let sc=crop.base*crop.zoom,w=crop.img.width*sc,h=crop.img.height*sc;
+ crop.x=Math.min(0,Math.max(260-w,crop.x));crop.y=Math.min(0,Math.max(260-h,crop.y));
+ let im=$('cropImg');if(!im)return;im.style.width=w+'px';im.style.height=h+'px';im.style.transform=`translate(${crop.x}px,${crop.y}px)`}
+function cropSetZoom(v){if(!crop)return;let old=crop.base*crop.zoom;crop.zoom=+v/100;let sc=crop.base*crop.zoom;
+ crop.x=130-(130-crop.x)*sc/old;crop.y=130-(130-crop.y)*sc/old;cropDraw()}
+function cropCancel(){if(crop)URL.revokeObjectURL(crop.url);crop=null;let d=$('cropBg');if(d)d.remove();home()}
+function cropSave(){if(!crop)return;let sc=crop.base*crop.zoom,c=document.createElement('canvas');c.width=c.height=360;
+ c.getContext('2d').drawImage(crop.img,-crop.x/sc,-crop.y/sc,260/sc,260/sc,0,0,360,360);
+ let data=c.toDataURL('image/jpeg',.8),target=crop.target;URL.revokeObjectURL(crop.url);crop=null;
+ let d=$('cropBg');if(d)d.remove();
+ if(target==='me'&&user.owner)S.ownerPhoto=data;else{let id=target==='me'?user.id:+target,s2=staff.find(z=>z.id===id);if(s2)s2.photo=data}
+ save();alert('Tasveer lag gayi');home()}
 function rmPhoto(t){if(!confirm('Tasveer hata dein?'))return;if(t==='me'&&user.owner)S.ownerPhoto='';else{let s=staff.find(z=>z.id===(t==='me'?user.id:+t));if(s)s.photo=''}save();home()}
 const holderName=()=>{let s=staff.find(x=>x.id===S.holderId);return s?s.name:''};
 function holder(){let line=!S.holderId?'Hisab ka khata abhi kisi ke pas nahi':(user&&!user.owner&&S.holderId===user.id)?'Hisab ka khata tumhare pas hai, pooch gachh tum se hogi':'Hisab ka khata ab '+holderName()+' ke pas hai';
@@ -140,7 +168,7 @@ function locked(){let o=pendOld();
   return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><div class="alert">Pehle Kal Ka Check-out Karo</div><p class="small">Check-in: ${o.date}, ${o.in}</p>${cl?`<p class="small">Balance dusra banda gin kar likh chuka hai${l?': '+rs(l.balance):''}</p>`:''}<p>Check-out kis time kiya tha?</p><input id="oldOut" type="time" value="22:30">${cl?'':`<p>Balance kitna chhora tha?</p><input id="oldBal" type="number" placeholder="Gin kar likho (Rs)">`}<button class="red" onclick="confirmOld()">Check-out Confirm Karo</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
  let l=S.lastLeft[user.id];if(!l){let h=handovers.filter(x=>x.fromId===user.id).sort((a,b)=>em(b)-em(a))[0];if(h)l={balance:+h.given,date:h.date,time:h.time}}
  return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><h3>Aap Check-in nahi hain</h3>${l?`<p class="small">Last Check-out: ${l.date} ${l.time}</p><p>Last Balance Chhora:</p><div class="big">${rs(l.balance)}</div>`:''}<button onclick="mark('in')">CHECK-IN</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
-const topBar=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.0.7</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
+const topBar=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.0.8</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
 function navBar(){$('nav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
 function setView(v){if(!user)return alert('Login first');view=v;form='';home();scrollTo(0,0)}
 function login(){view='home';navBar();app.innerHTML=topBar()+holder()+team()+`<div class="card locked"><div class="logo" style="margin:0 auto">🔐</div><h2>Welcome</h2><p class="small">Apna code likho</p><input id="pin" type="password" inputmode="numeric" placeholder="Code" style="text-align:center;font-size:20px;letter-spacing:4px"><button onclick="check()">Login</button></div>`}
