@@ -1,103 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shop Manager</title>
-<link rel="manifest" href="manifest.json">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Manager</title><link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--main:#159947;--bg:#f6f7fb}
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:var(--bg);margin:0;padding:8px 8px 70px;color:#17233b}
+:root{--main:#159947;--bg:#f6f7fb}*{box-sizing:border-box}
+body{font-family:Arial;background:var(--bg);margin:0;padding:8px 8px 70px;color:#17233b}
 .card{background:#fff;border-radius:14px;padding:10px;margin:8px 0;box-shadow:0 3px 12px rgba(20,30,60,.07);border:1px solid #e8ebf2}
-.top{display:flex;align-items:center;gap:9px;padding:2px}
-.logo{width:38px;height:38px;border-radius:10px;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.top{display:flex;align-items:center;gap:9px}.logo{width:38px;height:38px;border-radius:10px;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px}
 .top h1{margin:0;font-size:22px}.top p{margin:1px 0 0;color:var(--main);font-size:13px}
-#syncBadge{margin-left:auto;font-size:12px;font-weight:bold;padding:6px 9px;border-radius:20px;background:#e9f9ee;color:var(--main);white-space:nowrap}
+#syncBadge{margin-left:auto;font-size:12px;font-weight:bold;padding:6px 9px;border-radius:20px}
 .headrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--main);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;vertical-align:middle;margin-right:8px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--main);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;margin-right:8px}
 .badge{background:var(--main);color:#fff;padding:5px 10px;border-radius:8px;font-weight:bold;font-size:13px}
-.date{color:#68738a;font-size:12px}
-button{width:100%;padding:10px;margin:4px 0;border:0;border-radius:10px;background:var(--main);color:#fff;font-size:15px;font-weight:bold;cursor:pointer}
-button:disabled{background:#d1d5db;color:#6b7280}
-.blue{background:#1d5fd1}.red{background:#ef2b2b}.gray{background:#eef0f4;color:#374151}.dark{background:#12366e}.orange{background:#f97316}.purple{background:#7c3aed}
-.del{width:auto;padding:3px 8px;font-size:12px;background:#dc2626;border-radius:7px;margin:1px 0}
+button{width:100%;padding:10px;margin:4px 0;border:0;border-radius:10px;background:var(--main);color:#fff;font-size:15px;font-weight:bold}
+button:disabled{background:#d1d5db}.blue{background:#1d5fd1}.red{background:#ef2b2b}.gray{background:#eef0f4;color:#374151}.dark{background:#12366e}.orange{background:#f97316}.purple{background:#7c3aed}
+.del{width:auto;padding:3px 8px;font-size:12px;background:#dc2626;border-radius:7px}
 input,select{width:100%;padding:10px;margin:4px 0;border:1.5px solid #d8dde8;border-radius:10px;font-size:15px;background:#fff}
-input[type=color]{height:48px;padding:4px}
-input[type=range]{padding:0}
-input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
-.checkrow{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #edf0f5;font-size:15px}
-h2,h3{margin:4px 0}h3{font-size:18px}
-.small{color:#68738a;font-size:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #edf0f5;font-size:15px}
-.opening{background:#eaf2ff;border-radius:11px;padding:8px 11px;margin:7px 0;display:flex;justify-content:space-between;align-items:center}
-.opening span{color:#2456a6}.opening b{font-size:23px}
-.remain{background:var(--main);color:#fff;border-radius:11px;padding:8px 11px;margin:7px 0;display:flex;justify-content:space-between;align-items:center}
-.remain b{font-size:23px}
+input[type=color]{height:48px;padding:4px}input[type=checkbox]{width:22px;height:22px}
+.checkrow{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #edf0f5}
+h2,h3{margin:4px 0}.small{color:#68738a;font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #edf0f5}
+.opening{background:#eaf2ff;border-radius:11px;padding:8px 11px;margin:7px 0;display:flex;justify-content:space-between}.opening b{font-size:23px}
+.remain{background:var(--main);color:#fff;border-radius:11px;padding:8px 11px;margin:7px 0;display:flex;justify-content:space-between}.remain b{font-size:23px}
 .alert{background:#fff4e5;border:1px solid #ffd8a8;color:#9a4b00;border-radius:10px;padding:8px;margin:7px 0;font-weight:bold;font-size:13px}
 .salebox{background:#e9f9ee;border:1px solid #bfe8cc;border-radius:10px;padding:8px;margin:6px 0;font-weight:bold}
 .farqbox{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px;margin:6px 0;font-weight:bold}
-.inline{display:grid;grid-template-columns:1fr 120px;gap:7px;align-items:center}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
-.tile{background:#fff;border:1px solid #e8ebf2;border-radius:13px;padding:8px 5px;text-align:center;box-shadow:0 3px 10px rgba(20,30,60,.06);cursor:pointer}
-.tile b{display:block;font-size:13px;margin:3px 0}.tile span{font-weight:bold;font-size:13px}
+.inline{display:grid;grid-template-columns:1fr 120px;gap:7px}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.four{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px}
+.tile{background:#fff;border:1px solid #e8ebf2;border-radius:13px;padding:8px 5px;text-align:center}.tile b{display:block;font-size:13px;margin:3px 0}
 .hours{background:#e9f9ee;border:1px solid #bfe8cc;border-radius:10px;padding:8px;margin:6px 0;font-weight:bold}
-.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}
-.swatch{height:42px;border-radius:10px;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.swatch.on{border-color:#17233b}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}.swatch{height:42px;border-radius:10px;border:3px solid #fff}.swatch.on{border-color:#17233b}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:6px 0 8px;color:#68738a;font-size:12px;z-index:10}
-.nav div{cursor:pointer;padding:2px 0}
 .nav .on{color:var(--main);font-weight:bold}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{padding:5px 3px;border-bottom:1px solid #edf0f5;text-align:right}
-th:first-child,td:first-child{text-align:left}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 3px;border-bottom:1px solid #edf0f5;text-align:right}th:first-child,td:first-child{text-align:left}
 hr{border:0;border-top:1px solid #e5e7eb;margin:10px 0}
-@media(min-width:900px){
- body{max-width:1150px;margin:0 auto;padding:22px 22px 80px}
- #app{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
- .top,.three,.two{grid-column:1/-1}
- .card{margin:0;padding:16px}
- .tile{padding:16px 8px}.tile b{font-size:16px}
- .nav{max-width:1150px;margin:0 auto}
-}
-</style>
-</head>
-<body>
-<div id="app"></div>
-<div class="nav" id="bottomNav"></div>
+@media(min-width:900px){body{max-width:1150px;margin:0 auto;padding:22px 22px 80px}#app{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.top,.three,.two,.four{grid-column:1/-1}.card{margin:0;padding:16px}.nav{max-width:1150px;margin:0 auto}}
+</style></head><body><div id="app"></div><div class="nav" id="bottomNav"></div>
 <script>
-firebase.initializeApp({
-apiKey:"AIzaSyDdnt1sm0MHalllsXZxW6BLRDsA66QJu7A",
-authDomain:"madina-plus-medical-store.firebaseapp.com",
-projectId:"madina-plus-medical-store",
-storageBucket:"madina-plus-medical-store.firebasestorage.app",
-messagingSenderId:"222998228249",
-appId:"1:222998228249:web:1453dceab5ddd32881a988"
-});
-const db=firebase.firestore();
-db.enablePersistence({synchronizeTabs:true}).catch(function(e){console.log('Offline save:',e.code)});
-const docRef=db.collection('dukaan').doc('data');
-const SHOP={lat:31.1346265,lng:74.4469626};
-const NTFY_TOPIC='madina-plus-khubaib-8x4k7m2p9q';
-function notifyOwner(title,msg){
- try{
-  var url='https://ntfy.sh/'+NTFY_TOPIC+'/publish?message='+encodeURIComponent(title+' - '+msg)+'&t='+Date.now();
-  var img=new Image();img.src=url;
-  fetch(url,{mode:'no-cors',keepalive:true}).catch(function(){});
- }catch(e){}
-}
-let staff=[
- {id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,monthlyOffs:4,payDate:1,showHours:true,showSalary:true,active:true},
- {id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',dutyHours:12,monthlyOffs:0,payDate:15,showHours:true,showSalary:true,active:true}
-];
+firebase.initializeApp({apiKey:"AIzaSyDdnt1sm0MHalllsXZxW6BLRDsA66QJu7A",authDomain:"madina-plus-medical-store.firebaseapp.com",projectId:"madina-plus-medical-store",storageBucket:"madina-plus-medical-store.firebasestorage.app",messagingSenderId:"222998228249",appId:"1:222998228249:web:1453dceab5ddd32881a988"});
+const db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(e=>{});
+const docRef=db.collection('dukaan').doc('data'),SHOP={lat:31.1346265,lng:74.4469626},NTFY='madina-plus-khubaib-8x4k7m2p9q';
+function notify(t,m){try{let u='https://ntfy.sh/'+NTFY+'/publish?message='+encodeURIComponent(t+' - '+m)+'&t='+Date.now();new Image().src=u;fetch(u,{mode:'no-cors',keepalive:true}).catch(e=>{})}catch(e){}}
+let staff=[{id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,monthlyOffs:4,payDate:1,showHours:true,showSalary:true,active:true},{id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',dutyHours:12,monthlyOffs:0,payDate:15,showHours:true,showSalary:true,active:true}];
 let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],ownerOut=[],farqRecords=[];
 let settings={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30,locationOn:true,lastOwnerClosing:null},user=null,loaded=false;
-let selMonth=new Date().toISOString().slice(0,7),selDate=new Date().toISOString().slice(0,10);
-let selFrom=new Date().toISOString().slice(0,10),selTo=new Date().toISOString().slice(0,10);
-let hisabFrom='';
+let selMonth=new Date().toISOString().slice(0,7),selDate=new Date().toISOString().slice(0,10),selFrom=selDate,selTo=selDate;
+let hisabFrom='',saleWorker='all',saleFrom='',saleTo='',repFrom='',repTo='';
 let compType='credit',expType='other',activeForm='',view='home',reportMode='week';
 let syncText='🟠 Sync check ho raha hai',syncBg='#fff4e5',syncColor='#9a4b00';
 let look={main:localStorage.getItem('shopMainColor')||'#159947',bg:localStorage.getItem('shopBgColor')||'#f6f7fb',size:+localStorage.getItem('shopSize')||100};
@@ -105,483 +54,317 @@ const app=document.getElementById('app');
 function applyLook(){document.documentElement.style.setProperty('--main',look.main);document.documentElement.style.setProperty('--bg',look.bg);app.style.zoom=look.size+'%'}
 function setMainColor(c){look.main=c;localStorage.setItem('shopMainColor',c);applyLook();home()}
 function setBgColor(c){look.bg=c;localStorage.setItem('shopBgColor',c);applyLook();home()}
-function setSize(v){look.size=+v;localStorage.setItem('shopSize',look.size);applyLook();let el=document.getElementById('sizeVal');if(el)el.textContent=look.size+'%'}
-function resetLook(){look={main:'#159947',bg:'#f6f7fb',size:100};localStorage.removeItem('shopMainColor');localStorage.removeItem('shopBgColor');localStorage.removeItem('shopSize');applyLook();home()}
-function shopRadius(){return +settings.radius||30}
-function locationOn(){return settings.locationOn!==false}
-function toggleLocation(){settings.locationOn=!locationOn();save();alert(settings.locationOn?'Location Check ON ho gaya. Staff sirf '+shopRadius()+' meter ke andar se Check In / Out karega':'Location Check OFF ho gaya. Staff jahan se marzi Check In / Out kar sakta hai');home()}
-function saveRadius(){let v=+document.getElementById('radiusInput').value;if(!v||v<10||v>500)return alert('10 se 500 meter ke darmiyan likho');settings.radius=v;save();alert('Check In ka daira '+v+' meter ho gaya');home()}
-function setSync(t,bg,col){syncText=t;syncBg=bg;syncColor=col;let el=document.getElementById('syncBadge');if(el){el.textContent=t;el.style.background=bg;el.style.color=col}let el2=document.getElementById('syncBig');if(el2)el2.textContent=t}
-function refreshSync(pending){if(!navigator.onLine)setSync('🔴 Internet band hai','#fee2e2','#b91c1c');else if(pending)setSync('🟠 Sync baqi hai','#fff4e5','#9a4b00');else setSync('🟢 Sync ho gaya','#e9f9ee','#159947')}
-window.addEventListener('offline',function(){refreshSync(true)});
-window.addEventListener('online',function(){setSync('🟠 Sync ho raha hai','#fff4e5','#9a4b00')});
-function save(){if(loaded){setSync(navigator.onLine?'🟠 Sync ho raha hai':'🔴 Internet band hai',navigator.onLine?'#fff4e5':'#fee2e2',navigator.onLine?'#9a4b00':'#b91c1c');docRef.set({staff:staff,att:att,cash:cash,companies:companies,compPay:compPay,expenses:expenses,handovers:handovers,ownerOut:ownerOut,farqRecords:farqRecords,settings:settings}).catch(e=>console.log('Save pending:',e.code))}}
-docRef.onSnapshot({includeMetadataChanges:true},function(d){
- if(d.exists){let v=d.data();if(v.staff)staff=v.staff;if(v.att)att=v.att;if(v.cash)cash=v.cash;if(v.companies)companies=v.companies;if(v.compPay)compPay=v.compPay;if(v.expenses)expenses=v.expenses;if(v.handovers)handovers=v.handovers;if(v.ownerOut)ownerOut=v.ownerOut;if(v.farqRecords)farqRecords=v.farqRecords;if(v.settings)settings=v.settings;loaded=true;
-  if(!settings.ownerName)settings.ownerName='M KHUBAIB ASIF';
-  if(!settings.radius)settings.radius=30;
-  if(settings.locationOn===undefined)settings.locationOn=true;
-  if(settings.lastOwnerClosing===undefined)settings.lastOwnerClosing=null;
-  staff.forEach(s=>{
-   if(s.id==1){s.name='Usman';if(s.payDate===undefined)s.payDate=1}
-   if(s.id==2){s.name='Ali Sher';if(s.payDate===undefined)s.payDate=15}
-   if(s.payDate===undefined)s.payDate=1;
-   if(s.dutyHours===undefined)s.dutyHours=12;
-   if(s.monthlyOffs===undefined)s.monthlyOffs=(s.off&&s.off!=='None')?4:0;
-   if(s.showHours===undefined)s.showHours=true;
-   if(s.showSalary===undefined)s.showSalary=true;
-   delete s.time;delete s.start;
-  });
+function setSize(v){look.size=+v;localStorage.setItem('shopSize',v);applyLook();let e=document.getElementById('sizeVal');if(e)e.textContent=v+'%'}
+function resetLook(){look={main:'#159947',bg:'#f6f7fb',size:100};localStorage.clear();applyLook();home()}
+function shopRadius(){return +settings.radius||30}function locationOn(){return settings.locationOn!==false}
+function toggleLocation(){settings.locationOn=!locationOn();save();alert('Location Check '+(settings.locationOn?'ON':'OFF'));home()}
+function saveRadius(){let v=+document.getElementById('radiusInput').value;if(!v||v<10||v>500)return alert('10 se 500 meter');settings.radius=v;save();home()}
+function setSync(t,b,c){syncText=t;syncBg=b;syncColor=c;let e=document.getElementById('syncBadge');if(e){e.textContent=t;e.style.background=b;e.style.color=c}}
+function refreshSync(p){if(!navigator.onLine)setSync('🔴 Internet band hai','#fee2e2','#b91c1c');else if(p)setSync('🟠 Sync baqi hai','#fff4e5','#9a4b00');else setSync('🟢 Sync ho gaya','#e9f9ee','#159947')}
+window.addEventListener('offline',()=>refreshSync(true));window.addEventListener('online',()=>setSync('🟠 Sync ho raha hai','#fff4e5','#9a4b00'));
+function save(){if(loaded){setSync(navigator.onLine?'🟠 Sync ho raha hai':'🔴 Internet band hai',navigator.onLine?'#fff4e5':'#fee2e2',navigator.onLine?'#9a4b00':'#b91c1c');docRef.set({staff,att,cash,companies,compPay,expenses,handovers,ownerOut,farqRecords,settings}).catch(e=>{})}}
+docRef.onSnapshot({includeMetadataChanges:true},d=>{
+ if(d.exists){let v=d.data();staff=v.staff||staff;att=v.att||[];cash=v.cash||[];companies=v.companies||[];compPay=v.compPay||[];expenses=v.expenses||[];handovers=v.handovers||[];ownerOut=v.ownerOut||[];farqRecords=v.farqRecords||[];settings=v.settings||settings;loaded=true;
+  settings.ownerName=settings.ownerName||'M KHUBAIB ASIF';settings.radius=settings.radius||30;if(settings.locationOn===undefined)settings.locationOn=true;if(settings.lastOwnerClosing===undefined)settings.lastOwnerClosing=null;
+  staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';s.payDate=s.payDate||(s.id==2?15:1);s.dutyHours=s.dutyHours||12;if(s.monthlyOffs===undefined)s.monthlyOffs=s.off&&s.off!=='None'?4:0;if(s.showHours===undefined)s.showHours=true;if(s.showSalary===undefined)s.showSalary=true});
   if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
  }else if(!d.metadata.fromCache){loaded=true;save()}
- refreshSync(d.metadata.hasPendingWrites);
- if(user)home();
-},function(e){console.log('Firebase:',e.code);refreshSync(true)});
+ refreshSync(d.metadata.hasPendingWrites);if(user)home();
+},e=>refreshSync(true));
 function canWrite(){return user.owner||settings.allowStaffWrite}
-function visibleOwnerOut(){if(user.owner)return ownerOut;return ownerOut.filter(e=>afterOwnerClosing(e)&&e.byId===user.id)}
-function fmt(d){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
-function today(){return fmt(new Date())}
-function tomorrow(){let d=new Date();d.setDate(d.getDate()+1);return fmt(d)}
+function visibleOwnerOut(){return user.owner?ownerOut:ownerOut.filter(e=>afterOwnerClosing(e)&&e.byId===user.id)}
+function fmt(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function today(){return fmt(new Date())}function tomorrow(){let d=new Date();d.setDate(d.getDate()+1);return fmt(d)}
 function yesterday(){let d=new Date();d.setDate(d.getDate()-1);return fmt(d)}
 function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
 function rs(n){return 'Rs '+Number(n||0).toLocaleString('en-US')}
 function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
 function minutes(t){if(!t)return null;let m=t.match(/(\d+):(\d+)\s*(AM|PM)/i);if(!m)return null;let h=+m[1]%12;if(/PM/i.test(m[3]))h+=12;return h*60+ +m[2]}
-function stamp(date,time){let m=minutes(time);return date+' '+String(m===null?0:m).padStart(4,'0')}
-function afterOwnerClosing(x){
- let lc=settings.lastOwnerClosing;
- if(!lc)return x.date===today();
- return stamp(x.date,x.time)>stamp(lc.date,lc.time);
+function stamp(d,t){let m=minutes(t);return d+' '+String(m===null?0:m).padStart(4,'0')}
+function afterOwnerClosing(x){let lc=settings.lastOwnerClosing;return !lc||stamp(x.date,x.time)>stamp(lc.date,lc.time)}
+function consumedBetween(a,b){return expenses.concat(compPay,ownerOut).filter(x=>{let s=stamp(x.date,x.time);return s>a&&(b===null||s<=b)}).reduce((t,x)=>t+(+x.amount||0),0)}
+function saleSegments(){
+ let ev=[];handovers.forEach(h=>ev.push({type:'handover',date:h.date,time:h.time,name:h.fromName,nextName:h.toName,amount:+h.given||0,nextAmount:h.received!=null?+h.received:+h.given||0}));
+ cash.forEach(c=>{if(c.closing!=null)ev.push({type:'closing',date:c.date,time:c.closingTime||'11:59 PM',closingBy:c.closingBy||'',openingBy:c.openingBy||'',amount:+c.closing||0,nextAmount:+c.closing||0})});
+ ev.sort((a,b)=>stamp(a.date,a.time).localeCompare(stamp(b.date,b.time)));
+ let f=cash.slice().sort((a,b)=>a.date.localeCompare(b.date)).find(c=>c.openingReceived!=null||c.opening!=null);if(!f||!ev.length)return[];
+ let prev=f.openingReceived!=null?+f.openingReceived:+f.opening||0,ps=stamp(f.date,f.openingTime||'12:00 AM'),pn=f.openingBy||'',out=[];
+ ev.forEach(e=>{let s=stamp(e.date,e.time);if(s<=ps)return;let con=consumedBetween(ps,s);out.push({name:e.type==='handover'?e.name:(pn||e.openingBy||e.closingBy||'Aaj'),date:e.date,time:e.time,start:prev,consumed:con,end:e.amount,sale:e.amount+con-prev});prev=e.nextAmount;ps=s;pn=e.type==='handover'?e.nextName:''});
+ return out;
 }
 function companyPaid(id){return compPay.filter(p=>p.companyId===id).reduce((t,p)=>t+(+p.amount||0),0)}
-function companyRemain(c){return (+c.due||0)-companyPaid(c.id)}
-function paidOn(date){return compPay.filter(p=>p.date===date).reduce((t,p)=>t+(+p.amount||0),0)}
-function expenseOn(date){return expenses.filter(e=>e.date===date).reduce((t,e)=>t+(+e.amount||0),0)}
-function ownerOutOn(date){return ownerOut.filter(e=>e.date===date).reduce((t,e)=>t+(+e.amount||0),0)}
-function openingToday(){let c=cash.find(x=>x.date===today());if(c&&c.opening!==undefined&&c.opening!==null)return +c.opening||0;let prev=cash.filter(x=>x.date<today()&&x.closing!==undefined&&x.closing!==null).sort((a,b)=>b.date.localeCompare(a.date))[0];if(prev)return +prev.closing||0;return null}
-function consumedOn(date,fromMin,toMin){
- function inRange(x){if(x.date!==date)return false;let m=minutes(x.time);if(m===null)return fromMin===null;if(fromMin!==null&&m<fromMin)return false;if(toMin!==null&&m>toMin)return false;return true}
- return expenses.filter(inRange).reduce((t,x)=>t+(+x.amount||0),0)+compPay.filter(inRange).reduce((t,x)=>t+(+x.amount||0),0)+ownerOut.filter(inRange).reduce((t,x)=>t+(+x.amount||0),0);
-}
-function saleLines(){
- let c=cash.find(x=>x.date===today())||{};
- let start=(c.openingReceived!==undefined&&c.openingReceived!==null)?+c.openingReceived:(openingToday()||0);
- let hs=handovers.filter(h=>h.date===today());let lines=[];let prevAmount=start,prevMin=null,prevName='Opening';
- hs.forEach(h=>{let hm=minutes(h.time);let sale=(+h.given||0)+consumedOn(today(),prevMin,hm)-prevAmount;lines.push(`<div class="salebox">🧾 ${h.fromName} ki Sale: ${rs(sale)}<br><span class="small">${prevName} ${rs(prevAmount)} + Sale - kharcha = Handover ${rs(h.given)}, baqi rakh ke gaya ${rs(h.given)}</span></div>`);prevAmount=(h.received!==null&&h.received!==undefined)?+h.received:+h.given;prevMin=hm;prevName='Handover'});
- if(c.closing!==undefined&&c.closing!==null){let who=hs.length?hs[hs.length-1].toName:(c.closingBy||'Aaj');let sale=(+c.closing||0)+consumedOn(today(),prevMin,null)-prevAmount;lines.push(`<div class="salebox">🧾 ${who} ki Sale: ${rs(sale)}<br><span class="small">${prevName} ${rs(prevAmount)} + Sale - kharcha = Closing ${rs(c.closing)}, baqi rakh ke gaya ${rs(c.closing)}</span></div>`)}
- return lines.join('');
-}
-function daySale(date){let c=cash.find(x=>x.date===date);if(!c||c.closing===undefined||c.closing===null)return null;let start=(c.openingReceived!==undefined&&c.openingReceived!==null)?+c.openingReceived:(+c.opening||0);return (+c.closing||0)+consumedOn(date,null,null)-start}
+function companyRemain(c){return(+c.due||0)-companyPaid(c.id)}
+function paidOn(d){return compPay.filter(p=>p.date===d).reduce((t,p)=>t+(+p.amount||0),0)}
+function expenseOn(d){return expenses.filter(e=>e.date===d).reduce((t,e)=>t+(+e.amount||0),0)}
+function ownerOutOn(d){return ownerOut.filter(e=>e.date===d).reduce((t,e)=>t+(+e.amount||0),0)}
+function openingToday(){let c=cash.find(x=>x.date===today());if(c&&c.opening!=null)return +c.opening||0;let p=cash.filter(x=>x.date<today()&&x.closing!=null).sort((a,b)=>b.date.localeCompare(a.date))[0];return p?+p.closing||0:null}
+function daySale(d){let c=cash.find(x=>x.date===d);if(!c||c.closing==null)return null;let s=c.openingReceived!=null?+c.openingReceived:+c.opening||0;return +c.closing+expenseOn(d)+paidOn(d)+ownerOutOn(d)-s}
 function sessionHours(a){let i=minutes(a.in),o=minutes(a.out);if(i===null||o===null)return 0;let d=o-i;if(d<0)d+=1440;return d/60}
 function hoursText(h){let hr=Math.floor(h),mn=Math.round((h-hr)*60);if(mn===60){hr++;mn=0}return hr+' ghante '+mn+' minute'}
-function salaryCalc(s,monthStr){let p=monthStr.split('-'),days=new Date(+p[0],+p[1],0).getDate();let offs=Math.min(+s.monthlyOffs||0,days-1);let workDays=days-offs;let duty=+s.dutyHours||12;let totalHours=workDays*duty;let perHour=totalHours?(+s.salary||0)/totalHours:0;let perDay=workDays?(+s.salary||0)/workDays:0;return {days:days,offs:offs,workDays:workDays,duty:duty,totalHours:totalHours,perHour:perHour,perDay:perDay}}
-function payCycle(s){let pd=Math.min(Math.max(+s.payDate||1,1),28);let t=new Date();t.setHours(12,0,0,0);let start=new Date(t.getFullYear(),t.getMonth(),pd,12);if(t.getDate()<pd)start=new Date(t.getFullYear(),t.getMonth()-1,pd,12);let end=new Date(start.getFullYear(),start.getMonth()+1,pd,12);end.setDate(end.getDate()-1);let nextPay=new Date(start.getFullYear(),start.getMonth()+1,pd,12);return {start:fmt(start),end:fmt(end),nextPay:fmt(nextPay),payDate:pd}}
-function distanceMeters(lat,lng){let R=6371000,dLat=(lat-SHOP.lat)*Math.PI/180,dLng=(lng-SHOP.lng)*Math.PI/180;let a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(SHOP.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
-function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
-function renderNav(){let items=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']];document.getElementById('bottomNav').innerHTML=items.map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
-function setView(v){if(!user){alert('Pehle Login karo');return}view=v;activeForm='';home();window.scrollTo(0,0)}
+function salaryCalc(s,m){let p=m.split('-'),days=new Date(+p[0],+p[1],0).getDate(),offs=Math.min(+s.monthlyOffs||0,days-1),wd=days-offs,duty=+s.dutyHours||12,th=wd*duty;return{days,offs,workDays:wd,duty,totalHours:th,perHour:th?(+s.salary||0)/th:0,perDay:wd?(+s.salary||0)/wd:0}}
+function payCycle(s){let pd=Math.min(Math.max(+s.payDate||1,1),28),t=new Date();t.setHours(12,0,0,0);let st=new Date(t.getFullYear(),t.getMonth(),pd,12);if(t.getDate()<pd)st=new Date(t.getFullYear(),t.getMonth()-1,pd,12);let en=new Date(st.getFullYear(),st.getMonth()+1,pd,12);en.setDate(en.getDate()-1);return{start:fmt(st),end:fmt(en),nextPay:fmt(new Date(st.getFullYear(),st.getMonth()+1,pd,12)),payDate:pd}}
+function dist(lat,lng){let R=6371000,a=Math.sin((lat-SHOP.lat)*Math.PI/360)**2+Math.cos(SHOP.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin((lng-SHOP.lng)*Math.PI/360)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
+function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.2</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
+function renderNav(){document.getElementById('bottomNav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
+function setView(v){if(!user)return alert('Pehle Login karo');view=v;activeForm='';home();scrollTo(0,0)}
 function login(){view='home';renderNav();applyLook();app.innerHTML=topBar()+`<div class="card"><h2>Login</h2><p class="small">Apna code likho</p><input id="pin" type="password" inputmode="numeric" placeholder="Code"><button onclick="check()">Login</button></div>`}
-function check(){let p=document.getElementById('pin').value.trim();if(p==='6827'){user={name:settings.ownerName||'M KHUBAIB ASIF',owner:true};view='home';home();return}let s=staff.find(x=>x.active&&x.pin===p);if(s){user=s;view='home';home()}else alert('Wrong code')}
-function toggleAllow(){settings.allowStaffWrite=!settings.allowStaffWrite;save();alert(settings.allowStaffWrite?'Staff writing ON':'Staff writing OFF');home()}
-function saveOwnerName(){settings.ownerName=document.getElementById('ownerName').value.trim()||'M KHUBAIB ASIF';user.name=settings.ownerName;save();alert('Naam save ho gaya: '+user.name);home()}
-function ensureDate(date){let c=cash.find(x=>x.date===date);if(!c){c={date:date};cash.push(c)}return c}
-function ensureToday(){let c=ensureDate(today());if(c.opening===undefined||c.opening===null)c.opening=openingToday()||0;return c}
-function setOpening(){let v=+document.getElementById('firstOpening').value;if(isNaN(v))return alert('Enter cash');ensureToday().opening=v;save();alert('Opening cash saved');home()}
-function receiveOpening(){if(!canWrite())return alert('Writing is OFF by Owner');let c=ensureToday();if(c.openingReceived!==undefined&&c.openingReceived!==null)return alert('Cash pehle hi '+c.openingBy+' ne Receive kar liya hai');let el=document.getElementById('openingReceived');if(el.value==='')return alert('Cash gin kar likho');c.openingReceived=+el.value;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();save();alert('Receive saved: '+user.name+' - '+rs(c.openingReceived));home()}
-function saveMorningCash(){if(!canWrite())return alert('Writing is OFF by Owner');let el=document.getElementById('morningCash');if(el.value==='')return alert('Cash gin kar likho');let v=+el.value;let yc=ensureDate(yesterday());if(yc.closing===undefined||yc.closing===null){yc.closing=v;yc.closingBy=user.name;yc.closingTime=now()}let c=ensureToday();c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();save();alert('Ho gaya. Aaj ka Opening '+rs(v)+' ban gaya, Receive: '+user.name);home()}
-function savePastClosing(){if(!user.owner)return alert('Closing sirf Owner karega');let date=document.getElementById('pastDate').value;let el=document.getElementById('pastClosing');if(!date)return alert('Pehle date chuno');if(date>=today())return alert('Ye aaj ya aane wali date hai, upar wala Closing use karo');if(el.value==='')return alert('Us raat ka cash likho');let v=+el.value;let c=ensureDate(date);c.closing=v;c.closingBy=user.name;c.closingTime=now();let next=new Date(date+'T12:00:00');next.setDate(next.getDate()+1);ensureDate(fmt(next)).opening=v;save();alert(date+' ka Closing '+rs(v)+' save ho gaya');activeForm='';home()}
-function ownerClosing(counted,expected){
- let c=ensureToday();c.closing=counted;c.closingBy=user.name;c.closingTime=now();
- ensureDate(tomorrow()).opening=counted;
- if(expected!==null&&expected!==undefined&&counted!==expected){
-  farqRecords.push({id:Date.now(),date:today(),time:now(),expected:expected,counted:counted,farq:counted-expected,by:user.name});
- }
- settings.lastOwnerClosing={date:today(),time:now(),amount:counted,by:user.name};
- save();
-}
-function setClosing(){if(!user.owner)return alert('Closing sirf Owner karega');let el=document.getElementById('closingInput');if(el.value==='')return alert('Counter mein cash gin kar likho');let v=+el.value;ownerClosing(v,null);alert('Closing ho gaya: '+rs(v)+'. Worker ka purana hisab khatam, naya hisab is Opening se shuru hoga');activeForm='';home()}
-function addOwnerOut(){if(!canWrite())return alert('Writing is OFF by Owner');ensureToday();let amount=+document.getElementById('ownerOutAmount').value||0;if(!amount)return alert('Enter amount');ownerOut.push({id:Date.now(),amount:amount,date:today(),time:now(),by:user.name,byId:user.id||0});save();notifyOwner('Cash Out by Owner',rs(amount)+' nikale, '+user.name+' ki shift mein, Time: '+now());alert('Cash Out by Owner saved: '+rs(amount));activeForm='';home()}
-function delOwnerOut(id){if(!confirm('Delete this Cash Out by Owner?'))return;ownerOut=ownerOut.filter(e=>e.id!==id);save();home()}
-function giveHandover(){if(!canWrite())return alert('Writing is OFF by Owner');let toId=+document.getElementById('handoverTo').value;let amount=+document.getElementById('handoverAmount').value||0;if(!amount)return alert('Enter amount given');let to=staff.find(s=>s.id===toId);handovers.push({id:Date.now(),date:today(),fromId:user.id||0,fromName:user.name,toId:toId,toName:to?to.name:'',given:amount,received:null,time:now()});save();alert('Handover saved');home()}
-function receiveHandover(id){let el=document.getElementById('receive'+id);if(el.value==='')return alert('Enter amount received');let h=handovers.find(x=>x.id===id);h.received=+el.value;h.receivedBy=user.name;h.receiveTime=now();save();alert('Received: '+rs(h.received));home()}
-function addExpense(){if(!canWrite())return alert('Writing is OFF by Owner');ensureToday();let amount=+document.getElementById('expAmount').value||0;if(!amount)return alert('Enter amount');let name,staffId=null;if(expType==='other'){name=document.getElementById('expName').value.trim();if(!name)return alert('Enter expense name')}else{let s=staff.find(x=>x.id===+expType);name=s.name+' Khana';staffId=s.id}expenses.push({id:Date.now(),name:name,staffId:staffId,amount:amount,date:today(),time:now(),by:user.name});save();alert('Expense saved');activeForm='';home()}
-function delExpense(id){if(!confirm('Delete this expense?'))return;expenses=expenses.filter(e=>e.id!==id);save();home()}
-function payCompanyEasy(){if(!canWrite())return alert('Writing is OFF by Owner');ensureToday();let amount=+document.getElementById('payAmount').value||0;
- if(compType==='cash'){let name=document.getElementById('cashName').value.trim();if(!name)return alert('Enter company name');if(!amount)return alert('Enter amount');compPay.push({id:Date.now(),companyId:0,name:name+' (Cash)',amount:amount,date:today(),time:now(),by:user.name})}
- else{let sel=document.getElementById('payCompanySelect').value;let newBill=+document.getElementById('newBill').value||0;let c;
-  if(sel==='new'){let name=document.getElementById('newCompName').value.trim();if(!name)return alert('Enter new company name');if(!newBill)return alert('Enter bill amount');c={id:Date.now(),name:name,due:newBill};companies.push(c)}
-  else{if(!sel)return alert('Select company');c=companies.find(x=>x.id===+sel);if(newBill)c.due=(+c.due||0)+newBill}
-  if(amount)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:amount,date:today(),time:now(),by:user.name});
-  if(!amount&&!newBill)return alert('Enter bill or payment')}
- save();alert('Saved');activeForm='';home()}
-function delPay(id){if(!confirm('Delete this payment?'))return;compPay=compPay.filter(p=>p.id!==id);save();home()}
+function check(){let p=document.getElementById('pin').value.trim();if(p==='6827'){user={name:settings.ownerName,owner:true};home();return}let s=staff.find(x=>x.active&&x.pin===p);if(s){user=s;home()}else alert('Wrong code')}
+function toggleAllow(){settings.allowStaffWrite=!settings.allowStaffWrite;save();home()}
+function saveOwnerName(){settings.ownerName=document.getElementById('ownerName').value.trim()||'M KHUBAIB ASIF';user.name=settings.ownerName;save();home()}
+function ensureDate(d){let c=cash.find(x=>x.date===d);if(!c){c={date:d};cash.push(c)}return c}
+function ensureToday(){let c=ensureDate(today());if(c.opening==null)c.opening=openingToday()||0;return c}
+function setOpening(){ensureToday().opening=+document.getElementById('firstOpening').value||0;save();home()}
+function receiveOpening(){if(!canWrite())return alert('Writing OFF hai');let c=ensureToday(),el=document.getElementById('openingReceived');if(el.value==='')return alert('Cash gin kar likho');c.openingReceived=+el.value;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();save();home()}
+function saveMorningCash(){let el=document.getElementById('morningCash');if(el.value==='')return alert('Cash gin kar likho');let v=+el.value,yc=ensureDate(yesterday());if(yc.closing==null){yc.closing=v;yc.closingBy=user.name;yc.closingTime=now()}let c=ensureToday();c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingTime=now();save();home()}
+function savePastClosing(){let d=document.getElementById('pastDate').value,el=document.getElementById('pastClosing');if(!d||d>=today()||el.value==='')return alert('Pichli date aur cash likho');let c=ensureDate(d);c.closing=+el.value;c.closingBy=user.name;c.closingTime=now();let n=new Date(d+'T12:00:00');n.setDate(n.getDate()+1);ensureDate(fmt(n)).opening=+el.value;save();activeForm='';home()}
+function ownerClosing(counted,expected){let c=ensureToday();c.closing=counted;c.closingBy=user.name;c.closingTime=now();ensureDate(tomorrow()).opening=counted;if(expected!=null&&counted!==expected)farqRecords.push({id:Date.now(),date:today(),time:now(),expected,counted,farq:counted-expected,by:user.name});settings.lastOwnerClosing={date:today(),time:now(),amount:counted,by:user.name};save()}
+function setClosing(){let el=document.getElementById('closingInput');if(el.value==='')return alert('Cash gin kar likho');ownerClosing(+el.value,null);alert('Closing ho gaya, Worker ka purana hisab khatam');activeForm='';home()}
+function addOwnerOut(){let a=+document.getElementById('ownerOutAmount').value||0;if(!a)return alert('Amount likho');ensureToday();ownerOut.push({id:Date.now(),amount:a,date:today(),time:now(),by:user.name,byId:user.id||0});save();notify('Cash Out by Owner',rs(a)+', '+user.name+' ki shift, '+now());activeForm='';home()}
+function delOwnerOut(id){if(confirm('Delete?')){ownerOut=ownerOut.filter(e=>e.id!==id);save();home()}}
+function giveHandover(){let toId=+document.getElementById('handoverTo').value,a=+document.getElementById('handoverAmount').value||0;if(!a)return alert('Amount likho');let to=staff.find(s=>s.id===toId);handovers.push({id:Date.now(),date:today(),fromId:user.id||0,fromName:user.name,toId,toName:to?to.name:'',given:a,received:null,time:now()});save();home()}
+function receiveHandover(id){let el=document.getElementById('receive'+id);if(el.value==='')return alert('Amount likho');let h=handovers.find(x=>x.id===id);h.received=+el.value;h.receivedBy=user.name;h.receiveTime=now();save();home()}
+function addExpense(){let a=+document.getElementById('expAmount').value||0;if(!a)return alert('Amount likho');ensureToday();let name,sid=null;if(expType==='other'){name=document.getElementById('expName').value.trim();if(!name)return alert('Expense name likho')}else{let s=staff.find(x=>x.id===+expType);name=s.name+' Khana';sid=s.id}expenses.push({id:Date.now(),name,staffId:sid,amount:a,date:today(),time:now(),by:user.name});save();activeForm='';home()}
+function delExpense(id){if(confirm('Delete?')){expenses=expenses.filter(e=>e.id!==id);save();home()}}
+function payCompanyEasy(){ensureToday();let a=+document.getElementById('payAmount').value||0;
+ if(compType==='cash'){let n=document.getElementById('cashName').value.trim();if(!n||!a)return alert('Company aur amount likho');compPay.push({id:Date.now(),companyId:0,name:n+' (Cash)',amount:a,date:today(),time:now(),by:user.name})}
+ else{let sel=document.getElementById('payCompanySelect').value,bill=+document.getElementById('newBill').value||0,c;
+  if(sel==='new'){let n=document.getElementById('newCompName').value.trim();if(!n||!bill)return alert('New company aur bill likho');c={id:Date.now(),name:n,due:bill};companies.push(c)}
+  else{if(!sel)return alert('Company chuno');c=companies.find(x=>x.id===+sel);if(bill)c.due=(+c.due||0)+bill}
+  if(a)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:a,date:today(),time:now(),by:user.name});if(!a&&!bill)return alert('Bill ya payment likho')}
+ save();activeForm='';home()}
+function delPay(id){if(confirm('Delete?')){compPay=compPay.filter(p=>p.id!==id);save();home()}}
 function hisabData(){
- let from=hisabFrom||(settings.lastOwnerClosing?settings.lastOwnerClosing.date:today());
- let days=[];let d=new Date(from+'T12:00:00');let end=new Date(today()+'T12:00:00');
- while(d<=end&&days.length<62){
-  let date=fmt(d);let c=cash.find(x=>x.date===date)||{};
-  let opening=(c.openingReceived!==undefined&&c.openingReceived!==null)?+c.openingReceived:(c.opening!==undefined&&c.opening!==null?+c.opening:null);
-  days.push({date:date,opening:opening,sale:daySale(date),exp:expenseOn(date),comp:paidOn(date),out:ownerOutOn(date),closing:(c.closing!==undefined&&c.closing!==null)?+c.closing:null});
-  d.setDate(d.getDate()+1);
- }
- let tot={sale:0,exp:0,comp:0,out:0};
- days.forEach(x=>{if(x.sale!==null)tot.sale+=x.sale;tot.exp+=x.exp;tot.comp+=x.comp;tot.out+=x.out});
- let lastCounted=null;
- days.slice().reverse().forEach(x=>{if(lastCounted===null&&x.closing!==null)lastCounted={amount:x.closing,date:x.date,label:'Closing'}});
- if(lastCounted===null){
-  let hs=handovers.filter(h=>h.date>=from).sort((a,b)=>stamp(b.date,b.time).localeCompare(stamp(a.date,a.time)));
-  if(hs.length)lastCounted={amount:(hs[0].received!==null&&hs[0].received!==undefined)?+hs[0].received:+hs[0].given,date:hs[0].date,label:'Handover'};
- }
- let expected=null;
- if(lastCounted){
-  let after=0;
-  expenses.concat(compPay).concat(ownerOut).forEach(x=>{if(x.date>lastCounted.date)after+=+x.amount||0});
-  expected=lastCounted.amount-after;
- }
- return {from:from,days:days,tot:tot,lastCounted:lastCounted,expected:expected};
+ let from=hisabFrom||(settings.lastOwnerClosing?settings.lastOwnerClosing.date:today()),days=[],d=new Date(from+'T12:00:00'),end=new Date(today()+'T12:00:00');
+ while(d<=end&&days.length<62){let date=fmt(d),c=cash.find(x=>x.date===date)||{};days.push({date,opening:c.openingReceived!=null?+c.openingReceived:(c.opening!=null?+c.opening:null),sale:daySale(date),exp:expenseOn(date),comp:paidOn(date),out:ownerOutOn(date),closing:c.closing!=null?+c.closing:null});d.setDate(d.getDate()+1)}
+ let segs=saleSegments().filter(s=>s.date>=from),tot={sale:segs.reduce((t,s)=>t+s.sale,0),exp:0,comp:0,out:0};
+ days.forEach(x=>{tot.exp+=x.exp;tot.comp+=x.comp;tot.out+=x.out});
+ let counts=[];handovers.filter(h=>h.date>=from).forEach(h=>counts.push({amount:h.received!=null?+h.received:+h.given,date:h.date,time:h.time,label:'Handover'}));
+ cash.filter(c=>c.date>=from&&c.closing!=null).forEach(c=>counts.push({amount:+c.closing,date:c.date,time:c.closingTime||'11:59 PM',label:'Closing'}));
+ counts.sort((a,b)=>stamp(b.date,b.time).localeCompare(stamp(a.date,a.time)));let last=counts[0]||null;
+ return{from,days,tot,lastCounted:last,expected:last?last.amount-consumedBetween(stamp(last.date,last.time),null):null,segs};
 }
-function meraHisabCard(){
- if(!user.owner)return '';
- let h=hisabData();
- let farqRows=farqRecords.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+function rangeButtons(k){return `<div class="four"><button class="gray" onclick="setRange('${k}',1,0)">1 Mahina</button><button class="gray" onclick="setRange('${k}',6,0)">6 Mahine</button><button class="gray" onclick="setRange('${k}',0,1)">1 Saal</button><button class="gray" onclick="setRange('${k}',0,2)">2 Saal</button></div>`}
+function setRange(k,m,y){let d=new Date(),to=fmt(d);d.setMonth(d.getMonth()-m);d.setFullYear(d.getFullYear()-y);if(k==='sale'){saleFrom=fmt(d);saleTo=to}else{repFrom=fmt(d);repTo=to}home()}
+function saleFilterCard(){if(!user.owner)return'';if(!saleFrom){let d=new Date();saleTo=fmt(d);d.setMonth(d.getMonth()-1);saleFrom=fmt(d)}
+ let segs=saleSegments().filter(s=>s.date>=saleFrom&&s.date<=saleTo&&(saleWorker==='all'||s.name===saleWorker)),total=segs.reduce((t,s)=>t+s.sale,0),by={};
+ segs.forEach(s=>{let k=s.date+'|'+s.name;by[k]=(by[k]||0)+s.sale});
+ return `<div class="card"><div class="headrow"><h3>🧾 Sale Report</h3><span class="badge">Owner Only</span></div>
+ <select onchange="saleWorker=this.value;home()"><option value="all">Sab Worker</option>${staff.map(s=>`<option ${saleWorker===s.name?'selected':''}>${s.name}</option>`).join('')}</select>
+ <p class="small">Shuru wali date</p><input type="date" value="${saleFrom}" onchange="saleFrom=this.value;home()">
+ <p class="small">Aakhri date</p><input type="date" value="${saleTo}" onchange="saleTo=this.value;home()">${rangeButtons('sale')}
+ <div class="remain"><span>${saleWorker==='all'?'Sab ki':saleWorker+' ki'} Kul Sale<br><span class="small" style="color:#e5e7eb">${saleFrom} se ${saleTo}</span></span><b>${rs(total)}</b></div>
+ ${Object.keys(by).sort().reverse().map(k=>{let p=k.split('|');return `<div class="row"><span><b>${p[1]}</b><br><span class="small">${p[0]}</span></span><b style="color:var(--main)">${rs(by[k])}</b></div>`}).join('')||'<p class="small">Sale nahi bani</p>'}
+ ${segs.length?`<hr>${segs.slice().reverse().map(s=>`<div class="row"><span>${s.name}<br><span class="small">${s.date} ${s.time} | Shuru ${rs(s.start)} - Kharcha ${rs(s.consumed)} = ${rs(s.end)}</span></span><b>${rs(s.sale)}</b></div>`).join('')}`:''}</div>`;
+}
+function expenseReportCard(){if(!user.owner)return'';if(!repFrom){let d=new Date();repTo=fmt(d);d.setMonth(d.getMonth()-1);repFrom=fmt(d)}
+ let list=expenses.filter(e=>e.date>=repFrom&&e.date<=repTo).sort((a,b)=>stamp(b.date,b.time).localeCompare(stamp(a.date,a.time)));
+ let other=list.filter(e=>!e.staffId),khana=list.filter(e=>e.staffId),ot=other.reduce((t,e)=>t+ +e.amount,0),kt=khana.reduce((t,e)=>t+ +e.amount,0),by={};
+ other.forEach(e=>by[e.name]=(by[e.name]||0)+ +e.amount);
+ return `<div class="card"><div class="headrow"><h3>🧾 Expense Report</h3><span class="badge">Owner Only</span></div>
+ <p class="small">Shuru wali date</p><input type="date" value="${repFrom}" onchange="repFrom=this.value;home()">
+ <p class="small">Aakhri date</p><input type="date" value="${repTo}" onchange="repTo=this.value;home()">${rangeButtons('rep')}
+ <div class="remain" style="background:#dc2626"><span>Kul Expense<br><span class="small" style="color:#fee2e2">${repFrom} se ${repTo}</span></span><b>${rs(ot+kt)}</b></div>
+ <div class="row"><span><b>Other Expense</b></span><b style="color:#dc2626">${rs(ot)}</b></div>
+ ${Object.keys(by).sort((a,b)=>by[b]-by[a]).map(n=>`<div class="row"><span>${n}</span><b>${rs(by[n])}</b></div>`).join('')}
+ <div class="row"><span><b>Khana</b></span><b style="color:#dc2626">${rs(kt)}</b></div>
+ ${staff.map(s=>{let mine=khana.filter(e=>e.staffId===s.id).reduce((t,e)=>t+ +e.amount,0),wrote=list.filter(e=>e.by===s.name).reduce((t,e)=>t+ +e.amount,0);return `<div class="row"><span><b>${s.name}</b><br><span class="small">Khana ${rs(mine)} | Kul expense likha ${rs(wrote)}</span></span><b>${rs(mine)}</b></div>`}).join('')}
+ ${list.length?`<hr>${list.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.date} | ${e.by||''} ${e.time||''}</span></span><b>- ${rs(e.amount)}</b></div>`).join('')}`:'<p class="small">Expense koi nahi</p>'}</div>`;
+}
+function companyReportCard(){if(!user.owner)return'';if(!repFrom){let d=new Date();repTo=fmt(d);d.setMonth(d.getMonth()-1);repFrom=fmt(d)}
+ let list=compPay.filter(p=>p.date>=repFrom&&p.date<=repTo).sort((a,b)=>stamp(b.date,b.time).localeCompare(stamp(a.date,a.time))),total=list.reduce((t,p)=>t+ +p.amount,0),by={},bw={};
+ list.forEach(p=>{by[p.name||'Company']=(by[p.name||'Company']||0)+ +p.amount;bw[p.by||'-']=(bw[p.by||'-']||0)+ +p.amount});
+ return `<div class="card"><div class="headrow"><h3>🏢 Company Report</h3><span class="badge">Owner Only</span></div>
+ <p class="small">Shuru wali date</p><input type="date" value="${repFrom}" onchange="repFrom=this.value;home()">
+ <p class="small">Aakhri date</p><input type="date" value="${repTo}" onchange="repTo=this.value;home()">${rangeButtons('rep')}
+ <div class="remain" style="background:#1d5fd1"><span>Kul Company Payment<br><span class="small" style="color:#dbeafe">${repFrom} se ${repTo}</span></span><b>${rs(total)}</b></div>
+ ${Object.keys(by).sort((a,b)=>by[b]-by[a]).map(n=>`<div class="row"><span><b>${n}</b></span><b style="color:#1d5fd1">${rs(by[n])}</b></div>`).join('')||'<p class="small">Payment koi nahi</p>'}
+ ${Object.keys(bw).length?`<hr><p class="small">Kis bande ne kitni payment ki</p>${Object.keys(bw).map(n=>`<div class="row"><span>${n}</span><b>${rs(bw[n])}</b></div>`).join('')}`:''}
+ ${companies.length?`<hr><p class="small">Credit company ka baqi</p>${companies.map(c=>`<div class="row"><span>${c.name}<br><span class="small">Bill ${rs(c.due)} | Diye ${rs(companyPaid(c.id))}</span></span><b style="color:${companyRemain(c)>0?'#dc2626':'var(--main)'}">${rs(companyRemain(c))}</b></div>`).join('')}`:''}
+ ${list.length?`<hr>${list.map(p=>`<div class="row"><span>${p.name}<br><span class="small">${p.date} | ${p.by||''} ${p.time||''}</span></span><b>- ${rs(p.amount)}</b></div>`).join('')}`:''}</div>`;
+}
+function meraHisabCard(){if(!user.owner)return'';let h=hisabData(),fr=farqRecords.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
  return `<div class="card"><div class="headrow"><h3>🧮 Mera Hisab</h3><span class="badge">Owner Only</span></div>
- <p class="small">Hisab kis date se lena hai, woh date chuno. Us din se aaj tak ka pura hisab aa jayega</p>
- <input type="date" value="${h.from}" max="${today()}" onchange="hisabFrom=this.value;home()">
- ${settings.lastOwnerClosing?`<p class="small">Tumhari aakhri Closing: ${settings.lastOwnerClosing.date} ${settings.lastOwnerClosing.time||''} - ${rs(settings.lastOwnerClosing.amount)}</p>`:`<p class="small">Abhi tak tum ne Closing nahi ki, Worker ka hisab jama ho raha hai</p>`}
+ <p class="small">Hisab kis date se lena hai</p><input type="date" value="${h.from}" max="${today()}" onchange="hisabFrom=this.value;home()">
+ <p class="small">${settings.lastOwnerClosing?'Aakhri Closing: '+settings.lastOwnerClosing.date+' '+settings.lastOwnerClosing.time+' - '+rs(settings.lastOwnerClosing.amount):'Abhi Closing nahi ki'}</p>
  <table><tr><th>Date</th><th>Opening</th><th>Sale</th><th>Expense</th><th>Company</th><th>Closing</th></tr>
- ${h.days.map(x=>`<tr><td>${x.date.slice(5)}</td><td>${x.opening===null?'-':x.opening.toLocaleString()}</td><td>${x.sale===null?'-':x.sale.toLocaleString()}</td><td>${x.exp.toLocaleString()}</td><td>${x.comp.toLocaleString()}</td><td>${x.closing===null?'-':x.closing.toLocaleString()}</td></tr>`).join('')}
- </table>
+ ${h.days.map(x=>`<tr><td>${x.date.slice(5)}</td><td>${x.opening===null?'-':x.opening.toLocaleString()}</td><td>${x.sale===null?'-':x.sale.toLocaleString()}</td><td>${x.exp.toLocaleString()}</td><td>${x.comp.toLocaleString()}</td><td>${x.closing===null?'-':x.closing.toLocaleString()}</td></tr>`).join('')}</table>
+ ${h.segs.map(s=>`<div class="salebox">🧾 ${s.name} ki Sale: ${rs(s.sale)}<br><span class="small">${s.date} ${s.time} | Shuru ${rs(s.start)} - Kharcha ${rs(s.consumed)} = ${rs(s.end)}</span></div>`).join('')}
  <div class="row"><span>Kul Sale</span><b style="color:var(--main)">${rs(h.tot.sale)}</b></div>
  <div class="row"><span>Kul Expense</span><b style="color:#dc2626">- ${rs(h.tot.exp)}</b></div>
  <div class="row"><span>Kul Company Payment</span><b style="color:#dc2626">- ${rs(h.tot.comp)}</b></div>
  <div class="row"><span>Kul Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(h.tot.out)}</b></div>
- ${h.expected!==null?`<div class="remain"><span>Counter mein hone chahiye<br><span class="small" style="color:#e5e7eb">Aakhri ${h.lastCounted.label} ${h.lastCounted.date} ke hisab se</span></span><b>${rs(h.expected)}</b></div>`:`<div class="alert">Abhi koi Closing / Handover count nahi likha gaya, is liye hone chahiye wala hisab nahi nikla</div>`}
- <p class="small">Cash gin kar likho, farq khud nikal aayega</p>
- <input id="hisabCounted" type="number" inputmode="numeric" placeholder="Cash gin kar likho (Rs)" oninput="showFarq(${h.expected===null?'null':h.expected})">
- <div id="farqLine"></div>
- <button class="dark" onclick="hisabClosing(${h.expected===null?'null':h.expected})">🔒 Closing Karo - Hisab Khatam</button>
- <p class="small">Closing karte hi is se pehle ka sara hisab Worker ke khane se khatam ho jayega, farq sirf record mein rahega</p>
- ${farqRows.length?`<hr><h3>Farq ka Record</h3>${farqRows.map(f=>`<div class="row"><span>${f.date} ${f.time||''}<br><span class="small">Hone chahiye thay ${rs(f.expected)}, gine ${rs(f.counted)}</span></span><b style="color:${f.farq<0?'#dc2626':'var(--main)'}">${f.farq>0?'+':''}${rs(f.farq)}</b></div>`).join('')}`:''}
- </div>`;
+ ${h.expected!==null?`<div class="remain"><span>Counter mein hone chahiye</span><b>${rs(h.expected)}</b></div>`:'<div class="alert">Abhi Handover / Closing count nahi</div>'}
+ <input id="hisabCounted" type="number" inputmode="numeric" placeholder="Cash gin kar likho (Rs)" oninput="showFarq(${h.expected})"><div id="farqLine"></div>
+ <button class="dark" onclick="hisabClosing(${h.expected})">🔒 Closing Karo - Hisab Khatam</button>
+ ${fr.length?`<hr><h3>Farq ka Record</h3>${fr.map(f=>`<div class="row"><span>${f.date} ${f.time}<br><span class="small">Hone chahiye ${rs(f.expected)}, gine ${rs(f.counted)}</span></span><b style="color:${f.farq<0?'#dc2626':'var(--main)'}">${rs(f.farq)}</b></div>`).join('')}`:''}</div>`;
 }
-function showFarq(expected){
- let el=document.getElementById('hisabCounted');let line=document.getElementById('farqLine');
- if(!el||el.value===''||expected===null){if(line)line.innerHTML='';return}
- let farq=+el.value-expected;
- line.innerHTML=farq===0?`<div class="salebox">Farq: Rs 0 - Hisab pura hai</div>`:`<div class="farqbox">Farq: ${farq>0?'+':''}${rs(farq)} ${farq<0?'- itne kam nikle':'- itne zyada nikle'}</div>`;
+function showFarq(exp){let el=document.getElementById('hisabCounted'),l=document.getElementById('farqLine');if(!el.value||exp===null){l.innerHTML='';return}let f=+el.value-exp;l.innerHTML=f===0?'<div class="salebox">Farq: Rs 0 - Hisab pura hai</div>':`<div class="farqbox">Farq: ${rs(f)}</div>`}
+function hisabClosing(exp){let el=document.getElementById('hisabCounted');if(el.value==='')return alert('Cash gin kar likho');if(!confirm('Closing kar dun? Worker ka purana hisab khatam ho jayega'))return;ownerClosing(+el.value,exp);alert('Closing ho gaya');home()}
+function handoverCard(){let list=user.owner?handovers.filter(h=>h.date===today()):handovers.filter(h=>afterOwnerClosing(h));
+ let pending=list.filter(h=>!user.owner&&h.toId===user.id&&h.received==null),others=staff.filter(s=>user.owner||s.id!==user.id);
+ return `<div class="card"><h3>⇄ Shift Handover</h3>
+ ${pending.map(h=>`<div class="alert">${h.fromName} ne ${rs(h.given)} diye, gin kar likho</div><div class="inline"><input id="receive${h.id}" type="number" placeholder="Received"><button class="orange" onclick="receiveHandover(${h.id})">Receive</button></div>`).join('')}
+ ${list.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName}</b><br><span class="small">${h.date} ${h.time}</span></span><b>${rs(h.given)}</b></div><p class="small">Received: ${h.received==null?'Pending':rs(h.received)}</p>`).join('')}
+ ${canWrite()&&!user.owner?`<div class="inline"><select id="handoverTo">${others.map(s=>`<option value="${s.id}">👤 ${s.name}</option>`).join('')}</select><input id="handoverAmount" type="number" placeholder="Cash (Rs)"></div><button class="orange" onclick="giveHandover()">✋ Give Handover</button>`:''}</div>`;
 }
-function hisabClosing(expected){
- let el=document.getElementById('hisabCounted');
- if(el.value==='')return alert('Cash gin kar likho');
- let counted=+el.value;
- if(!confirm('Closing '+rs(counted)+' kar dun? Is se pehle ka sara hisab Worker ke khane se khatam ho jayega'))return;
- ownerClosing(counted,expected);
- alert('Closing ho gaya: '+rs(counted)+(expected!==null&&counted!==expected?'. Farq '+rs(counted-expected)+' record mein save ho gaya':'')+'. Worker ka purana hisab khatam, naya hisab shuru');
- home();
-}
-function handoverCard(){
- let list=user.owner?handovers.filter(h=>h.date===today()):handovers.filter(h=>afterOwnerClosing(h));
- let pending=list.filter(h=>!user.owner&&h.toId===user.id&&(h.received===null||h.received===undefined));
- let others=staff.filter(s=>user.owner||s.id!==user.id);
- return `<div class="card"><div class="headrow"><h3>⇄ Shift Handover</h3><span class="small">Next shift ko cash dein</span></div>
- ${pending.map(h=>`<div class="alert">${h.fromName} ne ${rs(h.given)} diye hain, cash gin kar likho</div><div class="inline"><input id="receive${h.id}" type="number" inputmode="numeric" placeholder="Amount received"><button class="orange" onclick="receiveHandover(${h.id})">Receive</button></div>`).join('')}
- ${list.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName}</b><br><span class="small">${h.date} ${h.time||''}</span></span><b>${rs(h.given)}</b></div><p class="small">Received: ${h.received===null||h.received===undefined?'Pending':rs(h.received)+' by '+(h.receivedBy||h.toName)}${h.received!==null&&h.received!==undefined&&h.given!==h.received?' | Farq: '+rs(h.given-h.received):''}</p>`).join('')}
- ${canWrite()&&!user.owner?`<div class="inline"><select id="handoverTo">${others.map(s=>`<option value="${s.id}">👤 ${s.name}</option>`).join('')}</select><input id="handoverAmount" type="number" inputmode="numeric" placeholder="Cash gin kar likho (Rs)"></div><button class="orange" onclick="giveHandover()">✋ Give Handover</button>`:''}
- </div>`;
-}
-function companiesCard(){let active=companies.filter(c=>companyRemain(c)>0);if(!active.length)return '';return `<div class="card"><h3>Credit Companies</h3>${active.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(companyRemain(c))}</b></div>`).join('')}</div>`}
+function companiesCard(){let a=companies.filter(c=>companyRemain(c)>0);return a.length?`<div class="card"><h3>Credit Companies</h3>${a.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(companyRemain(c))}</b></div>`).join('')}</div>`:''}
 function cashCards(){
- let lc=settings.lastOwnerClosing;
- let opening=user.owner?openingToday():(lc?+lc.amount:openingToday());
- let c=cash.find(x=>x.date===today())||{};
- let periodExp=user.owner?expenses.filter(e=>e.date===today()):expenses.filter(e=>afterOwnerClosing(e));
- let periodPay=user.owner?compPay.filter(p=>p.date===today()):compPay.filter(p=>afterOwnerClosing(p));
- let periodOutAll=user.owner?ownerOut.filter(e=>e.date===today()):ownerOut.filter(e=>afterOwnerClosing(e));
- let expTotal=periodExp.reduce((t,e)=>t+(+e.amount||0),0);
- let comp=periodPay.reduce((t,p)=>t+(+p.amount||0),0);
- let outTotalAll=periodOutAll.reduce((t,e)=>t+(+e.amount||0),0);
- let todaysOut=visibleOwnerOut().filter(e=>user.owner?e.date===today():true);
- let outTotal=todaysOut.reduce((t,e)=>t+(+e.amount||0),0);
- let remain=(opening||0)-expTotal-comp-outTotalAll;
- if(opening===null)return `<div class="card"><h3>Daily Cash</h3><p>First time only: How much cash is in shop?</p><input id="firstOpening" type="number" inputmode="numeric" placeholder="Cash, e.g. 50000"><button onclick="setOpening()">Save Opening Cash</button></div>`;
- let received=c.openingReceived!==undefined&&c.openingReceived!==null;
- let yestCash=cash.find(x=>x.date===yesterday());
- let needMorning=!received&&cash.length>0&&(!yestCash||yestCash.closing===undefined||yestCash.closing===null);
- let daily=`<div class="card"><div class="headrow"><h3>💼 ${user.owner?'Daily Cash':'Mera Hisab'}</h3><span class="small">${user.owner?'Today':(lc?'Owner Closing '+lc.date+' ke baad se':'Aaj')}</span></div>
- <div class="opening"><span>${user.owner?'Opening Balance':'Opening Balance'}${!user.owner&&lc?'<br><span class="small">Owner ki Closing '+lc.date+' '+lc.time+'</span>':''}</span><b>${rs(opening)}</b></div>
- ${!user.owner&&yestCash&&yestCash.closing!==undefined&&yestCash.closing!==null?`<div class="row"><span>Kal Closing tha</span><b>${rs(yestCash.closing)}</b></div>`:''}
- ${!user.owner&&canWrite()&&needMorning?`<div class="alert">⚠ Cash gin kar likho, tum ne kitne Receive kiye? Yehi aaj ka Opening ban jayega</div><div class="inline"><input id="morningCash" type="number" inputmode="numeric" placeholder="Cash gin kar likho (Rs)"><button class="orange" onclick="saveMorningCash()">Receive Karo</button></div>`:''}
- ${!user.owner&&canWrite()&&!received&&!needMorning?`<div class="alert">⚠ Jo banda pehle dukaan open kare, wo cash gin kar likhe. Tum ne kitne Receive kiye?</div><div class="inline"><input id="openingReceived" type="number" inputmode="numeric" placeholder="Amount likho (Rs)"><button class="orange" onclick="receiveOpening()">Receive +</button></div>`:''}
- ${received?`<div class="row"><span>Receive kiye<br><span class="small">${c.openingBy||''} ${c.openingTime?'| '+c.openingTime:''}</span></span><b style="color:var(--main)">+ ${rs(c.openingReceived)}</b></div>${openingToday()!==null&&openingToday()!==c.openingReceived?`<div class="row"><span>Farq<br><span class="small">Closing se kam / zyada</span></span><b style="color:#dc2626">${rs(c.openingReceived-openingToday())}</b></div>`:''}`:''}
- <div class="row"><span>Expense<br><span class="small">Daily kharcha</span></span><b style="color:#dc2626">- ${rs(expTotal)}</b></div>
- ${periodExp.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.date} | ${e.by||''} ${e.time||''}</span> ${user.owner?`<button class="del" onclick="delExpense(${e.id})">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
- <div class="row"><span>Company Payment<br><span class="small">Supplier / Distributor</span></span><b style="color:#dc2626">- ${rs(comp)}</b></div>
- ${periodPay.map(p=>`<div class="row"><span>${p.name||'Company'}<br><span class="small">${p.date} | ${p.by||''} ${p.time||''}</span> ${user.owner&&p.id?`<button class="del" onclick="delPay(${p.id})">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
- ${user.owner||todaysOut.length?`<div class="row"><span>Cash Out by Owner<br><span class="small">Owner ne nikale</span></span><b style="color:#7c3aed">- ${rs(outTotal)}</b></div>
- ${todaysOut.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.date} | ${e.by||''} ki shift | ${e.time||''}</span> ${user.owner?`<button class="del" onclick="delOwnerOut(${e.id})">Delete</button>`:''}</span><b style="color:#7c3aed">- ${rs(e.amount)}</b></div>`).join('')}`:''}
- ${user.owner?saleLines():''}
- <div class="remain" style="${remain<0?'background:#dc2626':''}"><span>Balance Now<br><span class="small" style="color:#e5e7eb">${user.owner?'Sale is mein shamil nahi, Sale Handover / Closing par niklegi':'Available cash in hand'}</span></span><b>${rs(remain)}</b></div></div>`;
- if(!canWrite())return daily+'<div class="card">Writing is OFF by Owner</div>';
+ let lc=settings.lastOwnerClosing,opening=user.owner?openingToday():(lc?+lc.amount:openingToday()),c=cash.find(x=>x.date===today())||{};
+ let pe=user.owner?expenses.filter(e=>e.date===today()):expenses.filter(afterOwnerClosing);
+ let pp=user.owner?compPay.filter(p=>p.date===today()):compPay.filter(afterOwnerClosing);
+ let po=user.owner?ownerOut.filter(e=>e.date===today()):ownerOut.filter(afterOwnerClosing);
+ let expT=pe.reduce((t,e)=>t+ +e.amount,0),comp=pp.reduce((t,p)=>t+ +p.amount,0);
+ let visOut=visibleOwnerOut().filter(e=>user.owner?e.date===today():true),outT=visOut.reduce((t,e)=>t+ +e.amount,0),remain;
+ if(user.owner)remain=(opening||0)-expT-comp-po.reduce((t,e)=>t+ +e.amount,0);
+ else{let hs=handovers.filter(afterOwnerClosing).sort((a,b)=>stamp(b.date,b.time).localeCompare(stamp(a.date,a.time)));
+  if(hs.length){let l=hs[0];remain=(l.received!=null?+l.received:+l.given)-consumedBetween(stamp(l.date,l.time),null)}
+  else remain=(opening||0)-consumedBetween(lc?stamp(lc.date,lc.time):stamp(today(),'12:00 AM'),null)}
+ if(opening===null)return `<div class="card"><h3>Daily Cash</h3><input id="firstOpening" type="number" placeholder="Cash"><button onclick="setOpening()">Save Opening</button></div>`;
+ let received=c.openingReceived!=null&&afterOwnerClosing({date:today(),time:c.openingTime});
+ let yc=cash.find(x=>x.date===yesterday()),needMorning=!received&&cash.length&&(!yc||yc.closing==null);
+ let daily=`<div class="card"><div class="headrow"><h3>💼 ${user.owner?'Daily Cash':'Mera Hisab'}</h3><span class="small">${user.owner?'Today':lc?'Owner Closing '+lc.date+' ke baad se':''}</span></div>
+ <div class="opening"><span>Opening Balance${!user.owner&&lc?'<br><span class="small">Owner ki Closing '+lc.date+' '+lc.time+'</span>':''}</span><b>${rs(opening)}</b></div>
+ ${!user.owner&&(!lc||lc.date<today())&&yc&&yc.closing!=null?`<div class="row"><span>Kal Closing tha</span><b>${rs(yc.closing)}</b></div>`:''}
+ ${!user.owner&&canWrite()&&needMorning?`<div class="alert">Cash gin kar likho, kitne Receive kiye?</div><div class="inline"><input id="morningCash" type="number" placeholder="Cash (Rs)"><button class="orange" onclick="saveMorningCash()">Receive</button></div>`:''}
+ ${!user.owner&&canWrite()&&!received&&!needMorning?`<div class="alert">Cash gin kar likho, kitne Receive kiye?</div><div class="inline"><input id="openingReceived" type="number" placeholder="Amount (Rs)"><button class="orange" onclick="receiveOpening()">Receive +</button></div>`:''}
+ ${received?`<div class="row"><span>Receive kiye<br><span class="small">${c.openingBy} ${c.openingTime}</span></span><b style="color:var(--main)">+ ${rs(c.openingReceived)}</b></div>`:''}
+ <div class="row"><span>Expense</span><b style="color:#dc2626">- ${rs(expT)}</b></div>
+ ${pe.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.date} | ${e.by} ${e.time}</span> ${user.owner?`<button class="del" onclick="delExpense(${e.id})">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
+ <div class="row"><span>Company Payment</span><b style="color:#dc2626">- ${rs(comp)}</b></div>
+ ${pp.map(p=>`<div class="row"><span>${p.name}<br><span class="small">${p.date} | ${p.by} ${p.time}</span> ${user.owner?`<button class="del" onclick="delPay(${p.id})">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
+ ${user.owner||visOut.length?`<div class="row"><span>Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(outT)}</b></div>${visOut.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.date} | ${e.by} ki shift ${e.time}</span> ${user.owner?`<button class="del" onclick="delOwnerOut(${e.id})">Delete</button>`:''}</span><b style="color:#7c3aed">- ${rs(e.amount)}</b></div>`).join('')}`:''}
+ <div class="remain" style="${remain<0?'background:#dc2626':''}"><span>Balance Now</span><b>${rs(remain)}</b></div></div>`;
+ if(!canWrite())return daily+'<div class="card">Writing OFF hai</div>';
  let tiles=`<div class="three">
- <div class="tile" onclick="activeForm=activeForm==='exp'?'':'exp';home()">🧾<b>Expense</b><span style="color:#dc2626">${rs(expTotal)}</span></div>
+ <div class="tile" onclick="activeForm=activeForm==='exp'?'':'exp';home()">🧾<b>Expense</b><span style="color:#dc2626">${rs(expT)}</span></div>
  <div class="tile" onclick="activeForm=activeForm==='comp'?'':'comp';home()">🏢<b>Company Payment</b><span style="color:#dc2626">${rs(comp)}</span></div>
- ${user.owner?`<div class="tile" onclick="activeForm=activeForm==='close'?'':'close';home()">💰<b>Closing Balance</b><span style="color:var(--main)">${rs(c.closing!==undefined&&c.closing!==null?c.closing:remain)}</span></div>`:`<div class="tile">💰<b>Closing</b><span style="color:var(--main)">Owner karega</span></div>`}
- </div>
- <button class="purple" onclick="activeForm=activeForm==='ownerOut'?'':'ownerOut';home()">👑 Cash Out by Owner${user.owner||todaysOut.length?' - '+rs(outTotal):''}</button>`;
+ ${user.owner?`<div class="tile" onclick="activeForm=activeForm==='close'?'':'close';home()">💰<b>Closing Balance</b><span style="color:var(--main)">${rs(c.closing!=null?c.closing:remain)}</span></div>`:`<div class="tile">💰<b>Closing</b><span style="color:var(--main)">${lc?rs(lc.amount):'Owner karega'}</span></div>`}</div>
+ <button class="purple" onclick="activeForm=activeForm==='ownerOut'?'':'ownerOut';home()">👑 Cash Out by Owner${user.owner||visOut.length?' - '+rs(outT):''}</button>`;
  let form='';
- if(activeForm==='ownerOut')form=`<div class="card"><h3>👑 Cash Out by Owner</h3><p class="small">Owner ne jitne paise nikale / mangwaye, woh likho. Ye ${user.name} ki shift mein likha jayega</p><div class="inline"><input id="ownerOutAmount" type="number" inputmode="numeric" placeholder="Amount (Rs)"><button class="purple" onclick="addOwnerOut()">+ Add</button></div></div>`;
- if(activeForm==='exp')form=`<div class="card"><h3>Expense</h3><select onchange="expType=this.value;home()"><option value="other" ${expType==='other'?'selected':''}>Other Expense</option>${staff.map(s=>`<option value="${s.id}" ${expType==s.id?'selected':''}>🍴 ${s.name} Khana</option>`).join('')}</select>${expType==='other'?`<input id="expName" placeholder="Expense name, e.g. Photocopy">`:''}<div class="inline"><input id="expAmount" type="number" inputmode="numeric" placeholder="Amount (Rs)"><button class="blue" onclick="addExpense()">+ Add</button></div></div>`;
- if(activeForm==='comp')form=`<div class="card"><h3>Company Payment</h3><select onchange="compType=this.value;home()"><option value="credit" ${compType==='credit'?'selected':''}>🏢 Credit Company</option><option value="cash" ${compType==='cash'?'selected':''}>💵 Cash Company</option></select>
- ${compType==='cash'?`<input id="cashName" placeholder="Company name">`:`<select id="payCompanySelect" onchange="document.getElementById('newNameBox').style.display=this.value==='new'?'block':'none'"><option value="">Select Company</option>${companies.map(co=>`<option value="${co.id}">${co.name} - Remaining ${rs(companyRemain(co))}</option>`).join('')}<option value="new">+ New Credit Company</option></select><div id="newNameBox" style="display:none"><input id="newCompName" placeholder="New company name"></div><input id="newBill" type="number" inputmode="numeric" placeholder="New bill today (if any)">`}
- <input id="payAmount" type="number" inputmode="numeric" placeholder="Paid today (Rs)"><button onclick="payCompanyEasy()">✓ Add Company Payment</button></div>`;
- if(activeForm==='close'&&user.owner){
-  form=`<div class="card"><h3>Closing Balance</h3>
-  <p class="small">Counter mein jitne paise hain, gin kar likho. Yehi kal ka Opening banega, aur Worker ka purana hisab khatam ho jayega</p>
-  <input id="closingInput" type="number" inputmode="numeric" value="${c.closing??''}" placeholder="Counter mein cash (Rs)">
-  <button class="dark" onclick="setClosing()">🔒 Save Closing - Hisab Khatam</button>
-  <hr><h3>Pichli Date ka Closing</h3><p class="small">Agar kisi raat ka Closing reh gaya tha to woh date chuno aur us raat ka cash likho</p>
-  <input id="pastDate" type="date"><input id="pastClosing" type="number" inputmode="numeric" placeholder="Us raat ka Closing cash (Rs)">
-  <button class="orange" onclick="savePastClosing()">Us Date ka Closing Save Karo</button>
-  </div>`;
- }
+ if(activeForm==='ownerOut')form=`<div class="card"><h3>👑 Cash Out by Owner</h3><div class="inline"><input id="ownerOutAmount" type="number" placeholder="Amount (Rs)"><button class="purple" onclick="addOwnerOut()">+ Add</button></div></div>`;
+ if(activeForm==='exp')form=`<div class="card"><h3>Expense</h3><select onchange="expType=this.value;home()"><option value="other">Other Expense</option>${staff.map(s=>`<option value="${s.id}" ${expType==s.id?'selected':''}>🍴 ${s.name} Khana</option>`).join('')}</select>${expType==='other'?'<input id="expName" placeholder="Expense name">':''}<div class="inline"><input id="expAmount" type="number" placeholder="Amount (Rs)"><button class="blue" onclick="addExpense()">+ Add</button></div></div>`;
+ if(activeForm==='comp')form=`<div class="card"><h3>Company Payment</h3><select onchange="compType=this.value;home()"><option value="credit">🏢 Credit Company</option><option value="cash" ${compType==='cash'?'selected':''}>💵 Cash Company</option></select>
+ ${compType==='cash'?'<input id="cashName" placeholder="Company name">':`<select id="payCompanySelect" onchange="document.getElementById('newNameBox').style.display=this.value==='new'?'block':'none'"><option value="">Select Company</option>${companies.map(co=>`<option value="${co.id}">${co.name} - Remaining ${rs(companyRemain(co))}</option>`).join('')}<option value="new">+ New Credit Company</option></select><div id="newNameBox" style="display:none"><input id="newCompName" placeholder="New company name"></div><input id="newBill" type="number" placeholder="New bill today">`}
+ <input id="payAmount" type="number" placeholder="Paid today (Rs)"><button onclick="payCompanyEasy()">✓ Add Company Payment</button></div>`;
+ if(activeForm==='close'&&user.owner)form=`<div class="card"><h3>Closing Balance</h3><input id="closingInput" type="number" value="${c.closing??''}" placeholder="Counter mein cash (Rs)"><button class="dark" onclick="setClosing()">🔒 Save Closing - Hisab Khatam</button><hr><h3>Pichli Date ka Closing</h3><input id="pastDate" type="date"><input id="pastClosing" type="number" placeholder="Us raat ka cash"><button class="orange" onclick="savePastClosing()">Save Karo</button></div>`;
  return daily+tiles+form;
 }
 function periodRange(){
- if(reportMode==='range')return {start:selFrom,end:selTo,label:'Report '+selFrom+' se '+selTo+' tak',month:selFrom.slice(0,7)};
- if(reportMode==='month'){let p=selMonth.split('-'),days=new Date(+p[0],+p[1],0).getDate();return {start:selMonth+'-01',end:selMonth+'-'+String(days).padStart(2,'0'),label:'Monthly Report',month:selMonth}}
- let d=new Date(selDate+'T12:00:00');let day=(d.getDay()+6)%7;let mon=new Date(d);mon.setDate(d.getDate()-day);let sun=new Date(mon);sun.setDate(mon.getDate()+6);
- return {start:fmt(mon),end:fmt(sun),label:'Weekly Report (Mon - Sun)',month:fmt(mon).slice(0,7)};
+ if(reportMode==='range')return{start:selFrom,end:selTo,label:'Report',month:selFrom.slice(0,7)};
+ if(reportMode==='month'){let p=selMonth.split('-'),d=new Date(+p[0],+p[1],0).getDate();return{start:selMonth+'-01',end:selMonth+'-'+String(d).padStart(2,'0'),label:'Monthly Report',month:selMonth}}
+ let d=new Date(selDate+'T12:00:00'),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));let sun=new Date(mon);sun.setDate(mon.getDate()+6);
+ return{start:fmt(mon),end:fmt(sun),label:'Weekly Report',month:fmt(mon).slice(0,7)};
 }
-function periodPicker(){
- return `<div class="three">
- <button class="${reportMode==='week'?'':'gray'}" onclick="reportMode='week';home()">Weekly</button>
- <button class="${reportMode==='month'?'':'gray'}" onclick="reportMode='month';home()">Monthly</button>
- <button class="${reportMode==='range'?'':'gray'}" onclick="reportMode='range';home()">Date se Date</button></div>
- ${reportMode==='week'?`<p class="small">Is hafte ki koi bhi date chuno</p><input type="date" value="${selDate}" onchange="selDate=this.value;home()">`
- :reportMode==='month'?`<input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`
- :`<p class="small">Shuru wali date</p><input type="date" value="${selFrom}" onchange="selFrom=this.value;home()"><p class="small">Aakhri date</p><input type="date" value="${selTo}" onchange="selTo=this.value;home()">
- ${user.owner?`<div class="three"><button class="gray" onclick="let d=new Date();selTo=fmt(d);d.setMonth(d.getMonth()-3);selFrom=fmt(d);home()">Pichle 3 Mahine</button><button class="gray" onclick="let d=new Date();selTo=fmt(d);d.setMonth(d.getMonth()-6);selFrom=fmt(d);home()">Pichle 6 Mahine</button><button class="gray" onclick="let d=new Date();selTo=fmt(d);d.setFullYear(d.getFullYear()-1);selFrom=fmt(d);home()">Pichla 1 Saal</button></div>`:''}`}`;
-}
+function periodPicker(){return `<div class="three"><button class="${reportMode==='week'?'':'gray'}" onclick="reportMode='week';home()">Weekly</button><button class="${reportMode==='month'?'':'gray'}" onclick="reportMode='month';home()">Monthly</button><button class="${reportMode==='range'?'':'gray'}" onclick="reportMode='range';home()">Date se Date</button></div>
+ ${reportMode==='week'?`<input type="date" value="${selDate}" onchange="selDate=this.value;home()">`:reportMode==='month'?`<input type="month" value="${selMonth}" onchange="selMonth=this.value;home()">`:`<input type="date" value="${selFrom}" onchange="selFrom=this.value;home()"><input type="date" value="${selTo}" onchange="selTo=this.value;home()">`}`}
 function reportFor(s,r){
- let mine=att.filter(a=>a.id===s.id&&a.date>=r.start&&a.date<=r.end);
- let present=new Set(mine.filter(a=>a.in).map(a=>a.date)).size;
- let leave=mine.filter(a=>a.leave).length;
- let hours=mine.reduce((t,a)=>t+sessionHours(a),0);
- let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+(+e.amount||0),0);
- let c=salaryCalc(s,r.month);let earned=Math.round(c.perHour*hours);
- let pc=payCycle(s);
- let cycleHours=att.filter(a=>a.id===s.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessionHours(a),0);
- let cycleCalc=salaryCalc(s,pc.start.slice(0,7));
- return `<p><b>${s.name}</b><br>Pay Date: har mahine ki ${pc.payDate} tareekh<br>Pay wala mahina: ${pc.start} se ${pc.end} tak<br>Agli Pay: ${pc.nextPay}
- <br>Is Pay wale mahine mein ab tak bani Salary: <b>${rs(Math.round(cycleCalc.perHour*cycleHours))}</b>
- <br>Present days: ${present}<br>Leave days: ${leave}<br>Total Hours: ${hoursText(hours)}<br>Roz ke duty ghante: ${c.duty}<br>Food: ${rs(food)}
- <br>Monthly Salary: ${rs(s.salary)}<br>Mahine ke din: ${c.days} | Chuttiyan: ${c.offs} | Kaam wale din: ${c.workDays}<br>Mahine ke kul duty ghante: ${c.totalHours}<br>Per Hour Salary: Rs ${c.perHour.toFixed(2)}<br>Per Day Salary: Rs ${Math.round(c.perDay)}<br><b>Bani hui Salary: ${rs(earned)}</b></p><hr>`;
+ let mine=att.filter(a=>a.id===s.id&&a.date>=r.start&&a.date<=r.end),hours=mine.reduce((t,a)=>t+sessionHours(a),0);
+ let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0);
+ let c=salaryCalc(s,r.month),pc=payCycle(s),ch=att.filter(a=>a.id===s.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessionHours(a),0);
+ let sale=saleSegments().filter(x=>x.name===s.name&&x.date>=r.start&&x.date<=r.end).reduce((t,x)=>t+x.sale,0);
+ return `<p><b>${s.name}</b><br>Sale: <b style="color:var(--main)">${rs(sale)}</b> | Khana: ${rs(food)}<br>Pay Date: ${pc.payDate} | ${pc.start} se ${pc.end} | Agli Pay: ${pc.nextPay}<br>Ab tak bani Salary: <b>${rs(Math.round(salaryCalc(s,pc.start.slice(0,7)).perHour*ch))}</b><br>Present: ${new Set(mine.filter(a=>a.in).map(a=>a.date)).size} | Leave: ${mine.filter(a=>a.leave).length} | Hours: ${hoursText(hours)}<br>Salary: ${rs(s.salary)} | Per Hour: Rs ${c.perHour.toFixed(2)} | Bani Salary: <b>${rs(Math.round(c.perHour*hours))}</b></p><hr>`;
 }
 function reportView(){
- let r=periodRange();
- let rows=att.filter(a=>a.date>=r.start&&a.date<=r.end&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
- if(!user.owner){
-  return `<div class="card"><h3>▥ Meri Haziri</h3>${periodPicker()}
-  <p><b>${r.start}</b> se <b>${r.end}</b> tak</p>
-  ${rows.map(a=>`<div class="row"><span><b>${a.date}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p>No record</p>'}
-  </div>`;
- }
- let expTotal=expenses.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+(+e.amount||0),0);
- let payTotal=compPay.filter(p=>p.date>=r.start&&p.date<=r.end).reduce((t,p)=>t+(+p.amount||0),0);
- let visOut=visibleOwnerOut().filter(e=>e.date>=r.start&&e.date<=r.end);
- let outTotal=visOut.reduce((t,e)=>t+(+e.amount||0),0);
- let outRows=visOut.slice().sort((a,b)=>b.date.localeCompare(a.date));
- let saleTotal=0,saleDays=0;
- cash.filter(c=>c.date>=r.start&&c.date<=r.end).forEach(c=>{let s=daySale(c.date);if(s!==null){saleTotal+=s;saleDays++}});
- let farqRows=farqRecords.filter(f=>f.date>=r.start&&f.date<=r.end);
- return `<div class="card"><h3>▥ ${r.label}</h3>${periodPicker()}
- <p><b>${r.start}</b> se <b>${r.end}</b> tak</p>
- <div class="row"><span>Total Sale<br><span class="small">${saleDays} din ka Closing likha hua hai</span></span><b style="color:var(--main)">${rs(saleTotal)}</b></div>
- <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(expTotal)}</b></div>
- <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(payTotal)}</b></div>
- <div class="row"><span><b>Cash Out by Owner</b></span><b style="color:#7c3aed">- ${rs(outTotal)}</b></div>
- ${outRows.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.date} | ${e.by||''} ki shift | ${e.time||''}</span></span><b style="color:#7c3aed">- ${rs(e.amount)}</b></div>`).join('')}
- ${farqRows.length?`<hr><h3>Farq ka Record</h3>${farqRows.map(f=>`<div class="row"><span>${f.date} ${f.time||''}<br><span class="small">Hone chahiye thay ${rs(f.expected)}, gine ${rs(f.counted)}</span></span><b style="color:${f.farq<0?'#dc2626':'var(--main)'}">${f.farq>0?'+':''}${rs(f.farq)}</b></div>`).join('')}`:''}
+ let r=periodRange(),rows=att.filter(a=>a.date>=r.start&&a.date<=r.end&&(user.owner||a.id===user.id)).sort((a,b)=>b.date.localeCompare(a.date));
+ if(!user.owner)return `<div class="card"><h3>▥ Meri Haziri</h3>${periodPicker()}${rows.map(a=>`<div class="row"><span><b>${a.date}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p>No record</p>'}</div>`;
+ let segs=saleSegments().filter(s=>s.date>=r.start&&s.date<=r.end);
+ return saleFilterCard()+expenseReportCard()+companyReportCard()+`<div class="card"><h3>▥ ${r.label}</h3>${periodPicker()}<p><b>${r.start}</b> se <b>${r.end}</b></p>
+ <div class="row"><span>Total Sale</span><b style="color:var(--main)">${rs(segs.reduce((t,s)=>t+s.sale,0))}</b></div>
+ <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(expenses.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0))}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(compPay.filter(p=>p.date>=r.start&&p.date<=r.end).reduce((t,p)=>t+ +p.amount,0))}</b></div>
+ <div class="row"><span>Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(ownerOut.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0))}</b></div>
  <hr>${staff.map(s=>reportFor(s,r)).join('')}</div>
- <div class="card"><h3>Attendance</h3>`+
- (rows.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')+(a.in&&a.out?' | '+hoursText(sessionHours(a)):'')}</p><button class="del" onclick="delAtt('${a.key}')">Delete</button><hr>`).join('')||'<p>No record</p>')+`</div>`;
+ <div class="card"><h3>Attendance</h3>${rows.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')}</p><button class="del" onclick="delAtt('${a.key}')">Delete</button><hr>`).join('')||'<p>No record</p>'}</div>`;
 }
 function recordsView(){
- let rows=att.filter(a=>user.owner||a.id===user.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
- if(!user.owner){
-  return `<div class="card"><h3>▤ Meri Haziri</h3>
-  ${rows.map(a=>`<div class="row"><span><b>${a.date}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p>No record</p>'}
-  </div>`;
- }
- let exps=expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
- let pays=compPay.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
- let outs=visibleOwnerOut().slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
- let cashRows=cash.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
- return `<div class="card"><h3>▤ Records</h3><p class="small">Pichle record</p>
- ${cashRows.map(c=>{let s=daySale(c.date);return `<div class="row"><span><b>${c.date}</b><br><span class="small">Receive: ${c.openingBy||'-'} ${c.openingTime||''}${s!==null?'<br>Sale: '+rs(s):''}</span></span><span>Open ${rs(c.opening||0)}<br>Close ${c.closing===undefined||c.closing===null?'-':rs(c.closing)}</span></div>`}).join('')||'<p>No cash record</p>'}
- </div>
- <div class="card"><h3>Attendance</h3>
- ${rows.map(a=>`<div class="row"><span><b>${a.name}</b><br><span class="small">${a.date}</span></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p>No record</p>'}
- </div>
- <div class="card"><h3>Expense / Company Payment / Cash Out by Owner</h3>
- ${exps.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.date} | ${e.by||''} ${e.time||''}</span></span><b style="color:#dc2626">- ${rs(e.amount)}</b></div>`).join('')}
- ${pays.map(p=>`<div class="row"><span>${p.name||'Company'}<br><span class="small">${p.date} | ${p.by||''} ${p.time||''}</span></span><b style="color:#dc2626">- ${rs(p.amount)}</b></div>`).join('')}
- ${outs.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.date} | ${e.by||''} ki shift | ${e.time||''}</span></span><b style="color:#7c3aed">- ${rs(e.amount)}</b></div>`).join('')}
- </div>`;
+ let rows=att.filter(a=>user.owner||a.id===user.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+ if(!user.owner)return `<div class="card"><h3>▤ Meri Haziri</h3>${rows.map(a=>`<div class="row"><span><b>${a.date}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')}</div>`;
+ return `<div class="card"><h3>▤ Records</h3>${cash.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14).map(c=>`<div class="row"><span><b>${c.date}</b><br><span class="small">Receive: ${c.openingBy||'-'} ${daySale(c.date)!==null?'| Sale: '+rs(daySale(c.date)):''}</span></span><span>Open ${rs(c.opening||0)}<br>Close ${c.closing==null?'-':rs(c.closing)}</span></div>`).join('')}</div>
+ <div class="card"><h3>Har Bande ki Sale</h3>${saleSegments().slice().reverse().slice(0,30).map(s=>`<div class="row"><span><b>${s.name}</b><br><span class="small">${s.date} ${s.time}</span></span><b style="color:var(--main)">${rs(s.sale)}</b></div>`).join('')}</div>
+ <div class="card"><h3>Attendance</h3>${rows.map(a=>`<div class="row"><span><b>${a.name}</b><br><span class="small">${a.date}</span></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')}</div>`;
 }
 function appearanceCard(){
- let mains=['#159947','#1d5fd1','#7c3aed','#f97316','#dc2626','#0f766e'];
- let bgs=['#f6f7fb','#eef6ff','#f3efff','#fff7ed','#fef2f2','#ecfdf5'];
- return `<div class="card"><h3>🎨 Rang aur Size</h3><p><b>App ka rang</b></p>
- <div class="swatches">${mains.map(c=>`<div class="swatch ${look.main===c?'on':''}" style="background:${c}" onclick="setMainColor('${c}')"></div>`).join('')}</div>
- <p class="small">Apni marzi ka rang chuno</p><input type="color" value="${look.main}" onchange="setMainColor(this.value)">
- <p><b>Background ka rang</b></p>
+ let mains=['#159947','#1d5fd1','#7c3aed','#f97316','#dc2626','#0f766e'],bgs=['#f6f7fb','#eef6ff','#f3efff','#fff7ed','#fef2f2','#ecfdf5'];
+ return `<div class="card"><h3>🎨 Rang aur Size</h3><p><b>App ka rang</b></p><div class="swatches">${mains.map(c=>`<div class="swatch ${look.main===c?'on':''}" style="background:${c}" onclick="setMainColor('${c}')"></div>`).join('')}</div>
+ <input type="color" value="${look.main}" onchange="setMainColor(this.value)"><p><b>Background</b></p>
  <div class="swatches">${bgs.map(c=>`<div class="swatch ${look.bg===c?'on':''}" style="background:${c}" onclick="setBgColor('${c}')"></div>`).join('')}</div>
- <p class="small">Apni marzi ka background chuno</p><input type="color" value="${look.bg}" onchange="setBgColor(this.value)">
- <p><b>Size chota / bara</b> &nbsp;<span id="sizeVal">${look.size}%</span></p>
- <input type="range" min="80" max="130" step="5" value="${look.size}" oninput="setSize(this.value)">
- <div class="three"><button class="gray" onclick="setSize(85);home()">Chota</button><button class="gray" onclick="setSize(100);home()">Normal</button><button class="gray" onclick="setSize(120);home()">Bara</button></div>
- <button class="gray" onclick="resetLook()">Pehla wala rang aur size wapas karo</button></div>`;
+ <input type="color" value="${look.bg}" onchange="setBgColor(this.value)">
+ <p><b>Size</b> <span id="sizeVal">${look.size}%</span></p><input type="range" min="80" max="130" step="5" value="${look.size}" oninput="setSize(this.value)">
+ <button class="gray" onclick="resetLook()">Pehla rang aur size wapas karo</button></div>`;
 }
 function staffSettingsCard(){
- return `<div class="card"><h3>👥 Employees Setting</h3>`+
- staff.map(s=>{
-  let c=salaryCalc(s,today().slice(0,7));let pc=payCycle(s);
-  return `<p><b>${s.name}</b> ${s.active?'':'| Disabled'}<br><span class="small">Per Hour Salary abhi: Rs ${c.perHour.toFixed(2)} | Kaam wale din: ${c.workDays}<br>Pay wala mahina: ${pc.start} se ${pc.end} | Agli Pay: ${pc.nextPay}</span></p>
-  <p class="small">Login Code</p><input id="pin${s.id}" value="${s.pin}" placeholder="Code" inputmode="numeric">
-  <p class="small">Mahine ki Salary (Rs)</p><input id="sal${s.id}" value="${s.salary}" placeholder="Salary" inputmode="numeric">
-  <p class="small">Pay kis tareekh ko hoti hai (1 se 28)</p><input id="payDate${s.id}" value="${s.payDate||1}" placeholder="Pay Date, e.g. 1 ya 15" inputmode="numeric">
-  <p class="small">Roz kitne ghante kaam karega</p><input id="duty${s.id}" value="${s.dutyHours}" placeholder="Duty ghante, e.g. 12" inputmode="decimal">
-  <p class="small">Mahine mein kitni chuttiyan hain</p><input id="offs${s.id}" value="${s.monthlyOffs}" placeholder="Chuttiyan, e.g. 4" inputmode="numeric">
-  <p class="small">Hafte ki chutti wala din</p><input id="off${s.id}" value="${s.off||''}" placeholder="Weekly off">
-  <div class="checkrow"><span>Us ko apne ghante nazar aayen</span><input type="checkbox" id="showHours${s.id}" ${s.showHours!==false?'checked':''}></div>
-  <div class="checkrow"><span>Us ko apni Salary nazar aaye</span><input type="checkbox" id="showSalary${s.id}" ${s.showSalary!==false?'checked':''}></div>
-  <button class="blue" onclick="editStaff(${s.id})">Save Changes</button>
-  <button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button><hr>`;
- }).join('')+
- `<h3>Add New Staff</h3>
- <input id="n" placeholder="Name"><input id="p" placeholder="Code" inputmode="numeric">
- <input id="sal" placeholder="Mahine ki Salary" inputmode="numeric">
- <input id="payDate" placeholder="Pay Date (1 se 28), e.g. 1 ya 15" inputmode="numeric">
- <input id="duty" placeholder="Roz ke duty ghante, e.g. 12" inputmode="decimal">
- <input id="offs" placeholder="Mahine ki chuttiyan, e.g. 4" inputmode="numeric">
- <input id="off" placeholder="Weekly off day">
- <div class="checkrow"><span>Us ko apne ghante nazar aayen</span><input type="checkbox" id="newShowHours" checked></div>
- <div class="checkrow"><span>Us ko apni Salary nazar aaye</span><input type="checkbox" id="newShowSalary" checked></div>
+ return `<div class="card"><h3>👥 Employees Setting</h3>${staff.map(s=>`<p><b>${s.name}</b> ${s.active?'':'| Disabled'}</p>
+ <p class="small">Login Code</p><input id="pin${s.id}" value="${s.pin}">
+ <p class="small">Salary</p><input id="sal${s.id}" value="${s.salary}">
+ <p class="small">Pay Date (1-28)</p><input id="payDate${s.id}" value="${s.payDate}">
+ <p class="small">Roz ke ghante</p><input id="duty${s.id}" value="${s.dutyHours}">
+ <p class="small">Mahine ki chuttiyan</p><input id="offs${s.id}" value="${s.monthlyOffs}">
+ <p class="small">Weekly off</p><input id="off${s.id}" value="${s.off||''}">
+ <div class="checkrow"><span>Ghante nazar aayen</span><input type="checkbox" id="showHours${s.id}" ${s.showHours?'checked':''}></div>
+ <div class="checkrow"><span>Salary nazar aaye</span><input type="checkbox" id="showSalary${s.id}" ${s.showSalary?'checked':''}></div>
+ <button class="blue" onclick="editStaff(${s.id})">Save Changes</button><button class="gray" onclick="toggleStaff(${s.id})">${s.active?'Disable':'Enable'}</button><hr>`).join('')}
+ <h3>Add New Staff</h3><input id="n" placeholder="Name"><input id="p" placeholder="Code"><input id="sal" placeholder="Salary">
+ <input id="payDate" placeholder="Pay Date"><input id="duty" placeholder="Duty ghante"><input id="offs" placeholder="Chuttiyan"><input id="off" placeholder="Weekly off">
  <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
 }
 function settingsView(){
- let owner='';
- if(user.owner){
-  owner=`<div class="card"><h3>Owner Control</h3>
-  <input id="ownerName" value="${settings.ownerName||''}" placeholder="Apna naam likho">
-  <button class="blue" onclick="saveOwnerName()">Save My Name</button>
-  <hr><h3>📍 Location Check</h3>
-  <button class="${locationOn()?'red':'blue'}" onclick="toggleLocation()">Location Check: ${locationOn()?'ON - Band karne ke liye dabao':'OFF - Chalane ke liye dabao'}</button>
-  <p class="small">${locationOn()?'Staff sirf dukaan ke '+shopRadius()+' meter ke andar se Check In / Out karega':'Staff jahan se marzi Check In / Out kar sakta hai'}</p>
-  <p><b>Daira kitna ho (meter)</b></p>
-  <div class="inline"><input id="radiusInput" type="number" inputmode="numeric" value="${shopRadius()}"><button class="orange" onclick="saveRadius()">Save</button></div>
-  <div class="three"><button class="gray" onclick="document.getElementById('radiusInput').value=20">20m</button><button class="gray" onclick="document.getElementById('radiusInput').value=30">30m</button><button class="gray" onclick="document.getElementById('radiusInput').value=50">50m</button></div>
-  <hr><h3>🔔 Check In / Out Popup</h3>
-  <p class="small">ntfy App mein ye naam Subscribe hai: ${NTFY_TOPIC}</p>
-  <button class="orange" onclick="notifyOwner('Test Popup','Popup chal raha hai - '+now());alert('Test bhej diya, mobile par dekho')">Test Popup Bhejo</button>
-  <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON - Tap to OFF':'OFF - Tap to ON'}</button>
-  <h3>Mark Leave Today</h3>
-  <select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
-  <button class="red" onclick="markLeave()">Mark Leave</button></div>`+staffSettingsCard();
- }
+ let owner=user.owner?`<div class="card"><h3>Owner Control</h3><input id="ownerName" value="${settings.ownerName}"><button class="blue" onclick="saveOwnerName()">Save My Name</button>
+ <hr><h3>📍 Location Check</h3><button class="${locationOn()?'red':'blue'}" onclick="toggleLocation()">Location Check: ${locationOn()?'ON':'OFF'}</button>
+ <div class="inline"><input id="radiusInput" type="number" value="${shopRadius()}"><button class="orange" onclick="saveRadius()">Save Meter</button></div>
+ <hr><button class="orange" onclick="notify('Test Popup','Popup chal raha hai');alert('Test bhej diya')">Test Popup Bhejo</button>
+ <button class="${settings.allowStaffWrite?'red':'blue'}" onclick="toggleAllow()">Allow Staff Writing: ${settings.allowStaffWrite?'ON':'OFF'}</button>
+ <h3>Mark Leave Today</h3><select id="leaveStaff">${staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+ <button class="red" onclick="markLeave()">Mark Leave</button></div>`+staffSettingsCard():'';
  return `<div class="card"><h3>⚙ Settings</h3>
- <div class="row"><span>Sync</span><b id="syncBig">${syncText}</b></div>
- <div class="row"><span>Internet</span><b>${navigator.onLine?'ON':'OFF'}</b></div>
- <div class="row"><span>Location Check</span><b>${locationOn()?'ON - Dukaan se '+shopRadius()+' meter':'OFF'}</b></div>
- <div class="row"><span>Staff Writing</span><b>${settings.allowStaffWrite?'ON':'OFF'}</b></div>
+ <div class="row"><span>Sync</span><b>${syncText}</b></div>
+ <div class="row"><span>Location Check</span><b>${locationOn()?'ON - '+shopRadius()+' meter':'OFF'}</b></div>
  <div class="row"><span>Login</span><b>${user.name}</b></div>
- <button class="gray" onclick="user=null;view='home';login()">Logout</button>
- </div>${appearanceCard()}${owner}`;
+ <button class="gray" onclick="user=null;login()">Logout</button></div>${appearanceCard()}${owner}`;
 }
-function mySalaryCard(){
- if(user.owner)return '';
- let seeHours=user.showHours!==false,seeSalary=user.showSalary!==false;
- if(!seeHours&&!seeSalary)return '';
- let pc=payCycle(user);
- let mine=att.filter(a=>a.id===user.id&&a.date>=pc.start&&a.date<=pc.end);
- let hours=mine.reduce((t,a)=>t+sessionHours(a),0);
- let c=salaryCalc(user,pc.start.slice(0,7));
+function mySalaryCard(){if(user.owner||(!user.showHours&&!user.showSalary))return'';
+ let pc=payCycle(user),hours=att.filter(a=>a.id===user.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessionHours(a),0),c=salaryCalc(user,pc.start.slice(0,7));
  return `<div class="card"><h3>💵 Meri Salary</h3>
- <div class="row"><span>Pay Date</span><b>Har mahine ki ${pc.payDate} tareekh</b></div>
+ <div class="row"><span>Pay Date</span><b>Har mahine ki ${pc.payDate}</b></div>
  <div class="row"><span>Pay wala mahina</span><b>${pc.start} se ${pc.end}</b></div>
- ${seeHours?`<div class="row"><span>Is Pay wale mahine ke ghante</span><b>${hoursText(hours)}</b></div>`:''}
- ${seeSalary?`<div class="row"><span>Per Hour Salary</span><b>Rs ${c.perHour.toFixed(2)}</b></div><div class="row"><span>Ab tak bani Salary</span><b style="color:var(--main)">${rs(Math.round(c.perHour*hours))}</b></div>`:''}
- </div>`;
+ ${user.showHours?`<div class="row"><span>Ghante</span><b>${hoursText(hours)}</b></div>`:''}
+ ${user.showSalary?`<div class="row"><span>Ab tak bani Salary</span><b style="color:var(--main)">${rs(Math.round(c.perHour*hours))}</b></div>`:''}</div>`;
 }
 function home(){
  renderNav();applyLook();
- let mine=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id));
- let rows=mine.map(a=>`<div class="row"><span><b>${a.name}</b> <span class="small" style="color:var(--main)">${a.leave?'Leave':'● Present'}</span></span><span>${a.leave?'':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today yet</p>';
+ let rows=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id)).map(a=>`<div class="row"><span><b>${a.name}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today</p>';
  let open=user.owner?null:att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out);
  let myHours=user.owner?0:att.filter(a=>a.id===user.id&&a.date===today()).reduce((t,a)=>t+sessionHours(a),0);
- let head=`<div class="card"><div class="headrow"><span><span class="avatar">${initials(user.name)}</span><b style="font-size:20px">${user.name}</b> <span class="badge">${user.owner?'Owner':'Staff'}</span><br><span class="date">${today()}</span></span>
- <button class="gray" style="width:auto;padding:9px 16px" onclick="user=null;view='home';login()">Logout</button></div>
+ let head=`<div class="card"><div class="headrow"><span><span class="avatar">${initials(user.name)}</span><b style="font-size:20px">${user.name}</b> <span class="badge">${user.owner?'Owner':'Staff'}</span><br><span class="small">${today()}</span></span>
+ <button class="gray" style="width:auto;padding:9px 16px" onclick="user=null;login()">Logout</button></div>
  ${user.owner?'':`<div class="two"><button onclick="mark('in')" ${open?'disabled':''}>◷ Check In</button><button class="red" onclick="mark('out')" ${open?'':'disabled'}>➜ Check Out</button></div>
- ${user.showHours!==false?`<div class="hours">◷ Aaj ke Total Hours: <span style="color:var(--main)">${hoursText(myHours)}</span></div>`:''}
- <p class="small">Location Check: ${locationOn()?'ON - dukaan ke '+shopRadius()+' meter ke andar se hoga':'OFF - jahan se marzi kar sakte ho'}</p>`}
- </div>`;
- let body='';
- if(view==='records')body=recordsView();
- else if(view==='report')body=reportView();
- else if(view==='settings')body=settingsView();
- else body=head+mySalaryCard()+meraHisabCard()+cashCards()+handoverCard()+companiesCard()+`<div class="card"><div class="headrow"><h3>👥 Today Attendance</h3><span class="small" style="color:var(--main)" onclick="setView('report')">View All &gt;</span></div>${rows}</div>`;
+ ${user.showHours?`<div class="hours">◷ Aaj ke Hours: ${hoursText(myHours)}</div>`:''}
+ <p class="small">Location Check: ${locationOn()?'ON - '+shopRadius()+' meter':'OFF'}</p>`}</div>`;
+ let body=view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():
+  head+mySalaryCard()+meraHisabCard()+cashCards()+handoverCard()+companiesCard()+`<div class="card"><h3>👥 Today Attendance</h3>${rows}</div>`;
  app.innerHTML=topBar()+body;
 }
-function doMark(type,d){
- let t=now();
- if(type==='out'){let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);if(!open)return alert('Pehle Check In karo');open.out=t;if(d!==null)open.outDistance=d;save();notifyOwner('Check Out - '+user.name,user.name+' ne Check Out kiya, Time: '+t+', Aaj ke ghante: '+hoursText(sessionHours(open)));alert('Check Out: '+t+(d!==null?' (dukaan se '+d+' meter)':''));home();return}
- let rec={key:Date.now()+'',id:user.id,name:user.name,date:today(),in:t,out:''};if(d!==null)rec.distance=d;att.push(rec);save();
- notifyOwner('Check In - '+user.name,user.name+' ne Check In kiya, Time: '+t+(d!==null?', Dukaan se: '+d+' meter':''));
- alert('Check In: '+t+(d!==null?' (dukaan se '+d+' meter)':''));home();
+function doMark(type,d){let t=now();
+ if(type==='out'){let o=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);if(!o)return alert('Pehle Check In karo');o.out=t;save();notify('Check Out - '+user.name,t+', '+hoursText(sessionHours(o)));alert('Check Out: '+t);home();return}
+ att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:t,out:'',distance:d});save();notify('Check In - '+user.name,t+(d!==null?', '+d+' meter':''));alert('Check In: '+t);home();
 }
 function mark(type){
  let open=att.find(x=>x.id===user.id&&x.date===today()&&x.in&&!x.out);
- if(type==='out'&&!open)return alert('Pehle Check In karo');
- if(type==='in'&&open)return alert('Pehle Check Out karo');
- if(!locationOn()){doMark(type,null);return}
- if(!navigator.geolocation)return alert('Is mobile par Location nahi chal rahi');
- alert('Location check ho rahi hai, dukaan ke andar khade raho...');
- navigator.geolocation.getCurrentPosition(function(pos){
-  let d=Math.round(distanceMeters(pos.coords.latitude,pos.coords.longitude));
-  if(d>shopRadius())return alert((type==='in'?'Check In':'Check Out')+' nahi hua. Tum dukaan se '+d+' meter door ho, '+shopRadius()+' meter ke andar aao');
-  doMark(type,d);
- },function(){alert('Location ON karo aur Allow dabao, phir '+(type==='in'?'Check In':'Check Out')+' hoga')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+ if(type==='out'&&!open)return alert('Pehle Check In karo');if(type==='in'&&open)return alert('Pehle Check Out karo');
+ if(!locationOn())return doMark(type,null);
+ if(!navigator.geolocation)return alert('Location nahi chal rahi');
+ alert('Location check ho rahi hai...');
+ navigator.geolocation.getCurrentPosition(p=>{let d=Math.round(dist(p.coords.latitude,p.coords.longitude));
+  if(d>shopRadius())return alert('Dukaan se '+d+' meter door ho, '+shopRadius()+' meter ke andar aao');doMark(type,d)},
+  ()=>alert('Location ON karo aur Allow dabao'),{enableHighAccuracy:true,timeout:15000});
 }
-function markLeave(){let id=+document.getElementById('leaveStaff').value;let s=staff.find(x=>x.id===id);att.push({key:Date.now()+'',id:id,name:s.name,date:today(),in:'',out:'',leave:true});save();alert('Leave marked');home()}
-function delAtt(key){if(!confirm('Delete this record?'))return;att=att.filter(a=>a.key!==key);save();home()}
-function editStaff(id){
- let s=staff.find(x=>x.id===id);
- s.pin=document.getElementById('pin'+id).value.trim();
- s.salary=+document.getElementById('sal'+id).value||0;
- let pd=+document.getElementById('payDate'+id).value||1;
- if(pd<1||pd>28)return alert('Pay Date 1 se 28 ke darmiyan likho');
- s.payDate=pd;
- s.dutyHours=+document.getElementById('duty'+id).value||12;
- s.monthlyOffs=+document.getElementById('offs'+id).value||0;
- s.off=document.getElementById('off'+id).value;
- s.showHours=document.getElementById('showHours'+id).checked;
- s.showSalary=document.getElementById('showSalary'+id).checked;
- save();
- let c=salaryCalc(s,today().slice(0,7));let pc=payCycle(s);
- alert(s.name+' save ho gaya. Pay Date: '+pd+', Pay wala mahina: '+pc.start+' se '+pc.end+', Per Hour Salary: Rs '+c.perHour.toFixed(2));
- home();
-}
-function addStaff(){
- let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();
- if(!n||!p)return alert('Name and code are required');
- let pd=+document.getElementById('payDate').value||1;
- if(pd<1||pd>28)return alert('Pay Date 1 se 28 ke darmiyan likho');
- staff.push({id:Date.now(),name:n,pin:p,salary:+document.getElementById('sal').value||0,payDate:pd,dutyHours:+document.getElementById('duty').value||12,monthlyOffs:+document.getElementById('offs').value||0,off:document.getElementById('off').value,showHours:document.getElementById('newShowHours').checked,showSalary:document.getElementById('newShowSalary').checked,active:true});
- save();home();
-}
+function markLeave(){let id=+document.getElementById('leaveStaff').value,s=staff.find(x=>x.id===id);att.push({key:Date.now()+'',id,name:s.name,date:today(),in:'',out:'',leave:true});save();home()}
+function delAtt(k){if(confirm('Delete?')){att=att.filter(a=>a.key!==k);save();home()}}
+function editStaff(id){let s=staff.find(x=>x.id===id);s.pin=document.getElementById('pin'+id).value.trim();s.salary=+document.getElementById('sal'+id).value||0;
+ let pd=+document.getElementById('payDate'+id).value||1;if(pd<1||pd>28)return alert('Pay Date 1 se 28');s.payDate=pd;
+ s.dutyHours=+document.getElementById('duty'+id).value||12;s.monthlyOffs=+document.getElementById('offs'+id).value||0;s.off=document.getElementById('off'+id).value;
+ s.showHours=document.getElementById('showHours'+id).checked;s.showSalary=document.getElementById('showSalary'+id).checked;save();alert(s.name+' save ho gaya');home()}
+function addStaff(){let n=document.getElementById('n').value.trim(),p=document.getElementById('p').value.trim();if(!n||!p)return alert('Name aur code likho');
+ staff.push({id:Date.now(),name:n,pin:p,salary:+document.getElementById('sal').value||0,payDate:+document.getElementById('payDate').value||1,dutyHours:+document.getElementById('duty').value||12,monthlyOffs:+document.getElementById('offs').value||0,off:document.getElementById('off').value,showHours:true,showSalary:true,active:true});save();home()}
 function toggleStaff(id){let s=staff.find(x=>x.id===id);s.active=!s.active;save();home()}
 login();
-</script>
-</body>
-</html>
+</script></body></html>
