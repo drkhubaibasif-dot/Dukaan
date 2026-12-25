@@ -39,7 +39,6 @@ h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#6b7c90;font-size:12px}
 .khata{display:inline-block;margin-top:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);font-size:13px;font-weight:700;padding:7px 14px;border-radius:20px}
 .nav{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 16px 36px rgba(18,45,35,.22);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:9px 4px;color:#7a8aa0;font-size:12px;z-index:10}
 .nav div{padding:5px 0;border-radius:15px;cursor:pointer;font-size:15px}.nav .on{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--m),#16c46a)}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 3px;border-bottom:1px solid #edf2f6;text-align:right}th:first-child,td:first-child{text-align:left}
 hr{border:0;border-top:1px solid #e8eff5;margin:12px 0}.locked{text-align:center;padding:26px 16px}.big{font-size:42px;font-weight:900;color:var(--m);margin:9px 0}
 @media(min-width:900px){body{max-width:1220px;margin:0 auto}#app{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.top,.three,.two,.holder{grid-column:1/-1}.card,.holder{margin:0}.nav{max-width:760px;margin:0 auto}}
 </style></head><body><div id="app"></div><div class="nav" id="nav"></div>
@@ -141,10 +140,10 @@ function locked(){let o=pendOld();
   return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><div class="alert">Pehle Kal Ka Check-out Karo</div><p class="small">Check-in: ${o.date}, ${o.in}</p>${cl?`<p class="small">Balance dusra banda gin kar likh chuka hai${l?': '+rs(l.balance):''}</p>`:''}<p>Check-out kis time kiya tha?</p><input id="oldOut" type="time" value="22:30">${cl?'':`<p>Balance kitna chhora tha?</p><input id="oldBal" type="number" placeholder="Gin kar likho (Rs)">`}<button class="red" onclick="confirmOld()">Check-out Confirm Karo</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
  let l=S.lastLeft[user.id];if(!l){let h=handovers.filter(x=>x.fromId===user.id).sort((a,b)=>em(b)-em(a))[0];if(h)l={balance:+h.given,date:h.date,time:h.time}}
  return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><h3>Aap Check-in nahi hain</h3>${l?`<p class="small">Last Check-out: ${l.date} ${l.time}</p><p>Last Balance Chhora:</p><div class="big">${rs(l.balance)}</div>`:''}<button onclick="mark('in')">CHECK-IN</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
-const top=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.0.6</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
-function nav(){$('nav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
+const topBar=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.0.7</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
+function navBar(){$('nav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
 function setView(v){if(!user)return alert('Login first');view=v;form='';home();scrollTo(0,0)}
-function login(){view='home';nav();app.innerHTML=top()+holder()+team()+`<div class="card locked"><div class="logo" style="margin:0 auto">🔐</div><h2>Welcome</h2><p class="small">Apna code likho</p><input id="pin" type="password" inputmode="numeric" placeholder="Code" style="text-align:center;font-size:20px;letter-spacing:4px"><button onclick="check()">Login</button></div>`}
+function login(){view='home';navBar();app.innerHTML=topBar()+holder()+team()+`<div class="card locked"><div class="logo" style="margin:0 auto">🔐</div><h2>Welcome</h2><p class="small">Apna code likho</p><input id="pin" type="password" inputmode="numeric" placeholder="Code" style="text-align:center;font-size:20px;letter-spacing:4px"><button onclick="check()">Login</button></div>`}
 function check(){let p=$('pin').value.trim();if(p==='6827'){user={name:S.ownerName,owner:true};home();return}let s=staff.find(x=>x.active&&x.pin===p);if(s){user=s;home()}else alert('Wrong code')}
 const ensureDate=d=>{let c=cash.find(x=>x.date===d);if(!c){c={date:d};cash.push(c)}return c};
 const ensureToday=()=>{let c=ensureDate(today());if(c.opening==null)c.opening=openingToday()||0;return c};
@@ -177,7 +176,6 @@ function payComp(){ensureToday();let a=+$('payAmt').value||0;
   else{if(!sel)return alert('Select company');c=companies.find(x=>x.id===+sel);if(bill)c.due=(+c.due||0)+bill}
   if(a)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:a,date:today(),time:now(),ts:Date.now(),by:user.name});if(!a&&!bill)return alert('Write bill or payment')}
  save();form='';home()}
-const del=(arr,id)=>{if(confirm('Delete?')){window[arr]=window[arr].filter(e=>e.id!==id);save();home()}};
 function hisab(){let lc=S.lastOwnerClosing,from=hisabFrom||(lc?lc.date:today()),aft=(!hisabFrom&&lc)?mom(lc.date,lc.time,lc.ts):mom(from,'12:00 AM');
  let all=segs().filter(s=>mom(s.date,s.time)>aft),sg=all.filter(s=>s.type!=='farq'),fq=all.filter(s=>s.type==='farq');
  let exp=expenses.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0),comp=compPay.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0),out=ownerOut.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0);
@@ -294,7 +292,7 @@ function salaryCard(){if(user.owner||(!user.showHours&&!user.showSalary))return'
  return `<div class="card"><h3>My Salary</h3><div class="row"><span>Pay Date</span><b>${pc.pd} of every month</b></div><div class="row"><span>Pay Month</span><b>${pc.start} to ${pc.end}</b></div>
  ${user.showHours?`<div class="row"><span>Hours</span><b>${hTxt(hrs)}</b></div>`:''}
  ${user.showSalary?`<div class="row"><span>Salary Earned</span><b>${rs(Math.round(salCalc(user,pc.start.slice(0,7)).perHour*hrs))}</b></div>`:''}</div>`}
-function home(){nav();if(!user.owner&&!openS()){app.innerHTML=top()+holder()+team()+locked();return}
+function home(){navBar();if(!user.owner&&!openS()){app.innerHTML=topBar()+holder()+team()+locked();return}
  let rows=att.filter(a=>a.date===today()&&(user.owner||a.id===user.id)).map(a=>`<div class="row"><span><b>${a.name}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')||'<p class="small">No attendance today</p>';
  let open=user.owner?null:openS(),myH=user.owner?0:att.filter(a=>a.id===user.id&&a.date===today()).reduce((t,a)=>t+sessH(a),0);
  let head=`<div class="card"><div class="hr"><span>${av(user.name,myPhoto())}<b style="font-size:21px">${user.name}</b> <span class="badge">${user.owner?'Owner':'Staff'}</span><br><span class="small">${today()}</span></span>
@@ -302,7 +300,7 @@ function home(){nav();if(!user.owner&&!openS()){app.innerHTML=top()+holder()+tea
  ${user.owner?'':`<div class="two"><button onclick="mark('in')" ${open?'disabled':''}>Check In</button><button class="red" onclick="mark('out')" ${open?'':'disabled'}>Check Out</button></div>
  ${user.showHours?`<div class="hours">Today Hours: ${hTxt(myH)}</div>`:''}<p class="small">Location Check: ${S.locationOn?'ON - '+(S.radius||30)+' meter':'OFF'}</p>`}</div>`;
  let comp=companies.filter(c=>compRem(c)>0);
- app.innerHTML=top()+(view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():
+ app.innerHTML=topBar()+(view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():
   head+holder()+team()+forgotCard()+salaryCard()+meraHisab()+cashCards()+handCard()+
   (comp.length?`<div class="card"><h3>Credit Companies</h3>${comp.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(compRem(c))}</b></div>`).join('')}</div>`:'')+
   `<div class="card"><h3>Today Attendance</h3>${rows}</div>`)}
