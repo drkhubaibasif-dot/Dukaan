@@ -12,15 +12,18 @@
 #sync{margin-left:auto;font-size:11px;font-weight:800;padding:7px 11px;border-radius:20px;white-space:nowrap}
 .hr{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--m),#16c46a);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-right:9px;border:2px solid #fff;object-fit:cover;vertical-align:middle}
-.team{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center}.team .p{width:96px}
+.team{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center}.team .p{width:100px}
 .team img,.team .av{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid #fff;box-shadow:0 10px 22px rgba(14,159,78,.3)}
-.team b{display:block;font-size:14px}.team span{font-size:11px;color:#6b7c90}
+.team b{display:block;font-size:14px;margin-top:4px}.team span{font-size:11px;color:#6b7c90}
+.live{display:inline-block;background:#e11d2e;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 10px;border-radius:20px;box-shadow:0 4px 10px rgba(225,29,46,.4);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.lcontrol{display:inline-block;background:linear-gradient(135deg,#1d5fd1,#0e9f4e);color:#fff;font-size:9px;font-weight:900;letter-spacing:.5px;padding:3px 9px;border-radius:20px;margin-top:3px}
 .badge{background:var(--m);color:#fff;padding:5px 11px;border-radius:20px;font-weight:800;font-size:12px}
 button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:14px;background:linear-gradient(135deg,var(--m),#16c46a);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
 button:disabled{background:#d7dee6;color:#8a97a8}.blue{background:linear-gradient(135deg,#1d5fd1,#3b82f6)}.red{background:linear-gradient(135deg,#e11d2e,#f43f4e)}
 .gray{background:#eef2f6;color:#3c4c61}.dark{background:linear-gradient(135deg,#0b2a52,#16407c)}.orange{background:linear-gradient(135deg,#f97316,#fb923c)}.purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
 .del{width:auto;padding:4px 10px;font-size:12px;background:#e11d2e;border-radius:9px}
-input,select{width:100%;padding:12px;margin:5px 0;border:1.5px solid #dde6ee;border-radius:14px;font-size:15px;background:#fbfdff}
+input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1.5px solid #dde6ee;border-radius:14px;font-size:15px;background:#fbfdff;font-family:inherit}
 input[type=file]{background:#f0fdf4;border-style:dashed}input[type=checkbox]{width:23px;height:23px}input[type=range]{accent-color:var(--m);padding:0;border:0}
 h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#6b7c90;font-size:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #edf2f6}
@@ -36,7 +39,6 @@ h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#6b7c90;font-size:12px}
 .holder b{font-size:25px;line-height:1.25;display:block}
 .quote{margin:14px auto 2px;max-width:580px;font-size:18px;line-height:1.9;min-height:64px;transition:opacity .4s;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px}
 .quote small{display:block;font-size:12px;color:#d7e9ff;font-weight:700;line-height:1.5}
-.khata{display:inline-block;margin-top:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);font-size:13px;font-weight:700;padding:7px 14px;border-radius:20px}
 .nav{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 16px 36px rgba(18,45,35,.22);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:9px 4px;color:#7a8aa0;font-size:12px;z-index:10}
 .nav div{padding:5px 0;border-radius:15px;cursor:pointer;font-size:15px}.nav .on{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--m),#16c46a)}
 hr{border:0;border-top:1px solid #e8eff5;margin:12px 0}.locked{text-align:center;padding:26px 16px}.big{font-size:42px;font-weight:900;color:var(--m);margin:9px 0}
@@ -51,12 +53,13 @@ firebase.initializeApp({apiKey:"AIzaSyDdnt1sm0MHalllsXZxW6BLRDsA66QJu7A",authDom
 const db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(e=>{});
 const ref=db.collection('dukaan').doc('data'),SHOP={lat:31.1346265,lng:74.4469626},NT='madina-plus-khubaib-8x4k7m2p9q',app=document.getElementById('app');
 function notify(t,m){let x=t+' - '+m+' (#'+Date.now().toString().slice(-6)+')';try{fetch('https://ntfy.sh/'+NT,{method:'POST',body:x,keepalive:true}).catch(e=>{})}catch(e){}try{navigator.sendBeacon('https://ntfy.sh/'+NT,x)}catch(e){}try{new Image().src='https://ntfy.sh/'+NT+'/publish?message='+encodeURIComponent(x)}catch(e){}}
-const Q=[['اللہ تمہیں حکم دیتا ہے کہ امانتیں ان کے حقداروں تک پہنچاؤ','سورۃ النساء، آیت 58'],['جس نے دھوکا دیا، وہ ہم میں سے نہیں','صحیح مسلم'],['اللہ پسند کرتا ہے کہ جب تم میں سے کوئی کام کرے تو اسے خوب اچھی طرح کرے','طبرانی'],['بے شک اللہ احسان کرنے والوں کے ساتھ ہے','سورۃ العنکبوت، آیت 69'],['مزدور کو اس کی مزدوری اس کا پسینہ خشک ہونے سے پہلے دے دو','ابن ماجہ'],['سچا اور امانت دار تاجر نبیوں، صدیقوں اور شہیدوں کے ساتھ ہوگا','ترمذی'],['جس میں امانت نہیں، اس میں ایمان نہیں','مسند احمد'],['سچائی نیکی کی طرف لے جاتی ہے، اور نیکی جنت کی طرف','بخاری، مسلم'],['ناپ اور تول انصاف کے ساتھ پورا کرو','سورۃ ہود، آیت 85'],['آپس میں ایک دوسرے کا مال ناحق نہ کھاؤ','سورۃ البقرہ، آیت 188'],['سب سے بہتر کھانا وہ ہے جو انسان اپنے ہاتھ کی کمائی سے کھائے','بخاری'],['اللہ نے ہر چیز میں احسان کرنا لازم کیا ہے','صحیح مسلم'],['اللہ پاک ہے اور پاک ہی کو قبول کرتا ہے','صحیح مسلم'],['بے شک اللہ تمہیں دیکھ رہا ہے','سورۃ النساء، آیت 1']];
-let qi=Math.floor(Date.now()/10000)%Q.length;
-setInterval(()=>{qi=(qi+1)%Q.length;let e=document.getElementById('qb');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.innerHTML=Q[qi][0]+'<small>'+Q[qi][1]+'</small>';e.style.opacity=1},400)},10000);
+const DQ=[['اللہ تمہیں حکم دیتا ہے کہ امانتیں ان کے حقداروں تک پہنچاؤ','سورۃ النساء، آیت 58'],['جس نے دھوکا دیا، وہ ہم میں سے نہیں','صحیح مسلم'],['اللہ پسند کرتا ہے کہ جب تم میں سے کوئی کام کرے تو اسے خوب اچھی طرح کرے','طبرانی'],['بے شک اللہ احسان کرنے والوں کے ساتھ ہے','سورۃ العنکبوت، آیت 69'],['مزدور کو اس کی مزدوری اس کا پسینہ خشک ہونے سے پہلے دے دو','ابن ماجہ'],['سچا اور امانت دار تاجر نبیوں، صدیقوں اور شہیدوں کے ساتھ ہوگا','ترمذی'],['جس میں امانت نہیں، اس میں ایمان نہیں','مسند احمد'],['سچائی نیکی کی طرف لے جاتی ہے، اور نیکی جنت کی طرف','بخاری، مسلم'],['ناپ اور تول انصاف کے ساتھ پورا کرو','سورۃ ہود، آیت 85'],['آپس میں ایک دوسرے کا مال ناحق نہ کھاؤ','سورۃ البقرہ، آیت 188'],['سب سے بہتر کھانا وہ ہے جو انسان اپنے ہاتھ کی کمائی سے کھائے','بخاری'],['اللہ نے ہر چیز میں احسان کرنا لازم کیا ہے','صحیح مسلم'],['اللہ پاک ہے اور پاک ہی کو قبول کرتا ہے','صحیح مسلم'],['بے شک اللہ تمہیں دیکھ رہا ہے','سورۃ النساء، آیت 1']];
+const quotes=()=>(S.quotes&&S.quotes.length)?S.quotes:DQ;
+let qi=0;
+setInterval(()=>{let Q=quotes();qi=(qi+1)%Q.length;let e=document.getElementById('qb');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.innerHTML=Q[qi][0]+'<small>'+(Q[qi][1]||'')+'</small>';e.style.opacity=1},400)},10000);
 let staff=[{id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,monthlyOffs:4,payDate:1,showHours:true,showSalary:true,active:true},{id:2,name:'Ali Sher',pin:'2222',salary:11000,off:'None',dutyHours:12,monthlyOffs:0,payDate:15,showHours:true,showSalary:true,active:true}];
 let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],ownerOut=[],farqRecords=[];
-let S={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30,locationOn:true,lastOwnerClosing:null,lastLeft:{},holderId:null,forgottenClosed:{}},user=null,loaded=false;
+let S={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30,locationOn:true,lastOwnerClosing:null,lastLeft:{},holderId:null,forgottenClosed:{}},user=null,loaded=false,newPhoto='';
 let selMonth=new Date().toISOString().slice(0,7),selDate=new Date().toISOString().slice(0,10),selFrom=selDate,selTo=selDate,hisabFrom='',compType='credit',expType='other',form='',view='home',mode='week';
 let syncT='Sync checking',syncB='#fff4e5',syncC='#9a4b00';
 const $=id=>document.getElementById(id),fmt=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>fmt(new Date());
@@ -81,8 +84,9 @@ ref.onSnapshot({includeMetadataChanges:true},d=>{
 },e=>{});
 const myPhoto=()=>user.owner?(S.ownerPhoto||''):((staff.find(s=>s.id===user.id)||{}).photo||'');
 const av=(n,p,big)=>p?`<img class="av" src="${p}" style="${big?'width:84px;height:84px;margin:0 auto 8px;display:flex':''}">`:`<span class="av" style="${big?'width:84px;height:84px;font-size:30px;margin:0 auto 8px;display:flex':''}">${ini(n)}</span>`;
-function team(){let ps=[{name:S.ownerName,photo:S.ownerPhoto||'',role:'Owner'}].concat(staff.filter(s=>s.active).map(s=>({name:s.name,photo:s.photo||'',role:S.holderId===s.id?'Hisab ka khata in ke pas':'Staff'})));
- return `<div class="card"><h3 style="text-align:center">👥 Hamari Team</h3><div class="team">${ps.map(p=>`<div class="p">${p.photo?`<img src="${p.photo}">`:`<span class="av">${ini(p.name)}</span>`}<b>${p.name}</b><span>${p.role}</span></div>`).join('')}</div>${ps.some(p=>!p.photo)?'<p class="small" style="text-align:center">Jis ki tasveer nahi lagi, Settings se lagao</p>':''}</div>`}
+const isLive=id=>att.some(a=>a.id===id&&a.date===today()&&a.in&&!a.out);
+function team(){let ps=[{name:S.ownerName,photo:S.ownerPhoto||'',role:'Owner',id:0}].concat(staff.filter(s=>s.active).map(s=>({name:s.name,photo:s.photo||'',role:'Staff',id:s.id})));
+ return `<div class="card"><h3 style="text-align:center">👥 Hamari Team</h3><div class="team">${ps.map(p=>`<div class="p">${p.photo?`<img src="${p.photo}">`:`<span class="av">${ini(p.name)}</span>`}${p.id&&isLive(p.id)?'<span class="live">● LIVE</span>':''}${p.id&&S.holderId===p.id?'<br><span class="lcontrol">LIVE CONTROL</span>':''}<b>${p.name}</b><span>${p.role}</span></div>`).join('')}</div></div>`}
 let crop=null;
 function upPhoto(inp,target){let f=inp.files&&inp.files[0];inp.value='';if(!f)return;let img=new Image(),url=URL.createObjectURL(f);
  img.onload=()=>{let base=260/Math.min(img.width,img.height);
@@ -91,7 +95,7 @@ function upPhoto(inp,target){let f=inp.files&&inp.files[0];inp.value='';if(!f)re
   d.innerHTML=`<div class="cropBox"><h3>✂️ Tasveer Crop Karo</h3><p class="small">Ungli se tasveer idhar udhar karo, neeche wali patti se bari choti karo</p>
   <div class="cropFrame" id="cropFrame"><img id="cropImg" src="${url}"></div>
   <p class="small">Choti &nbsp; ⟷ &nbsp; Bari</p>
-  <input type="range" id="cropZoom" min="100" max="300" value="100" oninput="cropSetZoom(this.value)">
+  <input type="range" min="100" max="300" value="100" oninput="cropSetZoom(this.value)">
   <div class="two"><button class="gray" onclick="cropCancel()">Cancel</button><button onclick="cropSave()">Tasveer Lagao</button></div></div>`;
   document.body.appendChild(d);cropDraw();
   let fr=$('cropFrame'),drag=null;
@@ -109,15 +113,15 @@ function cropSave(){if(!crop)return;let sc=crop.base*crop.zoom,c=document.create
  c.getContext('2d').drawImage(crop.img,-crop.x/sc,-crop.y/sc,260/sc,260/sc,0,0,360,360);
  let data=c.toDataURL('image/jpeg',.8),target=crop.target;URL.revokeObjectURL(crop.url);crop=null;
  let d=$('cropBg');if(d)d.remove();
+ if(target==='new'){newPhoto=data;alert('Tasveer tayyar hai, ab Add Staff dabao');home();return}
  if(target==='me'&&user.owner)S.ownerPhoto=data;else{let id=target==='me'?user.id:+target,s2=staff.find(z=>z.id===id);if(s2)s2.photo=data}
  save();alert('Tasveer lag gayi');home()}
 function rmPhoto(t){if(!confirm('Tasveer hata dein?'))return;if(t==='me'&&user.owner)S.ownerPhoto='';else{let s=staff.find(z=>z.id===(t==='me'?user.id:+t));if(s)s.photo=''}save();home()}
-const holderName=()=>{let s=staff.find(x=>x.id===S.holderId);return s?s.name:''};
-function holder(){let line=!S.holderId?'Hisab ka khata abhi kisi ke pas nahi':(user&&!user.owner&&S.holderId===user.id)?'Hisab ka khata tumhare pas hai, pooch gachh tum se hogi':'Hisab ka khata ab '+holderName()+' ke pas hai';
- return `<div class="holder"><b>Welcome to<br>Madina Plus Medical Store</b><div class="quote" id="qb" dir="rtl">${Q[qi][0]}<small>${Q[qi][1]}</small></div><span class="khata">${line}</span></div>`}
+function holder(){let Q=quotes();if(qi>=Q.length)qi=0;
+ return `<div class="holder"><b>${S.welcome1||'Welcome to'}<br>${S.welcome2||'Madina Plus Medical Store'}</b>${S.showQuotes===false?'':`<div class="quote" id="qb" dir="rtl">${Q[qi][0]}<small>${Q[qi][1]||''}</small></div>`}</div>`}
 const canWrite=()=>user.owner||(S.allowStaffWrite&&S.holderId===user.id),canRecv=()=>user.owner||(S.allowStaffWrite&&(!S.holderId||S.holderId===user.id));
 function takePend(v){if(user.owner)return null;let h=handovers.filter(x=>x.received==null).sort((a,b)=>em(b)-em(a))[0];if(!h)return null;h.received=v;h.toId=user.id;h.toName=user.name;h.receiveTime=now();h.receiveTs=Date.now();return h}
-function claim(){let v=prompt('Paisay gin kar likho, kitna Cash hai?');if(v===null||v==='')return;let h=takePend(+v);S.holderId=user.id;save();notify('Cash Receive - '+user.name,rs(+v)+', '+now());alert('Hisab ka khata tumhare pas aa gaya'+(h?'\n'+h.fromName+' ka Handover bhi tumhare naam ho gaya':''));home()}
+function claim(){let v=prompt('Paisay gin kar likho, kitna Cash hai?');if(v===null||v==='')return;let h=takePend(+v);S.holderId=user.id;save();notify('Cash Receive - '+user.name,rs(+v)+', '+now());alert('Live Control tumhare pas aa gaya'+(h?'\n'+h.fromName+' ka Handover bhi tumhare naam ho gaya':''));home()}
 const openS=()=>user&&!user.owner?att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out):null;
 const pendOld=()=>user&&!user.owner?att.find(a=>a.id===user.id&&a.date<today()&&a.in&&!a.out):null;
 const pendOther=()=>user&&!user.owner?att.find(a=>a.id!==user.id&&a.date<today()&&a.in&&!a.out&&!S.forgottenClosed[a.key]):null;
@@ -168,7 +172,7 @@ function locked(){let o=pendOld();
   return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><div class="alert">Pehle Kal Ka Check-out Karo</div><p class="small">Check-in: ${o.date}, ${o.in}</p>${cl?`<p class="small">Balance dusra banda gin kar likh chuka hai${l?': '+rs(l.balance):''}</p>`:''}<p>Check-out kis time kiya tha?</p><input id="oldOut" type="time" value="22:30">${cl?'':`<p>Balance kitna chhora tha?</p><input id="oldBal" type="number" placeholder="Gin kar likho (Rs)">`}<button class="red" onclick="confirmOld()">Check-out Confirm Karo</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
  let l=S.lastLeft[user.id];if(!l){let h=handovers.filter(x=>x.fromId===user.id).sort((a,b)=>em(b)-em(a))[0];if(h)l={balance:+h.given,date:h.date,time:h.time}}
  return `<div class="card locked">${av(user.name,myPhoto(),1)}<b style="font-size:20px">${user.name}</b><h3>Aap Check-in nahi hain</h3>${l?`<p class="small">Last Check-out: ${l.date} ${l.time}</p><p>Last Balance Chhora:</p><div class="big">${rs(l.balance)}</div>`:''}<button onclick="mark('in')">CHECK-IN</button><button class="gray" onclick="user=null;login()">Logout</button></div>`}
-const topBar=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.0.8</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
+const topBar=()=>`<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 3.0.9</p></div><span id="sync" style="background:${syncB};color:${syncC}">${syncT}</span></div>`;
 function navBar(){$('nav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
 function setView(v){if(!user)return alert('Login first');view=v;form='';home();scrollTo(0,0)}
 function login(){view='home';navBar();app.innerHTML=topBar()+holder()+team()+`<div class="card locked"><div class="logo" style="margin:0 auto">🔐</div><h2>Welcome</h2><p class="small">Apna code likho</p><input id="pin" type="password" inputmode="numeric" placeholder="Code" style="text-align:center;font-size:20px;letter-spacing:4px"><button onclick="check()">Login</button></div>`}
@@ -231,7 +235,7 @@ function showFarq(exp){let el=$('counted');if(!el.value||exp===null){$('farqLine
 function hisabClose(exp){let el=$('counted');if(el.value==='')return alert('Count cash and write');if(!confirm('Do Closing?'))return;ownerClose(+el.value,exp);alert('Closing done');home()}
 function handCard(){let list=handovers.filter(h=>h.date===today()),pend=handovers.filter(h=>!user.owner&&h.received==null);
  return `<div class="card"><h3>Shift Handover</h3>
- ${pend.map(h=>`<div class="alert">${h.fromName} gave ${rs(h.given)}. Jo pehle Receive kare, khata us ke pas. Count together</div><div class="inline"><input id="recv${h.id}" type="number" placeholder="Received"><button class="orange" onclick="recvHand(${h.id})">Receive</button></div>`).join('')}
+ ${pend.map(h=>`<div class="alert">${h.fromName} gave ${rs(h.given)}. Jo pehle Receive kare, Live Control us ke pas. Count together</div><div class="inline"><input id="recv${h.id}" type="number" placeholder="Received"><button class="orange" onclick="recvHand(${h.id})">Receive</button></div>`).join('')}
  ${list.map(h=>`<div class="row"><span><b>${h.fromName}</b> → <b>${h.toName||'Waiting'}</b><br><span class="small">${h.date} ${h.time}</span></span><b>${rs(h.given)}</b></div><p class="small">Received: ${h.received==null?'Pending':rs(h.received)}${h.received!=null&&+h.received!==+h.given?' | Difference: '+rs(h.received-h.given):''}</p>`).join('')}
  ${canWrite()&&!user.owner?`<input id="handAmt" type="number" placeholder="Cash (Rs)"><button class="orange" onclick="giveHand()">Give Handover - Sare Bando Ko Bhejo</button>`:''}</div>`}
 function cashCards(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())||{},rt=c.openingReceived!=null&&(!lc||mom(today(),c.openingTime,c.openingTs)>mom(lc.date,lc.time,lc.ts));
@@ -253,7 +257,7 @@ function cashCards(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())|
  ${pp.map(p=>`<div class="row"><span>${p.name}<br><span class="small">${p.by} ${p.time}</span> ${user.owner?`<button class="del" onclick="compPay=compPay.filter(x=>x.id!==${p.id});save();home()">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
  ${user.owner||visOut.length?`<div class="row"><span>Total Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(outT)}</b></div>${visOut.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.by} shift ${e.time}</span></span><b style="color:#7c3aed">- ${rs(e.amount)}</b></div>`).join('')}`:''}
  <div class="rem" style="${rem<0?'background:linear-gradient(135deg,#b91c1c,#f43f4e)':''}"><span>Balance Now</span><b>${rs(rem)}</b></div></div>`;
- if(!canWrite()){if(!user.owner&&!pendOther()&&!S.holderId)return daily+`<div class="card"><div class="alert">Hisab ka khata kisi ke pas nahi. Gin kar Receive karo</div><button class="orange" onclick="claim()">Cash Receive Karo</button></div>`;return daily}
+ if(!canWrite()){if(!user.owner&&!pendOther()&&!S.holderId)return daily+`<div class="card"><div class="alert">Live Control kisi ke pas nahi. Gin kar Receive karo</div><button class="orange" onclick="claim()">Cash Receive Karo</button></div>`;return daily}
  let tiles=`<div class="three"><div class="tile" onclick="form=form==='exp'?'':'exp';home()">🧾<b>Expense</b><span style="color:#dc2626;font-size:14px;font-weight:800">${rs(expT)}</span></div>
  <div class="tile" onclick="form=form==='comp'?'':'comp';home()">🏢<b>Company Payment</b><span style="color:#dc2626;font-size:14px;font-weight:800">${rs(comp)}</span></div>
  ${user.owner?`<div class="tile" onclick="form=form==='close'?'':'close';home()">💰<b>Closing Balance</b><span style="font-size:14px;font-weight:800">${rs(c.closing!=null?c.closing:rem)}</span></div>`:`<div class="tile">💰<b>Closing</b><span style="font-size:14px;font-weight:800">${lc?rs(lc.amount):'Owner Only'}</span></div>`}</div>
@@ -291,8 +295,25 @@ function recordsView(){let rows=att.filter(a=>user.owner||a.id===user.id).sort((
  <div class="card"><h3>Difference Record</h3>${farqs().slice().reverse().slice(0,30).map(farqBox).join('')||'<p class="small">No difference</p>'}</div>
  <div class="card"><h3>Sale by Worker</h3>${segs().filter(s=>s.type!=='farq').slice().reverse().slice(0,30).map(saleBox).join('')}</div>
  <div class="card"><h3>Attendance</h3>${rows.map(a=>`<div class="row"><span><b>${a.name}</b><br><span class="small">${a.date}</span></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')}</div>`}
+function bannerCard(){let Q=quotes();
+ return `<div class="card"><h3>🖼️ Welcome Patti Control</h3>
+ <p class="small">Pehli line</p><input id="w1" value="${S.welcome1||'Welcome to'}">
+ <p class="small">Dusri line</p><input id="w2" value="${S.welcome2||'Madina Plus Medical Store'}">
+ <button class="blue" onclick="S.welcome1=$('w1').value;S.welcome2=$('w2').value;save();alert('Welcome badal gaya');home()">Welcome Save Karo</button>
+ <div class="row"><span>Ayat / Hadees dikhao</span><input type="checkbox" ${S.showQuotes===false?'':'checked'} onchange="S.showQuotes=this.checked;save();home()"></div>
+ <hr><h3>Nayi Ayat / Hadees Add Karo</h3>
+ <textarea id="nQuote" rows="2" placeholder="Ayat ya Hadees yahan likho"></textarea>
+ <input id="nRef" placeholder="Hawala, jese: Bukhari, Muslim">
+ <button onclick="addQuote()">Add Karo</button>
+ <hr><p class="small"><b>Abhi ye chal rahi hain (${Q.length})</b></p>
+ ${Q.map((q,i)=>`<div class="row"><span dir="rtl" style="text-align:right">${q[0]}<br><span class="small">${q[1]||''}</span></span><button class="del" onclick="delQuote(${i})">Delete</button></div>`).join('')}
+ <button class="gray" onclick="if(confirm('Purani wali 14 wapas le aun?')){S.quotes=null;qi=0;save();home()}">Purani 14 Wapas Lao</button></div>`}
+function addQuote(){let t=$('nQuote').value.trim();if(!t)return alert('Pehle Ayat ya Hadees likho');
+ if(!S.quotes||!S.quotes.length)S.quotes=DQ.slice();S.quotes.push([t,$('nRef').value.trim()]);save();alert('Add ho gayi, patti me chalegi');home()}
+function delQuote(i){if(!confirm('Ye hata dun?'))return;if(!S.quotes||!S.quotes.length)S.quotes=DQ.slice();
+ S.quotes.splice(i,1);qi=0;save();home()}
 function settingsView(){let owner='';
- if(user.owner)owner=`<div class="card"><h3>Owner Control</h3><input id="ownerName" value="${S.ownerName}"><button class="blue" onclick="S.ownerName=$('ownerName').value.trim()||'M KHUBAIB ASIF';user.name=S.ownerName;save();home()">Save My Name</button>
+ if(user.owner)owner=bannerCard()+`<div class="card"><h3>Owner Control</h3><input id="ownerName" value="${S.ownerName}"><button class="blue" onclick="S.ownerName=$('ownerName').value.trim()||'M KHUBAIB ASIF';user.name=S.ownerName;save();home()">Save My Name</button>
  <hr><button class="${S.locationOn?'red':'blue'}" onclick="S.locationOn=!S.locationOn;save();home()">Location Check: ${S.locationOn?'ON':'OFF'}</button>
  <div class="inline"><input id="radius" type="number" value="${S.radius||30}"><button class="orange" onclick="S.radius=+$('radius').value||30;save();home()">Save Meter</button></div>
  <button class="${S.allowStaffWrite?'red':'blue'}" onclick="S.allowStaffWrite=!S.allowStaffWrite;save();home()">Allow Staff Writing: ${S.allowStaffWrite?'ON':'OFF'}</button>
@@ -307,11 +328,18 @@ function settingsView(){let owner='';
  <div class="row"><span>Show Hours</span><input type="checkbox" id="sh${s.id}" ${s.showHours?'checked':''}></div>
  <div class="row"><span>Show Salary</span><input type="checkbox" id="ss${s.id}" ${s.showSalary?'checked':''}></div>
  <button class="blue" onclick="editStaff(${s.id})">Save Changes</button><button class="gray" onclick="let s=staff.find(x=>x.id===${s.id});s.active=!s.active;save();home()">${s.active?'Disable':'Enable'}</button><hr>`).join('')}
- <h3>Add New Staff</h3><input id="nName" placeholder="Name"><input id="nPin" placeholder="Code"><input id="nSal" placeholder="Salary">
- <button class="blue" onclick="if(!$('nName').value||!$('nPin').value)alert('Name and code');else{staff.push({id:Date.now(),name:$('nName').value,pin:$('nPin').value,salary:+$('nSal').value||0,payDate:1,dutyHours:12,monthlyOffs:4,showHours:true,showSalary:true,active:true});save();home()}">Add Staff</button></div>`;
+ <h3>Add New Staff</h3>
+ <div style="text-align:center">${newPhoto?`<img class="av" src="${newPhoto}" style="width:84px;height:84px;margin:0 auto 8px;display:flex">`:'<p class="small">Naye bande ki tasveer pehle yahan se lagao</p>'}</div>
+ <p class="small">📷 Naye Staff ki Tasveer</p><input type="file" accept="image/*" onchange="upPhoto(this,'new')">
+ <input id="nName" placeholder="Name"><input id="nPin" placeholder="Code"><input id="nSal" placeholder="Salary">
+ <input id="nPd" placeholder="Pay Date"><input id="nDuty" placeholder="Duty Hours"><input id="nOffs" placeholder="Monthly Offs">
+ <button class="blue" onclick="addStaff()">Add Staff</button></div>`;
  return `<div class="card" style="text-align:center"><h3>📷 Meri Tasveer</h3>${av(user.name,myPhoto(),1)}<input type="file" accept="image/*" onchange="upPhoto(this,'me')">${myPhoto()?`<button class="gray" onclick="rmPhoto('me')">Tasveer Hatao</button>`:''}</div>
  <div class="card"><h3>Settings</h3><div class="row"><span>Sync</span><b>${syncT}</b></div><div class="row"><span>Login</span><b>${user.name}</b></div>
  <button class="gray" onclick="user=null;login()">Logout</button></div>${owner}`}
+function addStaff(){if(!$('nName').value.trim()||!$('nPin').value.trim())return alert('Name and code likho');
+ staff.push({id:Date.now(),name:$('nName').value.trim(),pin:$('nPin').value.trim(),salary:+$('nSal').value||0,payDate:+$('nPd').value||1,dutyHours:+$('nDuty').value||12,monthlyOffs:+$('nOffs').value||0,photo:newPhoto||'',showHours:true,showSalary:true,active:true});
+ newPhoto='';save();alert('Naya staff add ho gaya');home()}
 function resetAll(){if(!confirm('SARA HISAB ZERO kar dein?'))return;if(prompt('ZERO likho')!=='ZERO')return alert('Cancel');
  att=[];cash=[];companies=[];compPay=[];expenses=[];handovers=[];ownerOut=[];farqRecords=[];S.lastOwnerClosing=null;S.lastLeft={};S.holderId=null;S.forgottenClosed={};save();alert('SAB ZERO ho gaya');home()}
 function editStaff(id){let s=staff.find(x=>x.id===id);s.pin=$('pin'+id).value.trim();s.salary=+$('sal'+id).value||0;s.payDate=Math.min(28,Math.max(1,+$('pd'+id).value||1));
@@ -334,7 +362,7 @@ function home(){navBar();if(!user.owner&&!openS()){app.innerHTML=topBar()+holder
   `<div class="card"><h3>Today Attendance</h3>${rows}</div>`)}
 function doMark(type,d){let t=now();
  if(type==='out'){let o=openS();if(!o)return alert('Check In first');
-  if(S.holderId===user.id){let v=prompt('Hisab ka khata tumhare pas hai.\nPaisay gin kar likho, kitna Balance chhor rahe ho?');
+  if(S.holderId===user.id){let v=prompt('Live Control tumhare pas hai.\nPaisay gin kar likho, kitna Balance chhor rahe ho?');
    if(v===null||v==='')return alert('Balance likhe baghair Check-out nahi hoga');
    if(!confirm('Gin kar likha hai? Balance '+rs(+v)))return;
    handovers.push({id:Date.now(),date:today(),fromId:user.id,fromName:user.name,toId:null,toName:'',given:+v,received:null,time:t,ts:Date.now()});
