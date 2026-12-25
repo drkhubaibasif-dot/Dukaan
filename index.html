@@ -87,11 +87,20 @@ function holderCard(){
 }
 function canWrite(){return user.owner||(settings.allowStaffWrite&&settings.holderId===user.id)}
 function canReceiveCash(){return user.owner||(settings.allowStaffWrite&&(!settings.holderId||settings.holderId===user.id))}
+function takePendingHandover(v){
+ if(user.owner)return null;
+ let h=handovers.filter(x=>x.received==null&&x.fromId!==user.id).sort((a,b)=>entryMoment(b)-entryMoment(a))[0];
+ if(!h)return null;
+ h.received=v;h.toId=user.id;h.toName=user.name;h.receivedBy=user.name;h.receiveTime=now();h.receiveTs=Date.now();
+ return h;
+}
 function claimCash(){
  if(settings.holderId)return alert('Hisab ka khata '+holderName()+' ke pas hai');
  let v=prompt('Paisay gin kar likho, kitna Cash hai?');if(v===null||v==='')return;
- settings.holderId=user.id;save();notify('Cash Receive - '+user.name,rs(+v)+', khata us ke pas, '+now());
- alert('Hisab ka khata tumhare pas aa gaya');home();
+ let h=takePendingHandover(+v);
+ settings.holderId=user.id;save();
+ notify('Cash Receive - '+user.name,rs(+v)+(h?', '+h.fromName+' ka Handover bhi usi ke pas chala gaya':', khata us ke pas')+', '+now());
+ alert('Hisab ka khata tumhare pas aa gaya'+(h?'\n'+h.fromName+' ka Handover bhi tumhare naam ho gaya':''));home();
 }
 function openSession(){return user&&!user.owner?att.find(a=>a.id===user.id&&a.date===today()&&a.in&&!a.out):null}
 function pendingOld(){return user&&!user.owner?att.find(a=>a.id===user.id&&a.date<today()&&a.in&&!a.out):null}
@@ -228,7 +237,7 @@ function lockedCard(){
  <button onclick="mark('in')">CHECK-IN</button>
  <button class="gray" onclick="user=null;login()">Logout</button></div>`;
 }
-function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.9.7</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
+function topBar(){return `<div class="top"><div class="logo">🏪</div><div><h1>Shop Manager</h1><p>Madina Plus Medical Store - Version 2.9.8</p></div><span id="syncBadge" style="background:${syncBg};color:${syncColor}">${syncText}</span></div>`}
 function renderNav(){document.getElementById('bottomNav').innerHTML=[['home','⌂','Home'],['records','▤','Records'],['report','▥','Report'],['settings','⚙','Settings']].map(i=>`<div class="${view===i[0]?'on':''}" onclick="setView('${i[0]}')">${i[1]}<br>${i[2]}</div>`).join('')}
 function setView(v){if(!user)return alert('Login first');view=v;activeForm='';home();scrollTo(0,0)}
 function login(){view='home';renderNav();applyLook();app.innerHTML=topBar()+`<div class="card"><h2>Login</h2><p class="small">Enter your code</p><input id="pin" type="password" inputmode="numeric" placeholder="Code"><button onclick="check()">Login</button></div>`}
@@ -248,11 +257,12 @@ function ensureToday(){let c=ensureDate(today());if(c.opening==null)c.opening=op
 function setOpening(){ensureToday().opening=+document.getElementById('firstOpening').value||0;save();home()}
 function receiveOpening(){if(!canReceiveCash())return alert('Hisab ka khata '+holderName()+' ke pas hai');let c=ensureToday(),el=document.getElementById('openingReceived');if(el.value==='')return alert('Count cash and write');let v=+el.value,lc=settings.lastOwnerClosing;
  if(lc&&v!==+lc.amount&&!confirm('Closing was '+rs(lc.amount)+', you are writing '+rs(v)+'. Count again. Save anyway?'))return;
+ let h=takePendingHandover(v);
  c.openingReceived=v;c.openingBy=user.name;c.openingById=user.id||0;c.openingTime=now();c.openingTs=Date.now();settings.holderId=user.id;save();
  if(lc)notify((v!==+lc.amount?'Difference':'Receive')+' - '+user.name,'Closing '+rs(lc.amount)+', Received '+rs(v)+', Difference '+rs(v-lc.amount)+', '+now());
- else notify('Receive - '+user.name,'Received '+rs(v)+', '+now());
+ else notify('Receive - '+user.name,'Received '+rs(v)+(h?', '+h.fromName+' ka Handover bhi usi ke pas':'')+', '+now());
  home()}
-function saveMorningCash(){if(!canReceiveCash())return alert('Hisab ka khata '+holderName()+' ke pas hai');let el=document.getElementById('morningCash');if(el.value==='')return alert('Count cash and write');let v=+el.value,yc=ensureDate(yesterday());if(yc.closing==null){yc.closing=v;yc.closingBy=user.name;yc.closingTime=now();yc.closingTs=Date.now()}let c=ensureToday();c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingTime=now();c.openingTs=Date.now();settings.holderId=user.id;save();home()}
+function saveMorningCash(){if(!canReceiveCash())return alert('Hisab ka khata '+holderName()+' ke pas hai');let el=document.getElementById('morningCash');if(el.value==='')return alert('Count cash and write');let v=+el.value;takePendingHandover(v);let yc=ensureDate(yesterday());if(yc.closing==null){yc.closing=v;yc.closingBy=user.name;yc.closingTime=now();yc.closingTs=Date.now()}let c=ensureToday();c.opening=v;c.openingReceived=v;c.openingBy=user.name;c.openingTime=now();c.openingTs=Date.now();settings.holderId=user.id;save();home()}
 function savePastClosing(){let d=document.getElementById('pastDate').value,el=document.getElementById('pastClosing');if(!d||d>=today()||el.value==='')return alert('Write past date and cash');let c=ensureDate(d);c.closing=+el.value;c.closingBy=user.name;c.closingTime=now();c.closingTs=Date.now();let n=new Date(d+'T12:00:00');n.setDate(n.getDate()+1);ensureDate(fmt(n)).opening=+el.value;save();activeForm='';home()}
 function ownerClosing(counted,expected){let c=ensureToday();c.closing=counted;c.closingBy=user.name;c.closingTime=now();c.closingTs=Date.now();ensureDate(tomorrow()).opening=counted;if(expected!=null&&counted!==expected)farqRecords.push({id:Date.now(),date:today(),time:now(),ts:Date.now(),expected,counted,farq:counted-expected,by:user.name});settings.lastOwnerClosing={date:today(),time:now(),ts:Date.now(),amount:counted,by:user.name};settings.holderId=null;hisabFrom='';save()}
 function setClosing(){let el=document.getElementById('closingInput');if(el.value==='')return alert('Count cash and write');ownerClosing(+el.value,null);alert('Closing done, old account cleared');activeForm='';home()}
