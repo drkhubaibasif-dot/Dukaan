@@ -1,79 +1,72 @@
-ٹھیک ہے، چار ٹکڑے والا کام چھوڑو، وہ واقعی الجھن والا ہے۔
-
-حل یہ نکالا ہے، میں فائل کی لکھائی تنگ کر کے چھوٹی کر دیتا ہوں، **کوئی چیز نہیں نکالوں گا**، سارا کچھ رہے گا، بس فائل اتنی چھوٹی ہو جائے گی کہ ایک ہی ٹکڑے میں Copy ہو جائے، جیسے پہلے ہوتی تھی۔
-
-یہ لو ایک ہی Code میں، **Version 3.4.1**:
-
-```html
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shop Manager</title><link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--m:#;--bg:#;--top:linear-gradient(135deg,#,#,#);--hold:linear-gradient(135deg,#,# 55%,#)}*{box-sizing:border-box}body{font-family:system-ui,Arial;background:linear-gradient(180deg,#,var(--bg));margin:0;padding:10px 10px 92px;color:#}
+:root{--m:#0e9f4e;--bg:#eef4f1;--top:linear-gradient(135deg,#0b3d2e,#0e9f4e,#16c46a);--hold:linear-gradient(135deg,#0b2a52,#1d5fd1 55%,#0e9f4e)}*{box-sizing:border-box}body{font-family:system-ui,Arial;background:linear-gradient(180deg,#f4faf6,var(--bg));margin:0;padding:10px 10px 92px;color:#12233a}
 .card{background:#fff;border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 10px 28px rgba(18,45,35,.1)}
 .top{display:flex;align-items:center;gap:11px;background:var(--top);color:#fff;border-radius:22px;padding:14px 16px}
 .logo{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px}
 .top h1{margin:0;font-size:23px}.top p{margin:2px 0 0;color:#fffc;font-size:12px}
 #sync{margin-left:auto;font-size:11px;font-weight:800;padding:7px 11px;border-radius:20px;white-space:nowrap}
 .hr{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--m),#);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-right:9px;border:2px solid #fff;object-fit:cover;vertical-align:middle}
-.team{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center}.team.p{width:100px}
-.team img,.team.av{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid #fff;box-shadow:0 10px 22px rgba(14,159,78,.3)}
-.team b{display:block;font-size:14px;margin-top:4px}.team span{font-size:11px;color:#}
-.team.live{display:inline-block;background:#;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 10px;border-radius:20px;animation:p 1.2s infinite}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--m),#16c46a);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-right:9px;border:2px solid #fff;object-fit:cover;vertical-align:middle}
+.team{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center}.team .p{width:100px}
+.team img,.team .av{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid #fff;box-shadow:0 10px 22px rgba(14,159,78,.3)}
+.team b{display:block;font-size:14px;margin-top:4px}.team span{font-size:11px;color:#6b7c90}
+.team .live{display:inline-block;background:#e11d2e;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 10px;border-radius:20px;animation:p 1.2s infinite}
 @keyframes p{50%{opacity:.55}}
-.team.lcontrol{display:inline-block;background:linear-gradient(135deg,#,#);color:#fff;font-size:9px;font-weight:900;padding:3px 9px;border-radius:20px;margin-top:3px}
+.team .lcontrol{display:inline-block;background:linear-gradient(135deg,#1d5fd1,#0e9f4e);color:#fff;font-size:9px;font-weight:900;padding:3px 9px;border-radius:20px;margin-top:3px}
 .badge{background:var(--m);color:#fff;padding:5px 11px;border-radius:20px;font-weight:800;font-size:12px}
-button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:14px;background:linear-gradient(135deg,var(--m),#);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
-button:disabled{background:#;color:#}.blue{background:linear-gradient(135deg,#,#)}.red{background:linear-gradient(135deg,#,#)}
-.gray{background:#;color:#}.dark{background:linear-gradient(135deg,#,#)}.orange{background:linear-gradient(135deg,#,#)}.purple{background:linear-gradient(135deg,#,#)}
-.del{width:auto;padding:4px 10px;font-size:12px;background:#;border-radius:9px}
-input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1.5px solid #;border-radius:14px;font-size:15px;background:#fbfdff;font-family:inherit}
-input[type=file]{background:#;border-style:dashed}input[type=checkbox]{width:23px;height:23px}input[type=range]{accent-color:var(--m);padding:0;border:0}input[type=color]{height:50px;padding:4px}
-.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:9px 0}.swatch{height:44px;border-radius:13px;border:3px solid #fff;box-shadow:0 5px 12px #0002;cursor:pointer}.swatch.on{border-color:#}
-.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0}.theme{border:3px solid #;border-radius:18px;padding:12px;cursor:pointer;text-align:center}.theme.on{border-color:#}.theme.bar{height:38px;border-radius:12px;margin-bottom:7px}
-h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#;font-size:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #}
-.open{background:#;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.open b{font-size:25px;color:#}
-.rem{background:linear-gradient(135deg,#,#);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.rem b{font-size:25px}
-.alert{background:#;border:1px solid #;color:#;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:700;font-size:13px}
-.sale{background:#;border:1px solid #;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
-.farq{background:#;border:1px solid #fecaca;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
+button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:14px;background:linear-gradient(135deg,var(--m),#16c46a);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+button:disabled{background:#d7dee6;color:#8a97a8}.blue{background:linear-gradient(135deg,#1d5fd1,#3b82f6)}.red{background:linear-gradient(135deg,#e11d2e,#f43f4e)}
+.gray{background:#eef2f6;color:#3c4c61}.dark{background:linear-gradient(135deg,#0b2a52,#16407c)}.orange{background:linear-gradient(135deg,#f97316,#fb923c)}.purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.del{width:auto;padding:4px 10px;font-size:12px;background:#e11d2e;border-radius:9px}
+input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1.5px solid #dde6ee;border-radius:14px;font-size:15px;background:#fbfdff;font-family:inherit}
+input[type=file]{background:#f0fdf4;border-style:dashed}input[type=checkbox]{width:23px;height:23px}input[type=range]{accent-color:var(--m);padding:0;border:0}input[type=color]{height:50px;padding:4px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:9px 0}.swatch{height:44px;border-radius:13px;border:3px solid #fff;box-shadow:0 5px 12px #0002;cursor:pointer}.swatch.on{border-color:#12233a}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0}.theme{border:3px solid #e6eef4;border-radius:18px;padding:12px;cursor:pointer;text-align:center}.theme.on{border-color:#12233a}.theme .bar{height:38px;border-radius:12px;margin-bottom:7px}
+h2{margin:4px 0}h3{margin:4px 0 8px}.small{color:#6b7c90;font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #edf2f6}
+.open{background:#e3efff;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.open b{font-size:25px;color:#12366e}
+.rem{background:linear-gradient(135deg,#0b7a3c,#16c46a);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}.rem b{font-size:25px}
+.alert{background:#fff4e0;border:1px solid #ffd8a8;color:#8a4500;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:700;font-size:13px}
+.sale{background:#e6f9ec;border:1px solid #b6e8c6;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
+.farq{background:#fff0f0;border:1px solid #fecaca;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:700}
 .inline{display:grid;grid-template-columns:1fr 125px;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tile{background:#fff;border:1px solid #;border-radius:18px;padding:13px 5px;text-align:center;font-size:21px;cursor:pointer}.tile b{display:block;font-size:13px;margin:4px 0}
-.hours{background:#;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:800;color:#}
+.tile{background:#fff;border:1px solid #e6eef4;border-radius:18px;padding:13px 5px;text-align:center;font-size:21px;cursor:pointer}.tile b{display:block;font-size:13px;margin:4px 0}
+.hours{background:#e6f9ec;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:800;color:#0b6b34}
 .holder{background:var(--hold);color:#fff;border-radius:22px;padding:20px 16px;margin:10px 0;text-align:center;box-shadow:0 16px 34px rgba(18,60,120,.35)}
 .holder b{font-size:25px;line-height:1.25;display:block}
-.quote{margin:14px auto 2px;max-width:580px;font-size:18px;line-height:1.9;min-height:64px;transition:opacity.4s;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px}
-.quote small{display:block;font-size:12px;color:#;font-weight:700}
-.nav{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 16px 36px rgba(18,45,35,.22);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:9px 4px;color:#;font-size:12px;z-index:10}
-.nav div{padding:5px 0;border-radius:15px;cursor:pointer;font-size:15px}.nav.on{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--m),#)}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 3px;border-bottom:1px solid #;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#}
-hr{border:0;border-top:1px solid #;margin:12px 0}.locked{text-align:center;padding:26px 16px}.big{font-size:42px;font-weight:900;color:var(--m);margin:9px 0}
+.quote{margin:14px auto 2px;max-width:580px;font-size:18px;line-height:1.9;min-height:64px;transition:opacity .4s;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px}
+.quote small{display:block;font-size:12px;color:#d7e9ff;font-weight:700}
+.nav{position:fixed;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 16px 36px rgba(18,45,35,.22);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:9px 4px;color:#7a8aa0;font-size:12px;z-index:10}
+.nav div{padding:5px 0;border-radius:15px;cursor:pointer;font-size:15px}.nav .on{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--m),#16c46a)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 3px;border-bottom:1px solid #edf2f6;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#6b7c90}
+hr{border:0;border-top:1px solid #e8eff5;margin:12px 0}.locked{text-align:center;padding:26px 16px}.big{font-size:42px;font-weight:900;color:var(--m);margin:9px 0}
 .cropBg{position:fixed;inset:0;background:rgba(10,25,20,.88);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px}
 .cropBox{background:#fff;border-radius:24px;padding:18px;width:100%;max-width:360px;text-align:center}
-.cropFrame{width:260px;height:260px;border-radius:50%;overflow:hidden;margin:12px auto;position:relative;background:#;border:4px solid var(--m);touch-action:none}
+.cropFrame{width:260px;height:260px;border-radius:50%;overflow:hidden;margin:12px auto;position:relative;background:#eef2f6;border:4px solid var(--m);touch-action:none}
 .cropFrame img{position:absolute;left:0;top:0;max-width:none;pointer-events:none}
-body[data-t=neela]{padding:0 0 84px}body[data-t=neela].card,body[data-t=neela].top,body[data-t=neela].holder{border-radius:0;margin:0 0 8px}
-body[data-t=neela] button,body[data-t=neela] input,body[data-t=neela] select,body[data-t=neela].tile,body[data-t=neela].open,body[data-t=neela].rem{border-radius:6px}
-body[data-t=neela].nav{left:0;right:0;bottom:0;border-radius:0}body[data-t=neela].nav div{border-radius:0}body[data-t=neela].team img,body[data-t=neela].team.av{border-radius:18px}
-body[data-t=jamni].card{border-radius:34px;padding:20px}body[data-t=jamni].top,body[data-t=jamni].holder{border-radius:38px}
-body[data-t=jamni] button,body[data-t=jamni] input,body[data-t=jamni] select,body[data-t=jamni] textarea,body[data-t=jamni].open,body[data-t=jamni].rem,body[data-t=jamni].tile{border-radius:30px}
-body[data-t=jamni].nav{border-radius:40px;left:24px;right:24px}body[data-t=jamni] h3{text-align:center}
-body[data-t=narangi]{padding:6px 6px 76px;font-size:14px}body[data-t=narangi].card{border-radius:12px;padding:9px;margin:6px 0}
-body[data-t=narangi].top{border-radius:12px;padding:9px 12px}body[data-t=narangi].top h1{font-size:18px}
-body[data-t=narangi].holder{border-radius:12px;padding:10px;margin:6px 0}body[data-t=narangi].holder b{font-size:18px}
-body[data-t=narangi].quote{font-size:15px;min-height:0;padding:7px 10px}body[data-t=narangi] button{padding:9px;border-radius:10px}
-body[data-t=narangi] input,body[data-t=narangi] select{padding:9px;border-radius:10px}body[data-t=narangi].team img,body[data-t=narangi].team.av{width:58px;height:58px}
-body[data-t=narangi].nav{left:6px;right:6px;bottom:6px;border-radius:14px;padding:5px 2px}body[data-t=narangi].open b,body[data-t=narangi].rem b{font-size:19px}
-body[data-t=kala]{background:#;color:#}body[data-t=kala].card{background:#;color:#}
-body[data-t=kala].small{color:#}body[data-t=kala].row,body[data-t=kala] td{border-bottom-color:#292524}
-body[data-t=kala] input,body[data-t=kala] select,body[data-t=kala] textarea{background:#292524;color:#;border-color:#}
-body[data-t=kala].tile{background:#;border-color:#292524;color:#}body[data-t=kala].nav{background:#;color:#}
-body[data-t=kala].gray{background:#292524;color:#}body[data-t=kala].open{background:#292524}body[data-t=kala].open b{color:#}
-body[data-t=kala].theme{border-color:#}body[data-t=kala] hr{border-top-color:#292524}
+body[data-t=neela]{padding:0 0 84px}body[data-t=neela] .card,body[data-t=neela] .top,body[data-t=neela] .holder{border-radius:0;margin:0 0 8px}
+body[data-t=neela] button,body[data-t=neela] input,body[data-t=neela] select,body[data-t=neela] .tile,body[data-t=neela] .open,body[data-t=neela] .rem{border-radius:6px}
+body[data-t=neela] .nav{left:0;right:0;bottom:0;border-radius:0}body[data-t=neela] .nav div{border-radius:0}body[data-t=neela] .team img,body[data-t=neela] .team .av{border-radius:18px}
+body[data-t=jamni] .card{border-radius:34px;padding:20px}body[data-t=jamni] .top,body[data-t=jamni] .holder{border-radius:38px}
+body[data-t=jamni] button,body[data-t=jamni] input,body[data-t=jamni] select,body[data-t=jamni] textarea,body[data-t=jamni] .open,body[data-t=jamni] .rem,body[data-t=jamni] .tile{border-radius:30px}
+body[data-t=jamni] .nav{border-radius:40px;left:24px;right:24px}body[data-t=jamni] h3{text-align:center}
+body[data-t=narangi]{padding:6px 6px 76px;font-size:14px}body[data-t=narangi] .card{border-radius:12px;padding:9px;margin:6px 0}
+body[data-t=narangi] .top{border-radius:12px;padding:9px 12px}body[data-t=narangi] .top h1{font-size:18px}
+body[data-t=narangi] .holder{border-radius:12px;padding:10px;margin:6px 0}body[data-t=narangi] .holder b{font-size:18px}
+body[data-t=narangi] .quote{font-size:15px;min-height:0;padding:7px 10px}body[data-t=narangi] button{padding:9px;border-radius:10px}
+body[data-t=narangi] input,body[data-t=narangi] select{padding:9px;border-radius:10px}body[data-t=narangi] .team img,body[data-t=narangi] .team .av{width:58px;height:58px}
+body[data-t=narangi] .nav{left:6px;right:6px;bottom:6px;border-radius:14px;padding:5px 2px}body[data-t=narangi] .open b,body[data-t=narangi] .rem b{font-size:19px}
+body[data-t=kala]{background:#0c0a09;color:#f5f0e6}body[data-t=kala] .card{background:#1c1917;color:#f5f0e6}
+body[data-t=kala] .small{color:#a8a29e}body[data-t=kala] .row,body[data-t=kala] td{border-bottom-color:#292524}
+body[data-t=kala] input,body[data-t=kala] select,body[data-t=kala] textarea{background:#292524;color:#f5f0e6;border-color:#44403c}
+body[data-t=kala] .tile{background:#1c1917;border-color:#292524;color:#f5f0e6}body[data-t=kala] .nav{background:#1c1917;color:#a8a29e}
+body[data-t=kala] .gray{background:#292524;color:#f5f0e6}body[data-t=kala] .open{background:#292524}body[data-t=kala] .open b{color:#fbbf24}
+body[data-t=kala] .theme{border-color:#44403c}body[data-t=kala] hr{border-top-color:#292524}
 @media(min-width:900px){body{max-width:1220px;margin:0 auto}#app{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.top,.three,.two,.four,.holder{grid-column:1/-1}.card,.holder{margin:0}.nav{max-width:760px;margin:0 auto}}
 </style></head><body><div id="app"></div><div class="nav" id="nav"></div>
 <script>
@@ -88,19 +81,19 @@ let staff=[{id:1,name:'Usman',pin:'1111',salary:27500,off:'Friday',dutyHours:12,
 let att=[],cash=[],companies=[],compPay=[],expenses=[],handovers=[],ownerOut=[],farqRecords=[];
 let S={allowStaffWrite:true,ownerName:'M KHUBAIB ASIF',radius:30,locationOn:true,lastOwnerClosing:null,lastLeft:{},holderId:null,forgottenClosed:{}},user=null,loaded=false,newPhoto='';
 let selMonth=new Date().toISOString().slice(0,7),selDate=new Date().toISOString().slice(0,10),selFrom=selDate,selTo=selDate,hisabFrom='',compType='credit',expType='other',form='',view='home',mode='week';
-let saleWorker='all',saleFrom='',saleTo='',repFrom='',repTo='',syncT='Sync checking',syncB='#',syncC='#';
-const THEMES={sabz:{name:'🟢 Sabz',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#,# 55%,#)'},
-neela:{name:'🔵 Neela Chokor',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#,# 55%,#)'},
-jamni:{name:'🟣 Jamni Gol',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#,# 55%,#)'},
-narangi:{name:'🟠 Narangi Chota',main:'#',bg:'#',top:'linear-gradient(135deg,#,#,#)',hold:'linear-gradient(135deg,#431407,# 55%,#)'},
-kala:{name:'⚫ Kala Sunehra',main:'#',bg:'#',top:'linear-gradient(135deg,#111,#292524,#)',hold:'linear-gradient(135deg,#000,#292524 55%,#)'}};
-let look={main:localStorage.getItem('shopMain')||'#',bg:localStorage.getItem('shopBg')||'#',size:+localStorage.getItem('shopSize')||100,theme:localStorage.getItem('shopTheme')||'sabz'};
+let saleWorker='all',saleFrom='',saleTo='',repFrom='',repTo='',syncT='Sync checking',syncB='#fff4e5',syncC='#9a4b00';
+const THEMES={sabz:{name:'🟢 Sabz',main:'#0e9f4e',bg:'#eef4f1',top:'linear-gradient(135deg,#0b3d2e,#0e9f4e,#16c46a)',hold:'linear-gradient(135deg,#0b2a52,#1d5fd1 55%,#0e9f4e)'},
+neela:{name:'🔵 Neela Chokor',main:'#1d5fd1',bg:'#eef6ff',top:'linear-gradient(135deg,#0b2a52,#1d5fd1,#3b82f6)',hold:'linear-gradient(135deg,#08203f,#1d5fd1 55%,#06b6d4)'},
+jamni:{name:'🟣 Jamni Gol',main:'#7c3aed',bg:'#f3efff',top:'linear-gradient(135deg,#3b1178,#7c3aed,#a855f7)',hold:'linear-gradient(135deg,#2e1065,#7c3aed 55%,#db2777)'},
+narangi:{name:'🟠 Narangi Chota',main:'#f97316',bg:'#fff7ed',top:'linear-gradient(135deg,#7c2d12,#f97316,#fb923c)',hold:'linear-gradient(135deg,#431407,#ea580c 55%,#f59e0b)'},
+kala:{name:'⚫ Kala Sunehra',main:'#b45309',bg:'#0c0a09',top:'linear-gradient(135deg,#111,#292524,#b45309)',hold:'linear-gradient(135deg,#000,#292524 55%,#d97706)'}};
+let look={main:localStorage.getItem('shopMain')||'#0e9f4e',bg:localStorage.getItem('shopBg')||'#eef4f1',size:+localStorage.getItem('shopSize')||100,theme:localStorage.getItem('shopTheme')||'sabz'};
 function applyLook(){let t=THEMES[look.theme]||THEMES.sabz,r=document.documentElement.style;r.setProperty('--m',look.main);r.setProperty('--bg',look.bg);r.setProperty('--top',t.top);r.setProperty('--hold',t.hold);document.body.dataset.t=look.theme;app.style.zoom=look.size+'%'}
 function setTheme(k){let t=THEMES[k];look.theme=k;look.main=t.main;look.bg=t.bg;localStorage.setItem('shopTheme',k);localStorage.setItem('shopMain',t.main);localStorage.setItem('shopBg',t.bg);applyLook();home()}
 function setMain(c){look.main=c;localStorage.setItem('shopMain',c);applyLook();home()}
 function setBg(c){look.bg=c;localStorage.setItem('shopBg',c);applyLook();home()}
 function setSize(v){look.size=+v;localStorage.setItem('shopSize',v);applyLook();let e=$('sizeVal');if(e)e.textContent=v+'%'}
-function resetLook(){look={main:'#',bg:'#',size:100,theme:'sabz'};['shopMain','shopBg','shopSize','shopTheme'].forEach(k=>localStorage.removeItem(k));applyLook();home()}
+function resetLook(){look={main:'#0e9f4e',bg:'#eef4f1',size:100,theme:'sabz'};['shopMain','shopBg','shopSize','shopTheme'].forEach(k=>localStorage.removeItem(k));applyLook();home()}
 const $=id=>document.getElementById(id),fmt=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>fmt(new Date());
 const tmr=()=>{let d=new Date();d.setDate(d.getDate()+1);return fmt(d)},yday=()=>{let d=new Date();d.setDate(d.getDate()-1);return fmt(d)};
 const now=()=>new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),rs=n=>'Rs '+Number(n||0).toLocaleString('en-US');
@@ -111,14 +104,14 @@ const mom=(d,t,ts)=>ts?+ts:new Date(d+'T00:00:00').getTime()+(mins(t)||0)*60000,
 const afterLC=x=>!S.lastOwnerClosing||em(x)>mom(S.lastOwnerClosing.date,S.lastOwnerClosing.time,S.lastOwnerClosing.ts);
 const consumed=(a,b)=>expenses.concat(compPay,ownerOut).filter(x=>{let s=em(x);return s>a&&(b===null||s<=b)}).reduce((t,x)=>t+(+x.amount||0),0);
 function setSync(t,b,c){syncT=t;syncB=b;syncC=c;let e=$('sync');if(e){e.textContent=t;e.style.background=b;e.style.color=c}}
-function save(){if(loaded){setSync(navigator.onLine?'Syncing':'Internet Off',navigator.onLine?'#':'#',navigator.onLine?'#':'#');ref.set({staff,att,cash,companies,compPay,expenses,handovers,ownerOut,farqRecords,settings:S}).catch(e=>{})}}
+function save(){if(loaded){setSync(navigator.onLine?'Syncing':'Internet Off',navigator.onLine?'#fff4e5':'#fee2e2',navigator.onLine?'#9a4b00':'#b91c1c');ref.set({staff,att,cash,companies,compPay,expenses,handovers,ownerOut,farqRecords,settings:S}).catch(e=>{})}}
 ref.onSnapshot({includeMetadataChanges:true},d=>{
  if(d.exists){let v=d.data();staff=v.staff||staff;att=v.att||[];cash=v.cash||[];companies=v.companies||[];compPay=v.compPay||[];expenses=v.expenses||[];handovers=v.handovers||[];ownerOut=v.ownerOut||[];farqRecords=v.farqRecords||[];S=v.settings||S;loaded=true;
- S.ownerName=S.ownerName||'M KHUBAIB ASIF';S.radius=S.radius||30;if(S.locationOn===undefined)S.locationOn=true;S.lastLeft=S.lastLeft||{};S.forgottenClosed=S.forgottenClosed||{};
- staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';s.payDate=s.payDate||(s.id==2?15:1);s.dutyHours=s.dutyHours||12;if(s.monthlyOffs===undefined)s.monthlyOffs=4;if(s.showHours===undefined)s.showHours=true;if(s.showSalary===undefined)s.showSalary=true});
- if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
+  S.ownerName=S.ownerName||'M KHUBAIB ASIF';S.radius=S.radius||30;if(S.locationOn===undefined)S.locationOn=true;S.lastLeft=S.lastLeft||{};S.forgottenClosed=S.forgottenClosed||{};
+  staff.forEach(s=>{if(s.id==1)s.name='Usman';if(s.id==2)s.name='Ali Sher';s.payDate=s.payDate||(s.id==2?15:1);s.dutyHours=s.dutyHours||12;if(s.monthlyOffs===undefined)s.monthlyOffs=4;if(s.showHours===undefined)s.showHours=true;if(s.showSalary===undefined)s.showSalary=true});
+  if(user&&!user.owner){let me=staff.find(s=>s.id===user.id);if(me)user=me}
  }else if(!d.metadata.fromCache){loaded=true;save()}
- setSync(!navigator.onLine?'Internet Off':d.metadata.hasPendingWrites?'Sync Pending':'Synced',!navigator.onLine?'#':d.metadata.hasPendingWrites?'#':'#',!navigator.onLine?'#':d.metadata.hasPendingWrites?'#':'#');
+ setSync(!navigator.onLine?'Internet Off':d.metadata.hasPendingWrites?'Sync Pending':'Synced',!navigator.onLine?'#fee2e2':d.metadata.hasPendingWrites?'#fff4e5':'#e9f9ee',!navigator.onLine?'#b91c1c':d.metadata.hasPendingWrites?'#9a4b00':'#0e9f4e');
  if(user)home();else login()},e=>{});
 const myPhoto=()=>user.owner?(S.ownerPhoto||''):((staff.find(s=>s.id===user.id)||{}).photo||'');
 const av=(n,p,big)=>p?`<img class="av" src="${p}" style="${big?'width:84px;height:84px;margin:0 auto 8px;display:flex':''}">`:`<span class="av" style="${big?'width:84px;height:84px;font-size:30px;margin:0 auto 8px;display:flex':''}">${ini(n)}</span>`;
@@ -128,12 +121,12 @@ function team(){let ps=[{name:S.ownerName,photo:S.ownerPhoto||'',role:'Owner',id
 let crop=null;
 function upPhoto(inp,target){let f=inp.files&&inp.files[0];inp.value='';if(!f)return;let img=new Image(),url=URL.createObjectURL(f);
  img.onload=()=>{let base=260/Math.min(img.width,img.height);crop={img,url,target,base,zoom:1,x:(260-img.width*base)/2,y:(260-img.height*base)/2};
- let d=document.createElement('div');d.className='cropBg';d.id='cropBg';
- d.innerHTML=`<div class="cropBox"><h3>✂️ Tasveer Crop Karo</h3><p class="small">Ungli se idhar udhar karo, patti se bari choti karo</p><div class="cropFrame" id="cropFrame"><img id="cropImg" src="${url}"></div><input type="range" min="100" max="300" value="100" oninput="cropSetZoom(this.value)"><div class="two"><button class="gray" onclick="cropCancel()">Cancel</button><button onclick="cropSave()">Tasveer Lagao</button></div></div>`;
- document.body.appendChild(d);cropDraw();let fr=$('cropFrame'),drag=null;
- fr.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x:crop.x,y:crop.y};fr.setPointerCapture(e.pointerId)});
- fr.addEventListener('pointermove',e=>{if(!drag)return;crop.x=drag.x+e.clientX-drag.px;crop.y=drag.y+e.clientY-drag.py;cropDraw()});
- fr.addEventListener('pointerup',()=>drag=null)};img.src=url}
+  let d=document.createElement('div');d.className='cropBg';d.id='cropBg';
+  d.innerHTML=`<div class="cropBox"><h3>✂️ Tasveer Crop Karo</h3><p class="small">Ungli se idhar udhar karo, patti se bari choti karo</p><div class="cropFrame" id="cropFrame"><img id="cropImg" src="${url}"></div><input type="range" min="100" max="300" value="100" oninput="cropSetZoom(this.value)"><div class="two"><button class="gray" onclick="cropCancel()">Cancel</button><button onclick="cropSave()">Tasveer Lagao</button></div></div>`;
+  document.body.appendChild(d);cropDraw();let fr=$('cropFrame'),drag=null;
+  fr.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x:crop.x,y:crop.y};fr.setPointerCapture(e.pointerId)});
+  fr.addEventListener('pointermove',e=>{if(!drag)return;crop.x=drag.x+e.clientX-drag.px;crop.y=drag.y+e.clientY-drag.py;cropDraw()});
+  fr.addEventListener('pointerup',()=>drag=null)};img.src=url}
 function cropDraw(){if(!crop)return;let sc=crop.base*crop.zoom,w=crop.img.width*sc,h=crop.img.height*sc;crop.x=Math.min(0,Math.max(260-w,crop.x));crop.y=Math.min(0,Math.max(260-h,crop.y));let im=$('cropImg');if(im){im.style.width=w+'px';im.style.height=h+'px';im.style.transform=`translate(${crop.x}px,${crop.y}px)`}}
 function cropSetZoom(v){let old=crop.base*crop.zoom;crop.zoom=+v/100;let sc=crop.base*crop.zoom;crop.x=130-(130-crop.x)*sc/old;crop.y=130-(130-crop.y)*sc/old;cropDraw()}
 function cropCancel(){URL.revokeObjectURL(crop.url);crop=null;$('cropBg').remove();home()}
@@ -159,16 +152,16 @@ function forgotCard(){if(user.owner)return'';let o=pendOther();if(!o)return'';
  return `<div class="card locked"><div class="alert">${o.name} Check-out aur Balance likhna bhool gaya</div><p class="small">Check-in: ${o.date}, ${o.in}</p><input id="forgotCash" type="number" placeholder="Gin kar likho (Rs)"><button class="orange" onclick="recvForgot('${o.key}')">CASH RECEIVE KARO</button></div>`}
 function segs(){let ev=[];handovers.forEach(h=>ev.push({type:'h',date:h.date,time:h.time,ts:h.ts,name:h.fromName,next:h.toName,amt:+h.given||0,nextAmt:h.received!=null?+h.received:+h.given||0,recv:h.received}));
  cash.forEach(c=>{if(c.closing!=null)ev.push({type:'c',date:c.date,time:c.closingTime||'11:59 PM',ts:c.closingTs,amt:+c.closing||0,nextAmt:+c.closing||0,by:c.closingBy||'',ob:c.openingBy||''});
- if(c.openingReceived!=null&&c.openingTime)ev.push({type:'r',date:c.date,time:c.openingTime,ts:c.openingTs,name:c.openingBy||'',amt:+c.openingReceived||0,nextAmt:+c.openingReceived||0})});
+  if(c.openingReceived!=null&&c.openingTime)ev.push({type:'r',date:c.date,time:c.openingTime,ts:c.openingTs,name:c.openingBy||'',amt:+c.openingReceived||0,nextAmt:+c.openingReceived||0})});
  ev.sort((a,b)=>mom(a.date,a.time,a.ts)-mom(b.date,b.time,b.ts));
  let f=cash.slice().sort((a,b)=>a.date.localeCompare(b.date)).find(c=>c.openingReceived!=null||c.opening!=null);if(!f||!ev.length)return[];
  let prev=f.openingReceived!=null?+f.openingReceived:+f.opening||0,ps=mom(f.date,f.openingTime||'12:00 AM',f.openingTs),pn=f.openingBy||'',out=[],st=false;
  ev.forEach(e=>{let s=mom(e.date,e.time,e.ts);
- if(e.type==='r'){if(st&&s>ps&&e.amt!==prev)out.push({name:e.name,date:e.date,time:e.time,type:'farq',label:'Receive Difference',start:prev,end:e.amt,sale:0,farq:e.amt-prev});if(s>=ps){prev=e.amt;ps=s;pn=e.name;st=true}return}
- if(s<=ps)return;st=true;let con=consumed(ps,s);
- out.push({name:e.type==='h'?e.name:(pn||e.ob||e.by||'Today'),date:e.date,time:e.time,type:e.type,start:prev,con,end:e.amt,sale:e.amt+con-prev});
- if(e.type==='h'&&e.recv!=null&&+e.recv!==e.amt)out.push({name:e.next,date:e.date,time:e.time,type:'farq',label:'Handover Difference',start:e.amt,end:+e.recv,sale:0,farq:+e.recv-e.amt});
- prev=e.nextAmt;ps=s;pn=e.type==='h'?e.next:''});return out}
+  if(e.type==='r'){if(st&&s>ps&&e.amt!==prev)out.push({name:e.name,date:e.date,time:e.time,type:'farq',label:'Receive Difference',start:prev,end:e.amt,sale:0,farq:e.amt-prev});if(s>=ps){prev=e.amt;ps=s;pn=e.name;st=true}return}
+  if(s<=ps)return;st=true;let con=consumed(ps,s);
+  out.push({name:e.type==='h'?e.name:(pn||e.ob||e.by||'Today'),date:e.date,time:e.time,type:e.type,start:prev,con,end:e.amt,sale:e.amt+con-prev});
+  if(e.type==='h'&&e.recv!=null&&+e.recv!==e.amt)out.push({name:e.next,date:e.date,time:e.time,type:'farq',label:'Handover Difference',start:e.amt,end:+e.recv,sale:0,farq:+e.recv-e.amt});
+  prev=e.nextAmt;ps=s;pn=e.type==='h'?e.next:''});return out}
 const farqs=()=>segs().filter(s=>s.type==='farq');
 const saleBox=s=>`<div class="${s.sale<0?'farq':'sale'}">${s.sale<0?'Short':'Sale'} - ${s.name}: ${rs(Math.abs(s.sale))}<br><span class="small">${s.date} ${s.time} | Start ${rs(s.start)} - Expense ${rs(s.con)} = ${rs(s.end)}</span></div>`;
 const farqBox=f=>`<div class="farq">Difference - ${f.name}: ${f.farq>0?'+':''}${rs(f.farq)}<br><span class="small">${f.label} | ${f.date} ${f.time} | Given ${rs(f.start)}, Received ${rs(f.end)}</span></div>`;
@@ -184,7 +177,7 @@ function balanceNow(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())
  if(h&&hs>rs2)return(h.received!=null?+h.received:+h.given)-consumed(hs,null);
  if(rt)return +c.openingReceived-consumed(rs2-1,null);
  return(lc?+lc.amount:(openingToday()||0))-consumed(lc?mom(lc.date,lc.time,lc.ts):mom(today(),'12:00 AM'),null)}
-function confirmOld(){let o=pendOld(),t=$('oldOut').value;if(!t)return alert('Time select karo');
+ function confirmOld(){let o=pendOld(),t=$('oldOut').value;if(!t)return alert('Time select karo');
  if(S.forgottenClosed[o.key]){o.out=to12(t);save();notify('Late Check-out - '+user.name,o.date+' '+o.out);alert('Check-out: '+o.out);home();return}
  let b=$('oldBal').value;if(b===''||!confirm('Gin kar likha hai? Balance '+rs(+b)))return;
  o.out=to12(t);S.lastLeft[user.id]={balance:+b,date:o.date,time:o.out};S.holderId=user.id;
@@ -229,18 +222,18 @@ function addExp(){let a=+$('expAmt').value||0;if(!a)return alert('Write amount')
 function payComp(){ensureToday();let a=+$('payAmt').value||0;
  if(compType==='cash'){let n=$('cashName').value.trim();if(!n||!a)return alert('Write company and amount');compPay.push({id:Date.now(),companyId:0,name:n+' (Cash)',amount:a,date:today(),time:now(),ts:Date.now(),by:user.name})}
  else{let sel=$('paySel').value,bill=+$('newBill').value||0,c;
- if(sel==='new'){let n=$('newComp').value.trim();if(!n||!bill)return alert('Write new company and bill');c={id:Date.now(),name:n,due:bill};companies.push(c)}
- else{if(!sel)return alert('Select company');c=companies.find(x=>x.id===+sel);if(bill)c.due=(+c.due||0)+bill}
- if(a)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:a,date:today(),time:now(),ts:Date.now(),by:user.name});if(!a&&!bill)return alert('Write bill or payment')}
+  if(sel==='new'){let n=$('newComp').value.trim();if(!n||!bill)return alert('Write new company and bill');c={id:Date.now(),name:n,due:bill};companies.push(c)}
+  else{if(!sel)return alert('Select company');c=companies.find(x=>x.id===+sel);if(bill)c.due=(+c.due||0)+bill}
+  if(a)compPay.push({id:Date.now(),companyId:c.id,name:c.name,amount:a,date:today(),time:now(),ts:Date.now(),by:user.name});if(!a&&!bill)return alert('Write bill or payment')}
  save();form='';home()}
 function hisab(){let lc=S.lastOwnerClosing,from=hisabFrom||(lc?lc.date:today()),aft=(!hisabFrom&&lc)?mom(lc.date,lc.time,lc.ts):mom(from,'12:00 AM');
  let all=segs().filter(s=>mom(s.date,s.time)>aft),sg=all.filter(s=>s.type!=='farq'),fq=all.filter(s=>s.type==='farq'),days=[],d=new Date(from+'T12:00:00'),end=new Date(today()+'T12:00:00');
  while(d<=end&&days.length<62){let date=fmt(d),c=cash.find(x=>x.date===date)||{},inP=x=>x.date===date&&em(x)>aft,ds=sg.filter(s=>s.date===date);
- days.push({date,opening:c.openingReceived!=null?+c.openingReceived:(c.opening!=null?+c.opening:null),sale:ds.length?ds.reduce((t,s)=>t+s.sale,0):null,exp:expenses.filter(inP).reduce((t,e)=>t+ +e.amount,0),comp:compPay.filter(inP).reduce((t,e)=>t+ +e.amount,0),closing:c.closing!=null&&mom(date,c.closingTime||'11:59 PM',c.closingTs)>aft?+c.closing:null});d.setDate(d.getDate()+1)}
+  days.push({date,opening:c.openingReceived!=null?+c.openingReceived:(c.opening!=null?+c.opening:null),sale:ds.length?ds.reduce((t,s)=>t+s.sale,0):null,exp:expenses.filter(inP).reduce((t,e)=>t+ +e.amount,0),comp:compPay.filter(inP).reduce((t,e)=>t+ +e.amount,0),closing:c.closing!=null&&mom(date,c.closingTime||'11:59 PM',c.closingTs)>aft?+c.closing:null});d.setDate(d.getDate()+1)}
  let sum=a=>a.filter(e=>em(e)>aft).reduce((t,e)=>t+ +e.amount,0),counts=[];
  handovers.filter(h=>em(h)>aft).forEach(h=>counts.push({amt:h.received!=null?+h.received:+h.given,m:em(h)}));
  cash.forEach(c=>{if(c.closing!=null&&mom(c.date,c.closingTime||'11:59 PM',c.closingTs)>aft)counts.push({amt:+c.closing,m:mom(c.date,c.closingTime||'11:59 PM',c.closingTs)});
- if(c.openingReceived!=null&&mom(c.date,c.openingTime,c.openingTs)>aft)counts.push({amt:+c.openingReceived,m:mom(c.date,c.openingTime,c.openingTs)})});
+  if(c.openingReceived!=null&&mom(c.date,c.openingTime,c.openingTs)>aft)counts.push({amt:+c.openingReceived,m:mom(c.date,c.openingTime,c.openingTs)})});
  if(lc&&!hisabFrom)counts.push({amt:+lc.amount,m:mom(lc.date,lc.time,lc.ts)});
  counts.sort((a,b)=>b.m-a.m);let last=counts[0];
  return{from,days,sg,fq,exp:sum(expenses),comp:sum(compPay),out:sum(ownerOut),farq:fq.reduce((t,f)=>t+f.farq,0),expected:last?last.amt-consumed(last.m,null):null,sale:sg.reduce((t,s)=>t+s.sale,0)}}
@@ -252,11 +245,11 @@ function meraHisab(){if(!user.owner)return'';let h=hisab(),fr=farqRecords.slice(
  ${h.days.map(x=>`<tr><td>${x.date.slice(5)}</td><td>${x.opening===null?'-':x.opening.toLocaleString()}</td><td>${x.sale===null?'-':x.sale.toLocaleString()}</td><td>${x.exp.toLocaleString()}</td><td>${x.comp.toLocaleString()}</td><td>${x.closing===null?'-':x.closing.toLocaleString()}</td></tr>`).join('')}</table>
  ${h.fq.map(farqBox).join('')}${h.sg.map(saleBox).join('')}
  <div class="row"><span>Total Sale</span><b>${h.sale<0?'Short '+rs(-h.sale):rs(h.sale)}</b></div>
- <div class="row"><span>Total Expense</span><b style="color:#">- ${rs(h.exp)}</b></div>
- <div class="row"><span>Total Company Payment</span><b style="color:#">- ${rs(h.comp)}</b></div>
- <div class="row"><span>Total Cash Out by Owner</span><b style="color:#">- ${rs(h.out)}</b></div>
+ <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(h.exp)}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(h.comp)}</b></div>
+ <div class="row"><span>Total Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(h.out)}</b></div>
  <div class="row"><span>Total Difference</span><b>${rs(h.farq)}</b></div>
- ${h.expected!==null?`<div class="rem"><span>Cash in Counter</span><b>${rs(h.expected)}</b></div><div class="rem" style="background:linear-gradient(135deg,#,#)"><span>Total Cash</span><b>${rs(h.expected-h.farq)}</b></div>`:'<div class="alert">No count yet</div>'}
+ ${h.expected!==null?`<div class="rem"><span>Cash in Counter</span><b>${rs(h.expected)}</b></div><div class="rem" style="background:linear-gradient(135deg,#0b2a52,#16407c)"><span>Total Cash</span><b>${rs(h.expected-h.farq)}</b></div>`:'<div class="alert">No count yet</div>'}
  <input id="counted" type="number" placeholder="Counted Cash (Rs)" oninput="showFarq(${h.expected})"><div id="farqLine"></div>
  <button class="dark" onclick="hisabClose(${h.expected})">Closing - Finish Account</button>
  ${fr.length?`<hr><h3>Difference Record</h3>${fr.map(f=>`<div class="row"><span>${f.date} ${f.time}<br><span class="small">Expected ${rs(f.expected)}, Counted ${rs(f.counted)}</span></span><b>${rs(f.farq)}</b></div>`).join('')}`:''}</div>`}
@@ -280,15 +273,15 @@ function cashCards(){let lc=S.lastOwnerClosing,c=cash.find(x=>x.date===today())|
  ${!user.owner&&canRecv()&&!pendOther()&&needMorn?`<div class="alert">Count cash. How much received?</div><div class="inline"><input id="mornCash" type="number" placeholder="Cash (Rs)"><button class="orange" onclick="morning()">Receive</button></div>`:''}
  ${!user.owner&&canRecv()&&!pendOther()&&!rt&&!needMorn?`<div class="alert">Count cash. How much received?</div><div class="inline"><input id="openRecv" type="number" placeholder="Amount (Rs)"><button class="orange" onclick="recvOpening()">Receive</button></div>`:''}
  ${rt?`<div class="row"><span>Received<br><span class="small">${c.openingBy} ${c.openingTime}</span></span><b>+ ${rs(c.openingReceived)}</b></div>`:''}
- <div class="row"><span>Total Expense</span><b style="color:#">- ${rs(expT)}</b></div>
+ <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(expT)}</b></div>
  ${pe.map(e=>`<div class="row"><span>${e.name}<br><span class="small">${e.by} ${e.time}</span> ${user.owner?`<button class="del" onclick="expenses=expenses.filter(x=>x.id!==${e.id});save();home()">Delete</button>`:''}</span><b>- ${rs(e.amount)}</b></div>`).join('')}
- <div class="row"><span>Total Company Payment</span><b style="color:#">- ${rs(comp)}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(comp)}</b></div>
  ${pp.map(p=>`<div class="row"><span>${p.name}<br><span class="small">${p.by} ${p.time}</span> ${user.owner?`<button class="del" onclick="compPay=compPay.filter(x=>x.id!==${p.id});save();home()">Delete</button>`:''}</span><b>- ${rs(p.amount)}</b></div>`).join('')}
- ${user.owner||visOut.length?`<div class="row"><span>Total Cash Out by Owner</span><b style="color:#">- ${rs(outT)}</b></div>${visOut.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.by} shift ${e.time}</span> ${user.owner?`<button class="del" onclick="ownerOut=ownerOut.filter(x=>x.id!==${e.id});save();home()">Delete</button>`:''}</span><b style="color:#">- ${rs(e.amount)}</b></div>`).join('')}`:''}
- <div class="rem" style="${rem<0&&!hideOpen?'background:linear-gradient(135deg,#,#)':''}"><span>Balance Now</span><b>${hideOpen?'Receive Karo':rs(rem)}</b></div></div>`;
+ ${user.owner||visOut.length?`<div class="row"><span>Total Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(outT)}</b></div>${visOut.map(e=>`<div class="row"><span>Cash Out by Owner<br><span class="small">${e.by} shift ${e.time}</span> ${user.owner?`<button class="del" onclick="ownerOut=ownerOut.filter(x=>x.id!==${e.id});save();home()">Delete</button>`:''}</span><b style="color:#7c3aed">- ${rs(e.amount)}</b></div>`).join('')}`:''}
+ <div class="rem" style="${rem<0&&!hideOpen?'background:linear-gradient(135deg,#b91c1c,#f43f4e)':''}"><span>Balance Now</span><b>${hideOpen?'Receive Karo':rs(rem)}</b></div></div>`;
  if(!canWrite()){if(!user.owner&&!pendOther()&&!S.holderId)return daily+`<div class="card"><div class="alert">Live Control kisi ke pas nahi. Gin kar Receive karo</div><button class="orange" onclick="claim()">Cash Receive Karo</button></div>`;return daily}
- let tiles=`<div class="three"><div class="tile" onclick="form=form==='exp'?'':'exp';home()">🧾<b>Expense</b><span style="color:#;font-size:14px;font-weight:800">${rs(expT)}</span></div>
- <div class="tile" onclick="form=form==='comp'?'':'comp';home()">🏢<b>Company Payment</b><span style="color:#;font-size:14px;font-weight:800">${rs(comp)}</span></div>
+ let tiles=`<div class="three"><div class="tile" onclick="form=form==='exp'?'':'exp';home()">🧾<b>Expense</b><span style="color:#dc2626;font-size:14px;font-weight:800">${rs(expT)}</span></div>
+ <div class="tile" onclick="form=form==='comp'?'':'comp';home()">🏢<b>Company Payment</b><span style="color:#dc2626;font-size:14px;font-weight:800">${rs(comp)}</span></div>
  ${user.owner?`<div class="tile" onclick="form=form==='close'?'':'close';home()">💰<b>Closing Balance</b><span style="font-size:14px;font-weight:800">${rs(c.closing!=null?c.closing:rem)}</span></div>`:`<div class="tile">💰<b>Closing</b><span style="font-size:14px;font-weight:800">Owner Only</span></div>`}</div>
  <button class="purple" onclick="form=form==='oo'?'':'oo';home()">Cash Out by Owner - ${rs(outT)}</button>`,f='';
  if(form==='oo')f=`<div class="card"><h3>Cash Out by Owner</h3><div class="inline"><input id="ooAmt" type="number" placeholder="Amount (Rs)"><button class="purple" onclick="addOwnerOut()">Add</button></div></div>`;
@@ -314,7 +307,7 @@ function saleReport(){initDates();let sg=segs().filter(s=>s.type!=='farq'&&s.dat
 function expReport(){initDates();let list=expenses.filter(e=>e.date>=repFrom&&e.date<=repTo).sort((a,b)=>em(b)-em(a)),other=list.filter(e=>!e.staffId),food=list.filter(e=>e.staffId),by={};
  other.forEach(e=>by[e.name]=(by[e.name]||0)+ +e.amount);
  return `<div class="card"><div class="hr"><h3>Expense Report</h3><span class="badge">Owner Only</span></div>${dates('rep')}
- <div class="rem" style="background:linear-gradient(135deg,#,#)"><span>Total Expense</span><b>${rs(list.reduce((t,e)=>t+ +e.amount,0))}</b></div>
+ <div class="rem" style="background:linear-gradient(135deg,#b91c1c,#f43f4e)"><span>Total Expense</span><b>${rs(list.reduce((t,e)=>t+ +e.amount,0))}</b></div>
  <div class="row"><span><b>Other Expense</b></span><b>${rs(other.reduce((t,e)=>t+ +e.amount,0))}</b></div>
  ${Object.keys(by).sort((a,b)=>by[b]-by[a]).map(n=>`<div class="row"><span>${n}</span><b>${rs(by[n])}</b></div>`).join('')}
  <div class="row"><span><b>Food</b></span><b>${rs(food.reduce((t,e)=>t+ +e.amount,0))}</b></div>
@@ -323,7 +316,7 @@ function expReport(){initDates();let list=expenses.filter(e=>e.date>=repFrom&&e.
 function compReport(){initDates();let list=compPay.filter(p=>p.date>=repFrom&&p.date<=repTo).sort((a,b)=>em(b)-em(a)),by={},bw={};
  list.forEach(p=>{by[p.name||'Company']=(by[p.name||'Company']||0)+ +p.amount;bw[p.by||'-']=(bw[p.by||'-']||0)+ +p.amount});
  return `<div class="card"><div class="hr"><h3>Company Report</h3><span class="badge">Owner Only</span></div>${dates('rep')}
- <div class="rem" style="background:linear-gradient(135deg,#,#)"><span>Total Company Payment</span><b>${rs(list.reduce((t,p)=>t+ +p.amount,0))}</b></div>
+ <div class="rem" style="background:linear-gradient(135deg,#12366e,#1d5fd1)"><span>Total Company Payment</span><b>${rs(list.reduce((t,p)=>t+ +p.amount,0))}</b></div>
  ${Object.keys(by).sort((a,b)=>by[b]-by[a]).map(n=>`<div class="row"><span><b>${n}</b></span><b>${rs(by[n])}</b></div>`).join('')||'<p class="small">No payment</p>'}
  ${Object.keys(bw).length?`<hr><p class="small">Payment by</p>${Object.keys(bw).map(n=>`<div class="row"><span>${n}</span><b>${rs(bw[n])}</b></div>`).join('')}`:''}
  ${companies.length?`<hr><p class="small">Credit Company Balance</p>${companies.map(c=>`<div class="row"><span>${c.name}<br><span class="small">Bill ${rs(c.due)} | Paid ${rs(compPaid(c.id))}</span></span><b>${rs(compRem(c))}</b></div>`).join('')}`:''}
@@ -338,14 +331,14 @@ function reportView(){let r=range(),rows=att.filter(a=>a.date>=r.start&&a.date<=
  let sg=segs().filter(s=>s.type!=='farq'&&s.date>=r.start&&s.date<=r.end),sum=a=>a.filter(e=>e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0);
  return saleReport()+expReport()+compReport()+`<div class="card"><h3>${r.label}</h3>${picker()}<p><b>${r.start}</b> to <b>${r.end}</b></p>
  <div class="row"><span>Total Sale</span><b>${rs(sg.reduce((t,s)=>t+s.sale,0))}</b></div>
- <div class="row"><span>Total Expense</span><b style="color:#">- ${rs(sum(expenses))}</b></div>
- <div class="row"><span>Total Company Payment</span><b style="color:#">- ${rs(sum(compPay))}</b></div>
- <div class="row"><span>Total Cash Out by Owner</span><b style="color:#">- ${rs(sum(ownerOut))}</b></div><hr>
+ <div class="row"><span>Total Expense</span><b style="color:#dc2626">- ${rs(sum(expenses))}</b></div>
+ <div class="row"><span>Total Company Payment</span><b style="color:#dc2626">- ${rs(sum(compPay))}</b></div>
+ <div class="row"><span>Total Cash Out by Owner</span><b style="color:#7c3aed">- ${rs(sum(ownerOut))}</b></div><hr>
  ${staff.map(s=>{let mine=att.filter(a=>a.id===s.id&&a.date>=r.start&&a.date<=r.end),hrs=mine.reduce((t,a)=>t+sessH(a),0),pc=payCycle(s);
- let ch=att.filter(a=>a.id===s.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessH(a),0);
- let sale=sg.filter(x=>x.name===s.name).reduce((t,x)=>t+x.sale,0),fq=farqs().filter(x=>x.name===s.name&&x.date>=r.start&&x.date<=r.end).reduce((t,x)=>t+x.farq,0);
- let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0);
- return `<p><b>${s.name}</b><br>Sale: <b>${sale<0?'Short '+rs(-sale):rs(sale)}</b> | Difference: <b>${rs(fq)}</b> | Food: ${rs(food)}<br>Pay Date: ${pc.pd} | ${pc.start} to ${pc.end} | Next Pay: ${pc.next}<br>Salary Earned: <b>${rs(Math.round(salCalc(s,pc.start.slice(0,7)).perHour*ch))}</b><br>Present: ${new Set(mine.filter(a=>a.in).map(a=>a.date)).size} | Leave: ${mine.filter(a=>a.leave).length} | Hours: ${hTxt(hrs)}<br>Salary: ${rs(s.salary)} | Per Hour: Rs ${salCalc(s,r.month).perHour.toFixed(2)}</p><hr>`}).join('')}</div>
+  let ch=att.filter(a=>a.id===s.id&&a.date>=pc.start&&a.date<=pc.end).reduce((t,a)=>t+sessH(a),0);
+  let sale=sg.filter(x=>x.name===s.name).reduce((t,x)=>t+x.sale,0),fq=farqs().filter(x=>x.name===s.name&&x.date>=r.start&&x.date<=r.end).reduce((t,x)=>t+x.farq,0);
+  let food=expenses.filter(e=>e.staffId===s.id&&e.date>=r.start&&e.date<=r.end).reduce((t,e)=>t+ +e.amount,0);
+  return `<p><b>${s.name}</b><br>Sale: <b>${sale<0?'Short '+rs(-sale):rs(sale)}</b> | Difference: <b>${rs(fq)}</b> | Food: ${rs(food)}<br>Pay Date: ${pc.pd} | ${pc.start} to ${pc.end} | Next Pay: ${pc.next}<br>Salary Earned: <b>${rs(Math.round(salCalc(s,pc.start.slice(0,7)).perHour*ch))}</b><br>Present: ${new Set(mine.filter(a=>a.in).map(a=>a.date)).size} | Leave: ${mine.filter(a=>a.leave).length} | Hours: ${hTxt(hrs)}<br>Salary: ${rs(s.salary)} | Per Hour: Rs ${salCalc(s,r.month).perHour.toFixed(2)}</p><hr>`}).join('')}</div>
  <div class="card"><h3>Attendance</h3>${rows.map(a=>`<p><b>${a.name}</b> | ${a.date}<br>${a.leave?'Leave':'In: '+(a.in||'-')+' | Out: '+(a.out||'-')}</p><button class="del" onclick="att=att.filter(x=>x.key!=='${a.key}');save();home()">Delete</button><hr>`).join('')||'<p>No record</p>'}</div>`}
 function recordsView(){let rows=att.filter(a=>user.owner||a.id===user.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
  if(!user.owner)return `<div class="card"><h3>My Attendance</h3>${rows.map(a=>`<div class="row"><span><b>${a.date}</b></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')}</div>`;
@@ -353,7 +346,7 @@ function recordsView(){let rows=att.filter(a=>user.owner||a.id===user.id).sort((
  <div class="card"><h3>Difference Record</h3>${farqs().slice().reverse().slice(0,30).map(farqBox).join('')||'<p class="small">No difference</p>'}</div>
  <div class="card"><h3>Sale by Worker</h3>${segs().filter(s=>s.type!=='farq').slice().reverse().slice(0,30).map(saleBox).join('')}</div>
  <div class="card"><h3>Attendance</h3>${rows.map(a=>`<div class="row"><span><b>${a.name}</b><br><span class="small">${a.date}</span></span><span>${a.leave?'Leave':(a.in||'-')+' → '+(a.out||'Pending')}</span></div>`).join('')}</div>`}
-function lookCard(){let mains=['#','#','#','#','#','#'],bgs=['#','#','#','#','#','#'];
+function lookCard(){let mains=['#0e9f4e','#1d5fd1','#7c3aed','#f97316','#dc2626','#0f766e'],bgs=['#eef4f1','#eef6ff','#f3efff','#fff7ed','#fef2f2','#ecfdf5'];
  return `<div class="card"><h3>🎨 Theme, Color and Size</h3><p><b>Theme Chuno - Rang bhi, tarteeb bhi</b></p>
  <div class="themes">${Object.keys(THEMES).map(k=>`<div class="theme ${look.theme===k?'on':''}" onclick="setTheme('${k}')"><div class="bar" style="background:${THEMES[k].top}"></div><b>${THEMES[k].name}</b></div>`).join('')}</div>
  <p><b>App Color</b></p><div class="swatches">${mains.map(c=>`<div class="swatch ${look.main===c?'on':''}" style="background:${c}" onclick="setMain('${c}')"></div>`).join('')}</div>
@@ -412,22 +405,22 @@ function home(){navBar();applyLook();if(!user.owner&&!openS()){app.innerHTML=top
  ${user.showHours?`<div class="hours">Today Hours: ${hTxt(myH)}</div>`:''}<p class="small">Location Check: ${S.locationOn?'ON - '+(S.radius||30)+' meter':'OFF'}</p>`}</div>`;
  let comp=companies.filter(c=>compRem(c)>0);
  let parts={head,hold:holder(),team:team(),forgot:forgotCard(),salary:salaryCard(),hisab:meraHisab(),cash:cashCards(),hand:handCard(),
- comp:comp.length?`<div class="card"><h3>Credit Companies</h3>${comp.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(compRem(c))}</b></div>`).join('')}</div>`:'',
- att:`<div class="card"><h3>Today Attendance</h3>${rows}</div>`};
+  comp:comp.length?`<div class="card"><h3>Credit Companies</h3>${comp.map(c=>`<div class="row"><span><b>${c.name}</b></span><b>${rs(compRem(c))}</b></div>`).join('')}</div>`:'',
+  att:`<div class="card"><h3>Today Attendance</h3>${rows}</div>`};
  let order={sabz:['head','hold','team','forgot','salary','hisab','cash','hand','comp','att'],neela:['hold','head','cash','hand','hisab','forgot','salary','team','comp','att'],
- jamni:['team','head','hold','forgot','cash','hand','salary','hisab','comp','att'],narangi:['head','cash','hand','hisab','forgot','salary','hold','team','comp','att'],
- kala:['head','hisab','cash','hand','hold','team','forgot','salary','comp','att']}[look.theme];
+  jamni:['team','head','hold','forgot','cash','hand','salary','hisab','comp','att'],narangi:['head','cash','hand','hisab','forgot','salary','hold','team','comp','att'],
+  kala:['head','hisab','cash','hand','hold','team','forgot','salary','comp','att']}[look.theme];
  app.innerHTML=topBar()+(view==='records'?recordsView():view==='report'?reportView():view==='settings'?settingsView():order.map(k=>parts[k]).join(''))}
 function doMark(type,d){let t=now();
  if(type==='out'){let o=openS();if(!o)return alert('Check In first');
- if(S.holderId===user.id){let v=prompt('Live Control tumhare pas hai.\nPaisay gin kar likho, kitna Balance chhor rahe ho?');
- if(v===null||v===''||!confirm('Gin kar likha hai? Balance '+rs(+v)))return alert('Balance likhe baghair Check-out nahi hoga');
- handovers.push({id:Date.now(),date:today(),fromId:user.id,fromName:user.name,toId:null,toName:'',given:+v,received:null,time:t,ts:Date.now()});
- S.lastLeft[user.id]={balance:+v,date:today(),time:t};S.holderId=null;o.out=t;notify('Check Out - '+user.name,t+', Balance '+rs(+v));save();alert('Check Out: '+t);home();return}
- o.out=t;notify('Check Out - '+user.name,t+', '+hTxt(sessH(o)));save();alert('Check Out: '+t);home();return}
+  if(S.holderId===user.id){let v=prompt('Live Control tumhare pas hai.\nPaisay gin kar likho, kitna Balance chhor rahe ho?');
+   if(v===null||v===''||!confirm('Gin kar likha hai? Balance '+rs(+v)))return alert('Balance likhe baghair Check-out nahi hoga');
+   handovers.push({id:Date.now(),date:today(),fromId:user.id,fromName:user.name,toId:null,toName:'',given:+v,received:null,time:t,ts:Date.now()});
+   S.lastLeft[user.id]={balance:+v,date:today(),time:t};S.holderId=null;o.out=t;notify('Check Out - '+user.name,t+', Balance '+rs(+v));save();alert('Check Out: '+t);home();return}
+  o.out=t;notify('Check Out - '+user.name,t+', '+hTxt(sessH(o)));save();alert('Check Out: '+t);home();return}
  notify('Check In - '+user.name,t+(d!==null?', '+d+' meter':''));att.push({key:Date.now()+'',id:user.id,name:user.name,date:today(),in:t,out:'',distance:d});save();alert('Check In: '+t);home()}
 function mark(type){let open=openS();if(type==='out'&&!open)return alert('Check In first');if(type==='in'&&open)return alert('Check Out first');
  if(!S.locationOn)return doMark(type,null);if(!navigator.geolocation)return alert('Location not working');alert('Checking location...');
  navigator.geolocation.getCurrentPosition(p=>{let d=Math.round(dist(p.coords.latitude,p.coords.longitude));if(d>(S.radius||30))return alert('You are '+d+' meter away');doMark(type,d)},()=>alert('Turn ON location'),{enableHighAccuracy:true,timeout:15000})}
 login();
-</script></body></html> 
+</script></body></html>
