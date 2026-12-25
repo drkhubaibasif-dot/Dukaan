@@ -1,15 +1,16 @@
 {
-  "name": "Shop Manager",
-  "short_name": "Shop Manager",
-  "start_url": "./",
+  "name": "Madina Plus",
+  "short_name": "Madina Plus",
+  "start_url": ".",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#159947",
+  "background_color": "#0a8a4a",
+  "theme_color": "#0a8a4a",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135679.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='90' fill='%230a8a4a'/%3E%3Ctext x='256' y='295' font-size='200' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EMP%3C/text%3E%3Ctext x='256' y='395' font-size='56' font-family='Arial' fill='white' text-anchor='middle'%3EMadina Plus%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
